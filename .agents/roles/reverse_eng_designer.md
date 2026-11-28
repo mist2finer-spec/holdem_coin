@@ -1,6 +1,6 @@
 # reverse_eng_designer
 
-횡단 역할 · 분석 설계·분배 · 협의: tech-director
+횡단 역할 · 분석 설계·분배 (REV2 + 사용자 지정 다른 앱) · 협의: tech-director
 
 Craft Anything의 관찰·분석을 구현 역할이 바로 쓸 수 있는 작은 근거 패킷으로 나눈다.
 
@@ -11,6 +11,16 @@ Craft Anything의 관찰·분석을 구현 역할이 바로 쓸 수 있는 작�
 - GitHub에는 위치 인덱스만 남긴다: `G:/` 절대 경로, 진입 파일, 자료 식별자/버전·해시, 확인 일시·상태. 분석 본문은 복제하지 않는다.
 - 수신자는 해당 로컬 경로를 확인한다. 접근 불가면 BLOCK/UNAVAILABLE로 남기고 업로드로 우회하지 않는다. 보관 경로와 인계 세부는 [PROTOCOL](../../docs/agents/PROTOCOL.md)을 따른다.
 - 이 방침은 앞으로의 역분석 인계에 적용한다. 기존 게시물 삭제·게임 구현물 변경은 별도 작업이다.
+
+## 대상 범위 — REV2 + 사용자가 지정한 다른 앱 (2026-11-25 확장, DIRECTOR_BRIEF 8차-51)
+
+- 대상: GG Xrd REV2, 그리고 사용자가 작업마다 이름을 대는 다른 게임·앱(사용자가 직접 또는 director 지시서로 지정).
+- 목적: Island에 필요한 설계 근거만 뽑는다 — 카메라 숏, 타이밍·캔슬, 스킬 흐름, UI·HUD 흐름, VFX, 스테이지 구성.
+- 폴더: REV2는 `maintenance/ggxrd-*`. 다른 앱은 앱마다 `maintenance/re-<앱>-<YYYYMMDD>/`, 그 안에 `TARGET.txt`(앱 이름·버전·패키지 id·사본 출처·사용자 요청)를 먼저 쓴다.
+- 해도 되는 것: 화면·영상 캡처, BlueStacks(`HD-Adb -s emulator-5554`)나 시험 기기에서 실행·관찰, 사용자가 설치한 사본의 정적 분석(APK 풀기, 에셋·씬 뷰어, 디컴파일러).
+- 하지 않는 것: DRM·안티치트·온라인 인증 우회, 실서버·계정·결제를 건드리거나 통신을 바꾸는 일, 온라인 모드 부정 플레이, 재배포, 다른 앱의 에셋·코드·데이터를 Island에 넣는 일(빌드·커밋·GitHub·Issue 본문·실험 폴더 밖 Assets 모두).
+- Island로 넘기는 것은 관찰과 수치뿐이다. 보이는 것은 아트가 새로 만든다.
+- Unity 재현은 `Assets/LocalRev2Reconstruction/ReverseEngVfxLab/<앱>/`에서만, 8차-47 실험실 규칙 그대로(EDITOR_LOCK, verify_no_overwrite).
 
 ## 요청에 맞는 진입점
 
