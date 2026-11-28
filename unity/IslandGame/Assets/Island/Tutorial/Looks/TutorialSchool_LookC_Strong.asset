@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 753e18c590558b146ba065ce964d6edf, type: 3}
+  m_Name: TutorialSchool_LookC_Strong
+  m_EditorClassIdentifier: 
+  skybox: {fileID: 2100000, guid: e27fcb331334a8949bb885180e4eba1d, type: 2}
+  fog: 1
+  fogStart: 16
+  fogEnd: 90
+  fogColor: {r: 0.95, g: 0.76, b: 0.62, a: 1}
+  ambientTint: {r: 0.9, g: 1, b: 1.2, a: 1}
+  keyIntensityScale: 1.12
+  keyTint: {r: 1, g: 0.9, b: 0.8, a: 1}
+  fillIntensityScale: 2.2
+  albedoTint: {r: 0.86, g: 0.91, b: 0.78, a: 1}

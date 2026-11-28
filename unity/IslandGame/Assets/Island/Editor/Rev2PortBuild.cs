@@ -26,7 +26,11 @@ namespace IslandGame.Editor {
   const string Pending="Island.Rev2PortBuild.Pending";
   const string AppId="com.mist2finer.islandgame.dev";
   const BuildOptions Options=BuildOptions.Development|BuildOptions.DetailedBuildReport;
-  static readonly string[] Expected=new[]{"Assets/Island/Scenes/Island.unity"}.Concat(Enumerable.Range(1,10).Select(i=>$"Assets/Island/MountRuntime/Scenes/MountZone{i:00}.unity")).ToArray();
+  // Build scene order: Island first (it redirects a first launch to the tutorial), then the tutorial, then the mount zones.
+  static readonly string[] Expected=new[]{
+   "Assets/Island/Scenes/Island.unity",
+   "Assets/Island/Tutorial/TutorialSchool.unity",
+  }.Concat(Enumerable.Range(1,10).Select(i=>$"Assets/Island/MountRuntime/Scenes/MountZone{i:00}.unity")).ToArray();
   [InitializeOnLoadMethod]static void Resume(){if(SessionState.GetBool(Pending,false)){EditorApplication.update-=AwaitReady;EditorApplication.update+=AwaitReady;}}
   public static string Queue(){if(EditorApplication.isPlaying||BuildPipeline.isBuildingPlayer)throw new InvalidOperationException("Stop play before building");SessionState.SetBool(Pending,true);Resume();return "Queued "+Apk+" code="+VersionCode;}
   // taskDir relative to the workspace root, apk file name under builds/, expected kernel sha256, version code, version name.
@@ -38,7 +42,7 @@ namespace IslandGame.Editor {
   // Pre-build checks. Returns what was checked; throws on the first failure. Also callable alone (no build).
   public static string Preflight(){
    var scenes=EditorBuildSettings.scenes.Where(s=>s.enabled).Select(s=>s.path).ToArray();
-   if(!scenes.SequenceEqual(Expected))throw new Exception("Expected Island + MountZone01..10, got: "+string.Join(",",scenes));
+   if(!scenes.SequenceEqual(Expected))throw new Exception("Expected Island + TutorialSchool + MountZone01..10, got: "+string.Join(",",scenes));
    if(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android)!=AppId)throw new Exception("Unexpected application identifier");
    if((Options&BuildOptions.Development)==0)throw new Exception("Not a Development build");
    var kit=Battle3DAssets.LoadKit();if(!kit||kit.kit!="pink-iai")throw new Exception("Kit asset Resources/"+Battle3DAssets.KitResource+" missing or incomplete");

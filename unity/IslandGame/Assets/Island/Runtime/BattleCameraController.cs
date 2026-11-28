@@ -4,14 +4,14 @@ namespace IslandGame {
  // REV2-PORT-HOOK(CAM-VIEW): the test scene adds an Orbit view (drag/wheel) and a user switch; both would join this enum and SetViewMode.
  public enum ViewMode { Side25D, QuarterView, TopDown1945 }
  [DisallowMultipleComponent]
- public sealed class BattleCameraController:MonoBehaviour {
+ public sealed partial class BattleCameraController:MonoBehaviour {
   [Serializable] public struct Preset {
    public float pitch,yaw,verticalFov,distance;public Vector3 pivotOffset;
    public Preset(float p,float y,float f,float d,Vector3 o){pitch=p;yaw=y;verticalFov=f;distance=d;pivotOffset=o;}
   }
   public Vector3 ImpactOffset {get;set;}
   public float ImpactFov {get;set;}
-  public float TransitionProgress=>transitionDuration>0?Mathf.Clamp01(blendAge/transitionDuration):1;
+  public float TransitionProgress=>BlendSeconds>0?Mathf.Clamp01(blendAge/BlendSeconds):1;
   public bool IsTransitioning=>TransitionProgress<1;
   public int TransitionSerial{get;private set;}
   public float QuarterWeight{get;private set;}
@@ -90,7 +90,7 @@ namespace IslandGame {
    if(mode==ViewMode.Side25D){candidate=rawFacing;turnAge=0;turnX=pose.x;}
   }
   public void ResetPose(){ImpactOffset=Vector3.zero;ImpactFov=0;WarningActive=false;QuarterWeight=fromQuarter=Mode==ViewMode.Side25D?0:1;transitionPrepared=false;initialized=false;lookVelocity=xVelocity=yVelocity=zVelocity=zoomVelocity=0;CurrentLookAhead=0;facing=candidate=rawFacing;turnAge=0;turnX=pose.x;current=from=Desired;CurrentDistance=Desired.distance;fromRotation=Quaternion.Euler(current.pitch,current.yaw,0);blendAge=transitionDuration;}
-  Preset Desired=>Mode==ViewMode.QuarterView?quarter:Mode==ViewMode.TopDown1945?top:FramedSide;
+  Preset Desired=>hasCue?cue:Mode==ViewMode.QuarterView?quarter:Mode==ViewMode.TopDown1945?top:FramedSide;
   Preset FramedSide{get{if(heroScreenFraction<=0||!view)return side;var p=side;float rectAspect=Mathf.Max(.01f,referenceAspect*view.rect.width/Mathf.Max(.01f,view.rect.height));
    p.distance=SideDistanceForHeroFraction(heroScreenHeight,heroScreenFraction*visibleFraction,LockedVerticalFov(side.verticalFov,rectAspect,view.aspect),side.pitch,groundViewportY);return p;}}
   // Side25D with keepGroundFraming: the pivot is raised so the ground under the hero lands at groundViewportY.
@@ -115,12 +115,13 @@ namespace IslandGame {
    UpdateFacing(dt);
    float desiredLook=0;
    if(Mode==ViewMode.Side25D){float boost=Mathf.Clamp(velocityX*velocityLookAheadMultiplier,-maxVelocityLookAhead,maxVelocityLookAhead);desiredLook=facing*lookAheadDistanceX+boost;float limit=Mathf.Max(.5f,current.distance*Mathf.Tan(view.fieldOfView*Mathf.Deg2Rad*.5f)*view.aspect-playerEdgePadding);desiredLook=Mathf.Clamp(desiredLook,-limit,limit);}
+   if(hasCue)desiredLook=0; // a cue shot (BattleCameraControllerCue) is used as it is: no side look-ahead
    bool accelerate=Mathf.Abs(desiredLook)>Mathf.Abs(CurrentLookAhead)||Mathf.Sign(desiredLook)!=Mathf.Sign(CurrentLookAhead);
    CurrentLookAhead=Mathf.SmoothDamp(CurrentLookAhead,desiredLook,ref lookVelocity,accelerate?lookAheadAccelSmoothTime:lookAheadDecelSmoothTime,Mathf.Infinity,dt);
    Vector3 target=new Vector3(pose.x,ground,pose.z)+current.pivotOffset;target.x+=CurrentLookAhead;
    float air=Mathf.Max(0,pose.y-ground-verticalDeadzone);target.y+=air*.35f;
    float distance=current.distance;
-   if(Mode==ViewMode.Side25D&&keepGroundFraming){
+   if(Mode==ViewMode.Side25D&&keepGroundFraming&&!hasCue){
     // Solve the ground projection rather than assuming offset +2 maps to a fixed screen row.
     float q=(groundViewportY*2-1)*Mathf.Tan(view.fieldOfView*Mathf.Deg2Rad*.5f),p=current.pitch*Mathf.Deg2Rad;
     float framedY=-q*distance/Mathf.Max(.1f,Mathf.Cos(p)+q*Mathf.Sin(p));
@@ -138,7 +139,7 @@ namespace IslandGame {
    }
    if(WarningActive&&!FixedQuarterZoom)distance=Mathf.Max(distance,RequiredDistance(WarningBounds,target,transform.rotation,view.fieldOfView,view.aspect));
    if(FixedQuarterZoom)distance=fixedQuarterDistance;
-   if(initialized&&t<1){target=Vector3.Lerp(transitionFromPosition,target,t);distance=Mathf.Lerp(from.distance,distance,t);}
+   if(initialized&&t<1){target=Vector3.Lerp(TransitionFrom,target,t);distance=Mathf.Lerp(from.distance,distance,t);}
    if(clamp)target.x=Mathf.Clamp(target.x,minX,maxX);
    if(!initialized){transform.position=target;CurrentDistance=distance;initialized=true;}
    else {

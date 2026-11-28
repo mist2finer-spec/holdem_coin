@@ -14,7 +14,7 @@ namespace IslandGame {
    if(e.pointerId!=pointer||!app||!app.HudCanInput)return;var rect=(RectTransform)transform;Vector2 p;
    if(!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect,e.position,e.pressEventCamera,out p))return;
    float radius=Mathf.Max(1,Mathf.Min(rect.rect.width,rect.rect.height)*.35f);
-   Vector=Resolve((p-rect.rect.center)/radius,app.HudPlanarMovement);
+   Vector=Resolve((p-rect.rect.center)/radius,app.HudStick2D);
    if(knob)knob.anchoredPosition=Vector*Mathf.Max(0,(rect.rect.width-knob.rect.width)*.5f-4);
    app.HudMove(Vector);
   }

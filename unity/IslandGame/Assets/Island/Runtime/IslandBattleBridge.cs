@@ -27,7 +27,7 @@ namespace IslandGame {
   public void HudEvade(int direction){
    if(!HudCanInput)return;
    if(HudPlanarMovement&&!campaign){var hero=rpg.State?["hero"];var d=PlanarEvadeDirection(new Vector2(rpg.Move,rpg.MoveY),hero?["direction"],hero?["facing"]);rpg.Command("tick",new JObject{{"dodge",true},{"x",d.x},{"y",d.y}});return;}
-   Evade(direction);
+   Evade(moveFilter!=null?moveFilter.FilterEvade(direction,rpg.Move):direction);
   }
   // Same 0.1 threshold as the kernel's input direction (rpg-unity-boss-engine inputDirection).
   public static Vector2 PlanarEvadeDirection(Vector2 worldPad,JToken heroDirection,JToken heroFacing){
@@ -38,9 +38,12 @@ namespace IslandGame {
   }
   public void HudDrink(string kind){if(HudCanInput)Drink(kind);}
   public bool HudPlanarMovement=>rpg!=null&&rpg.PlanarMovement;
+  // Camera spike (2026-11-24): a scene may turn the pad (camera-relative input); the stick then keeps its 2D vector.
+  IHudMoveFilter moveFilter;public void SetMoveFilter(IHudMoveFilter filter)=>moveFilter=filter;
+  public bool HudStick2D=>HudPlanarMovement||moveFilter!=null;
   public void HudMove(float direction)=>HudMove(new Vector2(direction,0));
   public void HudMove(Vector2 direction){
-   if(rpg==null)return;if(!HudCanInput)direction=Vector2.zero;
+   if(rpg==null)return;if(!HudCanInput)direction=Vector2.zero;else if(moveFilter!=null)direction=moveFilter.FilterMove(direction);
    direction=ResolveMove(direction,HudPlanarMovement,battle?battle.CameraRig:null);rpg.Move=direction.x;rpg.MoveY=direction.y;
   }
   // A-1 (quarter pad fix, 2026-11-23): in the quarter view the pad is read on the screen and turned into world X/Z with the quarter

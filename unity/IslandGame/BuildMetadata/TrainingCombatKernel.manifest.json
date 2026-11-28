@@ -1,7 +1,7 @@
 {
   "protocol": "island-training-local-v1",
-  "sha256": "7eeae909a4213aba50e9ad4b3a2721c4dcf9a6dbd2a60ed2b0e885cd010dae0b",
-  "bytes": 601007,
+  "sha256": "026f0c8f73d20a6d72d505344fe3c48bdaeaad7909dfd6272d3abcf17babfab4",
+  "bytes": 602779,
   "sourceFiles": [
     "src/lib/generated/mount-sunday-zones.json",
     "src/lib/generated/unity-boss-contact.json",
@@ -19,6 +19,7 @@
     "src/lib/rpg-reference-skills.ts",
     "src/lib/rpg-traversal-profile.ts",
     "src/lib/rpg-traversal.ts",
+    "src/lib/rpg-tutorial-stage.ts",
     "src/lib/rpg-unity-boss-engine.ts",
     "src/lib/training-client-kernel.ts"
   ]

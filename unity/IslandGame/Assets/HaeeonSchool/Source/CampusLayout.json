@@ -1,0 +1,1714 @@
+{
+ "sections": [
+  {
+   "id": "01_Entrance",
+   "label": "중앙 현관",
+   "start": 0,
+   "length": 10,
+   "items": [
+    {
+     "asset": "Shell_01_Entrance",
+     "x": 0,
+     "depth": 0,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 1.6,
+     "depth": 3.99,
+     "height": 3.41,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 4.9,
+     "depth": 3.99,
+     "height": 3.41,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 8.200000000000001,
+     "depth": 3.99,
+     "height": 3.41,
+     "angle": 0
+    },
+    {
+     "asset": "SchoolName",
+     "x": 3.0,
+     "depth": 4.55,
+     "height": 2.32,
+     "angle": 0
+    },
+    {
+     "asset": "SchoolCrest",
+     "x": 0.86,
+     "depth": 4.56,
+     "height": 2.05,
+     "angle": 0
+    },
+    {
+     "asset": "HomeroomDoor",
+     "x": 6.02,
+     "depth": 4.52,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "ExitSign",
+     "x": 6.03,
+     "depth": 4.55,
+     "height": 2.6,
+     "angle": 0
+    },
+    {
+     "asset": "ClassroomWindow",
+     "x": 8.32,
+     "depth": 4.52,
+     "height": 0.97,
+     "angle": 0
+    },
+    {
+     "asset": "HallBench",
+     "x": 2.9,
+     "depth": 3.48,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "Plant",
+     "x": 0.75,
+     "depth": 3.15,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "DirectorySign",
+     "x": 4.65,
+     "depth": 3.39,
+     "height": 0,
+     "angle": -7
+    },
+    {
+     "asset": "WallLamp",
+     "x": 1.39,
+     "depth": 4.54,
+     "height": 1.92,
+     "angle": 0
+    },
+    {
+     "asset": "WallLamp",
+     "x": 4.6,
+     "depth": 4.54,
+     "height": 1.92,
+     "angle": 0
+    }
+   ]
+  },
+  {
+   "id": "02_LockerHall",
+   "label": "사물함 복도",
+   "start": 10,
+   "length": 10,
+   "items": [
+    {
+     "asset": "Shell_02_LockerHall",
+     "x": 0,
+     "depth": 0,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 1.6,
+     "depth": 3.99,
+     "height": 3.41,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 4.9,
+     "depth": 3.99,
+     "height": 3.41,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 8.200000000000001,
+     "depth": 3.99,
+     "height": 3.41,
+     "angle": 0
+    },
+    {
+     "asset": "LockerBank",
+     "x": 0.98,
+     "depth": 4.3,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "LockerBank",
+     "x": 2.54,
+     "depth": 4.3,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "LockerBank",
+     "x": 4.1,
+     "depth": 4.3,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "ClubPoster",
+     "x": 1.36,
+     "depth": 4.58,
+     "height": 2.14,
+     "angle": 0
+    },
+    {
+     "asset": "SchoolClock",
+     "x": 3.27,
+     "depth": 4.61,
+     "height": 2.29,
+     "angle": 0
+    },
+    {
+     "asset": "ClassroomWindow",
+     "x": 6.46,
+     "depth": 4.51,
+     "height": 1.14,
+     "angle": 0
+    },
+    {
+     "asset": "NoticeBoard",
+     "x": 8.98,
+     "depth": 4.5,
+     "height": 1.44,
+     "angle": 0
+    },
+    {
+     "asset": "HallBench",
+     "x": 6.24,
+     "depth": 3.54,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "Satchel",
+     "x": 5.85,
+     "depth": 3.56,
+     "height": 0.5,
+     "angle": -19
+    },
+    {
+     "asset": "BookStack",
+     "x": 6.78,
+     "depth": 3.53,
+     "height": 0.5,
+     "angle": 8
+    },
+    {
+     "asset": "WaterFountain",
+     "x": 8.77,
+     "depth": 4.01,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "WasteBin",
+     "x": 9.62,
+     "depth": 3.99,
+     "height": 0,
+     "angle": 0
+    }
+   ]
+  },
+  {
+   "id": "03_Homeroom",
+   "label": "2학년 3반",
+   "start": 20,
+   "length": 12,
+   "items": [
+    {
+     "asset": "Shell_03_Homeroom",
+     "x": 0,
+     "depth": 0,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 1.6,
+     "depth": 3.99,
+     "height": 3.41,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 4.9,
+     "depth": 3.99,
+     "height": 3.41,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 8.200000000000001,
+     "depth": 3.99,
+     "height": 3.41,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 11.5,
+     "depth": 3.99,
+     "height": 3.41,
+     "angle": 0
+    },
+    {
+     "asset": "ClassroomWindow",
+     "x": 1.68,
+     "depth": 4.49,
+     "height": 1.19,
+     "angle": 0
+    },
+    {
+     "asset": "Chalkboard",
+     "x": 5.03,
+     "depth": 4.46,
+     "height": 1.0,
+     "angle": 0
+    },
+    {
+     "asset": "ClassroomWindow",
+     "x": 8.36,
+     "depth": 4.49,
+     "height": 1.19,
+     "angle": 0
+    },
+    {
+     "asset": "HomeroomDoor",
+     "x": 10.95,
+     "depth": 4.49,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "RoomSign",
+     "x": 10.94,
+     "depth": 4.45,
+     "height": 2.63,
+     "angle": 0
+    },
+    {
+     "asset": "SchoolClock",
+     "x": 5.05,
+     "depth": 4.48,
+     "height": 2.82,
+     "angle": 0
+    },
+    {
+     "asset": "ClassroomTV",
+     "x": 3.37,
+     "depth": 3.98,
+     "height": 2.62,
+     "angle": -13
+    },
+    {
+     "asset": "Lectern",
+     "x": 5.65,
+     "depth": 3.71,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "OpenNotebook",
+     "x": 5.62,
+     "depth": 3.68,
+     "height": 1.134,
+     "angle": 11
+    },
+    {
+     "asset": "StudentDesk",
+     "x": 1.23,
+     "depth": 1.76,
+     "height": 0,
+     "angle": -5
+    },
+    {
+     "asset": "StudentChair",
+     "x": 1.275,
+     "depth": 1.3,
+     "height": 0,
+     "angle": 172
+    },
+    {
+     "asset": "BookStack",
+     "x": 1.13,
+     "depth": 1.765,
+     "height": 0.768,
+     "angle": 3
+    },
+    {
+     "asset": "Satchel",
+     "x": 1.62,
+     "depth": 1.52,
+     "height": 0,
+     "angle": -21
+    },
+    {
+     "asset": "StudentDesk",
+     "x": 2.78,
+     "depth": 1.76,
+     "height": 0,
+     "angle": 3
+    },
+    {
+     "asset": "StudentChair",
+     "x": 2.8249999999999997,
+     "depth": 1.3,
+     "height": 0,
+     "angle": 180
+    },
+    {
+     "asset": "OpenNotebook",
+     "x": 2.78,
+     "depth": 1.76,
+     "height": 0.768,
+     "angle": -4
+    },
+    {
+     "asset": "StudentDesk",
+     "x": 4.3,
+     "depth": 1.76,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "StudentChair",
+     "x": 4.345,
+     "depth": 1.3,
+     "height": 0,
+     "angle": 177
+    },
+    {
+     "asset": "StudentDesk",
+     "x": 7.13,
+     "depth": 1.76,
+     "height": 0,
+     "angle": 4
+    },
+    {
+     "asset": "StudentChair",
+     "x": 7.175,
+     "depth": 1.3,
+     "height": 0,
+     "angle": 181
+    },
+    {
+     "asset": "BookStack",
+     "x": 7.03,
+     "depth": 1.765,
+     "height": 0.768,
+     "angle": 12
+    },
+    {
+     "asset": "StudentDesk",
+     "x": 8.66,
+     "depth": 1.76,
+     "height": 0,
+     "angle": -3
+    },
+    {
+     "asset": "StudentChair",
+     "x": 8.705,
+     "depth": 1.3,
+     "height": 0,
+     "angle": 174
+    },
+    {
+     "asset": "OpenNotebook",
+     "x": 8.66,
+     "depth": 1.76,
+     "height": 0.768,
+     "angle": -10
+    },
+    {
+     "asset": "Satchel",
+     "x": 9.05,
+     "depth": 1.52,
+     "height": 0,
+     "angle": -21
+    },
+    {
+     "asset": "StudentDesk",
+     "x": 10.19,
+     "depth": 1.76,
+     "height": 0,
+     "angle": 2
+    },
+    {
+     "asset": "StudentChair",
+     "x": 10.235,
+     "depth": 1.3,
+     "height": 0,
+     "angle": 179
+    },
+    {
+     "asset": "StudentDesk",
+     "x": 1.23,
+     "depth": 3.0,
+     "height": 0,
+     "angle": 5
+    },
+    {
+     "asset": "StudentChair",
+     "x": 1.275,
+     "depth": 2.54,
+     "height": 0,
+     "angle": 182
+    },
+    {
+     "asset": "OpenNotebook",
+     "x": 1.23,
+     "depth": 3.0,
+     "height": 0.768,
+     "angle": -2
+    },
+    {
+     "asset": "StudentDesk",
+     "x": 2.78,
+     "depth": 3.0,
+     "height": 0,
+     "angle": -3
+    },
+    {
+     "asset": "StudentChair",
+     "x": 2.8249999999999997,
+     "depth": 2.54,
+     "height": 0,
+     "angle": 174
+    },
+    {
+     "asset": "StudentDesk",
+     "x": 4.3,
+     "depth": 3.0,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "StudentChair",
+     "x": 4.345,
+     "depth": 2.54,
+     "height": 0,
+     "angle": 177
+    },
+    {
+     "asset": "BookStack",
+     "x": 4.2,
+     "depth": 3.005,
+     "height": 0.768,
+     "angle": 8
+    },
+    {
+     "asset": "StudentDesk",
+     "x": 7.13,
+     "depth": 3.0,
+     "height": 0,
+     "angle": -4
+    },
+    {
+     "asset": "StudentChair",
+     "x": 7.175,
+     "depth": 2.54,
+     "height": 0,
+     "angle": 173
+    },
+    {
+     "asset": "OpenNotebook",
+     "x": 7.13,
+     "depth": 3.0,
+     "height": 0.768,
+     "angle": -11
+    },
+    {
+     "asset": "Satchel",
+     "x": 7.52,
+     "depth": 2.76,
+     "height": 0,
+     "angle": -21
+    },
+    {
+     "asset": "StudentDesk",
+     "x": 8.66,
+     "depth": 3.0,
+     "height": 0,
+     "angle": 3
+    },
+    {
+     "asset": "StudentChair",
+     "x": 8.705,
+     "depth": 2.54,
+     "height": 0,
+     "angle": 180
+    },
+    {
+     "asset": "StudentDesk",
+     "x": 10.19,
+     "depth": 3.0,
+     "height": 0,
+     "angle": -2
+    },
+    {
+     "asset": "StudentChair",
+     "x": 10.235,
+     "depth": 2.54,
+     "height": 0,
+     "angle": 175
+    },
+    {
+     "asset": "BookStack",
+     "x": 10.09,
+     "depth": 3.005,
+     "height": 0.768,
+     "angle": 6
+    },
+    {
+     "asset": "CleaningStand",
+     "x": 11.73,
+     "depth": 3.6,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "Plant",
+     "x": 0.39,
+     "depth": 4.1,
+     "height": 0,
+     "angle": 0
+    }
+   ]
+  },
+  {
+   "id": "04_TrophyHall",
+   "label": "트로피 복도",
+   "start": 32,
+   "length": 8,
+   "items": [
+    {
+     "asset": "Shell_04_TrophyHall",
+     "x": 0,
+     "depth": 0,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 1.6,
+     "depth": 3.99,
+     "height": 3.41,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 4.9,
+     "depth": 3.99,
+     "height": 3.41,
+     "angle": 0
+    },
+    {
+     "asset": "ClassroomWindow",
+     "x": 1.67,
+     "depth": 4.52,
+     "height": 1.27,
+     "angle": 0
+    },
+    {
+     "asset": "TrophyCase",
+     "x": 1.36,
+     "depth": 4.07,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "TrophyCase",
+     "x": 3.09,
+     "depth": 4.07,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "Pennant",
+     "x": 3.7,
+     "depth": 4.54,
+     "height": 2.07,
+     "angle": 0
+    },
+    {
+     "asset": "SchoolCrest",
+     "x": 4.61,
+     "depth": 4.54,
+     "height": 1.72,
+     "angle": 0
+    },
+    {
+     "asset": "GymDoors",
+     "x": 6.45,
+     "depth": 4.45,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "GymSign",
+     "x": 6.44,
+     "depth": 4.47,
+     "height": 2.73,
+     "angle": 0
+    },
+    {
+     "asset": "FireCabinet",
+     "x": 4.98,
+     "depth": 4.4,
+     "height": 0.41,
+     "angle": 0
+    },
+    {
+     "asset": "Plant",
+     "x": 0.39,
+     "depth": 3.17,
+     "height": 0,
+     "angle": 0
+    }
+   ]
+  },
+  {
+   "id": "05_Gymnasium",
+   "label": "체육관",
+   "start": 40,
+   "length": 20,
+   "items": [
+    {
+     "asset": "Shell_05_Gymnasium",
+     "x": 0,
+     "depth": 0,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "GymHighWindow",
+     "x": 2.01,
+     "depth": 4.41,
+     "height": 4.12,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 2.01,
+     "depth": 3.29,
+     "height": 5.66,
+     "angle": 0
+    },
+    {
+     "asset": "GymHighWindow",
+     "x": 6.04,
+     "depth": 4.41,
+     "height": 4.12,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 6.04,
+     "depth": 3.29,
+     "height": 5.66,
+     "angle": 0
+    },
+    {
+     "asset": "GymHighWindow",
+     "x": 10.01,
+     "depth": 4.41,
+     "height": 4.12,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 10.01,
+     "depth": 3.29,
+     "height": 5.66,
+     "angle": 0
+    },
+    {
+     "asset": "GymHighWindow",
+     "x": 14.04,
+     "depth": 4.41,
+     "height": 4.12,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 14.04,
+     "depth": 3.29,
+     "height": 5.66,
+     "angle": 0
+    },
+    {
+     "asset": "GymHighWindow",
+     "x": 18.02,
+     "depth": 4.41,
+     "height": 4.12,
+     "angle": 0
+    },
+    {
+     "asset": "StripLight",
+     "x": 18.02,
+     "depth": 3.29,
+     "height": 5.66,
+     "angle": 0
+    },
+    {
+     "asset": "Bleachers",
+     "x": 2.87,
+     "depth": 2.95,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "Bleachers",
+     "x": 6.49,
+     "depth": 2.95,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "Bleachers",
+     "x": 10.12,
+     "depth": 2.95,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "TeamBanner",
+     "x": 6.1,
+     "depth": 4.34,
+     "height": 1.73,
+     "angle": 0
+    },
+    {
+     "asset": "Scoreboard",
+     "x": 10.54,
+     "depth": 4.34,
+     "height": 1.89,
+     "angle": 0
+    },
+    {
+     "asset": "Pennant",
+     "x": 3.5,
+     "depth": 4.28,
+     "height": 2.57,
+     "angle": 0
+    },
+    {
+     "asset": "Pennant",
+     "x": 8.59,
+     "depth": 4.28,
+     "height": 2.57,
+     "angle": 0
+    },
+    {
+     "asset": "Pennant",
+     "x": 12.29,
+     "depth": 4.28,
+     "height": 2.57,
+     "angle": 0
+    },
+    {
+     "asset": "GymHoop",
+     "x": 1.05,
+     "depth": 4.21,
+     "height": 2.08,
+     "angle": 0
+    },
+    {
+     "asset": "GymHoop",
+     "x": 15.45,
+     "depth": 4.23,
+     "height": 2.08,
+     "angle": 0
+    },
+    {
+     "asset": "BallCart",
+     "x": 13.45,
+     "depth": 3.39,
+     "height": 0,
+     "angle": -8
+    },
+    {
+     "asset": "Basketball",
+     "x": 14.5,
+     "depth": 2.19,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "GymMat",
+     "x": 15.5,
+     "depth": 3.48,
+     "height": 0,
+     "angle": 5
+    },
+    {
+     "asset": "VaultBox",
+     "x": 17.05,
+     "depth": 3.19,
+     "height": 0,
+     "angle": -7
+    },
+    {
+     "asset": "GymDoors",
+     "x": 18.59,
+     "depth": 4.24,
+     "height": 0,
+     "angle": 0
+    },
+    {
+     "asset": "ExitSign",
+     "x": 18.59,
+     "depth": 4.26,
+     "height": 2.83,
+     "angle": 0
+    }
+   ]
+  }
+ ],
+ "assets": [
+  {
+   "id": "StudentDesk",
+   "label": "학생 책상",
+   "kind": "PROP",
+   "offset": 0,
+   "vertexCount": 844,
+   "indexCount": 1422,
+   "boundsMin": [
+    -0.41999998688697815,
+    -0.28999999165534973,
+    0.00800000037997961
+   ],
+   "boundsMax": [
+    0.41999998688697815,
+    0.28999999165534973,
+    0.7680000066757202
+   ]
+  },
+  {
+   "id": "StudentChair",
+   "label": "학생 의자",
+   "kind": "PROP",
+   "offset": 32696,
+   "vertexCount": 820,
+   "indexCount": 1386,
+   "boundsMin": [
+    -0.27059999108314514,
+    -0.2606000006198883,
+    0.00800000037997961
+   ],
+   "boundsMax": [
+    0.27059999108314514,
+    0.2697179913520813,
+    0.8305000066757202
+   ]
+  },
+  {
+   "id": "Lectern",
+   "label": "교탁",
+   "kind": "PROP",
+   "offset": 64480,
+   "vertexCount": 816,
+   "indexCount": 1308,
+   "boundsMin": [
+    -0.47999998927116394,
+    -0.3449999988079071,
+    0.0
+   ],
+   "boundsMax": [
+    0.47999998927116394,
+    0.3449999988079071,
+    1.1885000467300415
+   ]
+  },
+  {
+   "id": "Chalkboard",
+   "label": "슬라이드 칠판",
+   "kind": "PROP",
+   "offset": 95824,
+   "vertexCount": 956,
+   "indexCount": 1554,
+   "boundsMin": [
+    -1.8350000381469727,
+    -0.21050000190734863,
+    0.21899999678134918
+   ],
+   "boundsMax": [
+    1.8350000381469727,
+    0.03750000149011612,
+    1.7699999809265137
+   ]
+  },
+  {
+   "id": "Satchel",
+   "label": "학생 책가방",
+   "kind": "PROP",
+   "offset": 132632,
+   "vertexCount": 826,
+   "indexCount": 1368,
+   "boundsMin": [
+    -0.1599999964237213,
+    -0.14800000190734863,
+    0.02500000037252903
+   ],
+   "boundsMax": [
+    0.1599999964237213,
+    0.15934400260448456,
+    0.4767239987850189
+   ]
+  },
+  {
+   "id": "BookStack",
+   "label": "교과서 더미",
+   "kind": "PROP",
+   "offset": 164536,
+   "vertexCount": 1348,
+   "indexCount": 2166,
+   "boundsMin": [
+    -0.17000000178813934,
+    -0.12999999523162842,
+    0.0
+   ],
+   "boundsMax": [
+    0.17399999499320984,
+    0.12999999523162842,
+    0.14900000393390656
+   ]
+  },
+  {
+   "id": "OpenNotebook",
+   "label": "펼친 공책",
+   "kind": "PROP",
+   "offset": 216336,
+   "vertexCount": 392,
+   "indexCount": 636,
+   "boundsMin": [
+    -0.1899999976158142,
+    -0.11999999731779099,
+    0.0005000000237487257
+   ],
+   "boundsMax": [
+    0.205253005027771,
+    0.11999999731779099,
+    0.07199999690055847
+   ]
+  },
+  {
+   "id": "ClassroomWindow",
+   "label": "운동장 전망 창문",
+   "kind": "PROP",
+   "offset": 231424,
+   "vertexCount": 1556,
+   "indexCount": 2442,
+   "boundsMin": [
+    -1.5750000476837158,
+    -0.29499998688697815,
+    -0.004999999888241291
+   ],
+   "boundsMax": [
+    1.5750000476837158,
+    0.11500000208616257,
+    2.055999994277954
+   ]
+  },
+  {
+   "id": "HomeroomDoor",
+   "label": "교실 미닫이문",
+   "kind": "PROP",
+   "offset": 290984,
+   "vertexCount": 1720,
+   "indexCount": 2748,
+   "boundsMin": [
+    -1.059999942779541,
+    -0.2199999988079071,
+    0.0
+   ],
+   "boundsMax": [
+    1.059999942779541,
+    0.08100000023841858,
+    2.4600000381469727
+   ]
+  },
+  {
+   "id": "LockerBank",
+   "label": "학생 사물함",
+   "kind": "PROP",
+   "offset": 357016,
+   "vertexCount": 2024,
+   "indexCount": 3204,
+   "boundsMin": [
+    -0.7649999856948853,
+    -0.32249999046325684,
+    0.0
+   ],
+   "boundsMax": [
+    0.7649999856948853,
+    0.2750000059604645,
+    1.940000057220459
+   ]
+  },
+  {
+   "id": "NoticeBoard",
+   "label": "학교 게시판",
+   "kind": "PROP",
+   "offset": 434600,
+   "vertexCount": 116,
+   "indexCount": 186,
+   "boundsMin": [
+    -0.8799999952316284,
+    -0.039000000804662704,
+    0.009999999776482582
+   ],
+   "boundsMax": [
+    0.8799999952316284,
+    0.03750000149011612,
+    1.190000057220459
+   ]
+  },
+  {
+   "id": "SchoolClock",
+   "label": "아날로그 벽시계",
+   "kind": "PROP",
+   "offset": 439056,
+   "vertexCount": 528,
+   "indexCount": 1074,
+   "boundsMin": [
+    -0.34200000762939453,
+    -0.057999998331069946,
+    0.017999999225139618
+   ],
+   "boundsMax": [
+    0.34200000762939453,
+    0.05999999865889549,
+    0.7020000219345093
+   ]
+  },
+  {
+   "id": "HallBench",
+   "label": "나무 벤치",
+   "kind": "PROP",
+   "offset": 460248,
+   "vertexCount": 684,
+   "indexCount": 1146,
+   "boundsMin": [
+    -0.9649999737739563,
+    -0.21899999678134918,
+    0.014999999664723873
+   ],
+   "boundsMax": [
+    0.9649999737739563,
+    0.21899999678134918,
+    0.4959999918937683
+   ]
+  },
+  {
+   "id": "Plant",
+   "label": "떡갈잎 화분",
+   "kind": "PROP",
+   "offset": 486720,
+   "vertexCount": 938,
+   "indexCount": 1476,
+   "boundsMin": [
+    -0.34853601455688477,
+    -0.33071601390838623,
+    0.019999999552965164
+   ],
+   "boundsMax": [
+    0.3736160099506378,
+    0.36298298835754395,
+    1.1100000143051147
+   ]
+  },
+  {
+   "id": "WasteBin",
+   "label": "분리수거함",
+   "kind": "PROP",
+   "offset": 522640,
+   "vertexCount": 344,
+   "indexCount": 552,
+   "boundsMin": [
+    -0.23000000417232513,
+    -0.2370000034570694,
+    0.004999999888241291
+   ],
+   "boundsMax": [
+    0.23000000417232513,
+    0.21250000596046448,
+    0.7160000205039978
+   ]
+  },
+  {
+   "id": "CleaningStand",
+   "label": "밀대와 대걸레통",
+   "kind": "PROP",
+   "offset": 535856,
+   "vertexCount": 904,
+   "indexCount": 1560,
+   "boundsMin": [
+    -0.3385170102119446,
+    -0.17399999499320984,
+    0.010347999632358551
+   ],
+   "boundsMax": [
+    0.27399998903274536,
+    0.23399999737739563,
+    1.3127310276031494
+   ]
+  },
+  {
+   "id": "FireCabinet",
+   "label": "옥내 소화전함",
+   "kind": "PROP",
+   "offset": 571024,
+   "vertexCount": 548,
+   "indexCount": 906,
+   "boundsMin": [
+    -0.36000001430511475,
+    -0.18700000643730164,
+    0.0
+   ],
+   "boundsMax": [
+    0.36000001430511475,
+    0.08500000089406967,
+    1.0199999809265137
+   ]
+  },
+  {
+   "id": "WaterFountain",
+   "label": "복도 음수대",
+   "kind": "PROP",
+   "offset": 592184,
+   "vertexCount": 474,
+   "indexCount": 762,
+   "boundsMin": [
+    -0.35499998927116394,
+    -0.2549999952316284,
+    0.004999999888241291
+   ],
+   "boundsMax": [
+    0.35499998927116394,
+    0.2549999952316284,
+    1.1478500366210938
+   ]
+  },
+  {
+   "id": "TrophyCase",
+   "label": "우승 트로피 진열장",
+   "kind": "PROP",
+   "offset": 610400,
+   "vertexCount": 3868,
+   "indexCount": 6756,
+   "boundsMin": [
+    -0.8500000238418579,
+    -0.28999999165534973,
+    0.0
+   ],
+   "boundsMax": [
+    0.8500000238418579,
+    0.28999999165534973,
+    1.6740000247955322
+   ]
+  },
+  {
+   "id": "DirectorySign",
+   "label": "층별 안내판",
+   "kind": "PROP",
+   "offset": 761200,
+   "vertexCount": 276,
+   "indexCount": 438,
+   "boundsMin": [
+    -0.4699999988079071,
+    -0.2750000059604645,
+    0.0
+   ],
+   "boundsMax": [
+    0.4699999988079071,
+    0.2750000059604645,
+    1.8650000095367432
+   ]
+  },
+  {
+   "id": "SchoolName",
+   "label": "학교 현판",
+   "kind": "PROP",
+   "offset": 771784,
+   "vertexCount": 116,
+   "indexCount": 186,
+   "boundsMin": [
+    -1.4299999475479126,
+    -0.039000000804662704,
+    0.029999999329447746
+   ],
+   "boundsMax": [
+    1.4299999475479126,
+    0.03750000149011612,
+    0.6700000166893005
+   ]
+  },
+  {
+   "id": "RoomSign",
+   "label": "교실 표찰",
+   "kind": "PROP",
+   "offset": 776240,
+   "vertexCount": 116,
+   "indexCount": 186,
+   "boundsMin": [
+    -0.5350000262260437,
+    -0.039000000804662704,
+    0.009999999776482582
+   ],
+   "boundsMax": [
+    0.5350000262260437,
+    0.03750000149011612,
+    0.3499999940395355
+   ]
+  },
+  {
+   "id": "GymSign",
+   "label": "체육관 표찰",
+   "kind": "PROP",
+   "offset": 780696,
+   "vertexCount": 116,
+   "indexCount": 186,
+   "boundsMin": [
+    -0.5249999761581421,
+    -0.039000000804662704,
+    0.009999999776482582
+   ],
+   "boundsMax": [
+    0.5249999761581421,
+    0.03750000149011612,
+    0.3499999940395355
+   ]
+  },
+  {
+   "id": "ExitSign",
+   "label": "출구 유도등",
+   "kind": "PROP",
+   "offset": 785152,
+   "vertexCount": 116,
+   "indexCount": 186,
+   "boundsMin": [
+    -0.3050000071525574,
+    -0.039000000804662704,
+    0.0
+   ],
+   "boundsMax": [
+    0.3050000071525574,
+    0.03750000149011612,
+    0.2800000011920929
+   ]
+  },
+  {
+   "id": "ClubPoster",
+   "label": "탐구 동아리 포스터",
+   "kind": "PROP",
+   "offset": 789608,
+   "vertexCount": 116,
+   "indexCount": 186,
+   "boundsMin": [
+    -0.33000001311302185,
+    -0.039000000804662704,
+    0.0
+   ],
+   "boundsMax": [
+    0.33000001311302185,
+    0.03750000149011612,
+    0.949999988079071
+   ]
+  },
+  {
+   "id": "WallLamp",
+   "label": "복도 벽등",
+   "kind": "PROP",
+   "offset": 794064,
+   "vertexCount": 496,
+   "indexCount": 792,
+   "boundsMin": [
+    -0.12250000238418579,
+    -0.19300000369548798,
+    0.009999999776482582
+   ],
+   "boundsMax": [
+    0.12250000238418579,
+    0.07500000298023224,
+    0.4099999964237213
+   ]
+  },
+  {
+   "id": "StripLight",
+   "label": "천장 형광등",
+   "kind": "PROP",
+   "offset": 813104,
+   "vertexCount": 328,
+   "indexCount": 564,
+   "boundsMin": [
+    -0.7749999761581421,
+    -0.17000000178813934,
+    0.04590899869799614
+   ],
+   "boundsMax": [
+    0.7749999761581421,
+    0.17000000178813934,
+    0.46000000834465027
+   ]
+  },
+  {
+   "id": "GymHoop",
+   "label": "농구 골대",
+   "kind": "PROP",
+   "offset": 825856,
+   "vertexCount": 5484,
+   "indexCount": 8928,
+   "boundsMin": [
+    -0.7749999761581421,
+    -1.397868037223816,
+    0.09769099950790405
+   ],
+   "boundsMax": [
+    0.7749999761581421,
+    0.08900000154972076,
+    1.3600000143051147
+   ]
+  },
+  {
+   "id": "Basketball",
+   "label": "농구공",
+   "kind": "PROP",
+   "offset": 1037056,
+   "vertexCount": 5808,
+   "indexCount": 9264,
+   "boundsMin": [
+    -0.12448299676179886,
+    -0.12448299676179886,
+    -0.002015999983996153
+   ],
+   "boundsMax": [
+    0.12448299676179886,
+    0.12448299676179886,
+    0.2460159957408905
+   ]
+  },
+  {
+   "id": "BallCart",
+   "label": "농구공 보관 카트",
+   "kind": "PROP",
+   "offset": 1259968,
+   "vertexCount": 7704,
+   "indexCount": 12336,
+   "boundsMin": [
+    -0.5529999732971191,
+    -0.289000004529953,
+    0.006000000052154064
+   ],
+   "boundsMax": [
+    0.5529999732971191,
+    0.289000004529953,
+    0.8899999856948853
+   ]
+  },
+  {
+   "id": "Bleachers",
+   "label": "3단 관람석",
+   "kind": "PROP",
+   "offset": 1555840,
+   "vertexCount": 1044,
+   "indexCount": 1638,
+   "boundsMin": [
+    -1.7899999618530273,
+    -0.2460000067949295,
+    0.0
+   ],
+   "boundsMax": [
+    1.7899999618530273,
+    1.1664999723434448,
+    1.1019999980926514
+   ]
+  },
+  {
+   "id": "Scoreboard",
+   "label": "전자 점수판",
+   "kind": "PROP",
+   "offset": 1595800,
+   "vertexCount": 116,
+   "indexCount": 186,
+   "boundsMin": [
+    -1.3250000476837158,
+    -0.039000000804662704,
+    0.019999999552965164
+   ],
+   "boundsMax": [
+    1.3250000476837158,
+    0.03750000149011612,
+    1.440000057220459
+   ]
+  },
+  {
+   "id": "TeamBanner",
+   "label": "체육부 대형 벽화",
+   "kind": "PROP",
+   "offset": 1600256,
+   "vertexCount": 116,
+   "indexCount": 186,
+   "boundsMin": [
+    -2.049999952316284,
+    -0.039000000804662704,
+    0.04500000178813934
+   ],
+   "boundsMax": [
+    2.049999952316284,
+    0.03750000149011612,
+    2.0350000858306885
+   ]
+  },
+  {
+   "id": "Pennant",
+   "label": "우승 페넌트",
+   "kind": "PROP",
+   "offset": 1604712,
+   "vertexCount": 55,
+   "indexCount": 93,
+   "boundsMin": [
+    -0.3499999940395355,
+    -0.02199999988079071,
+    0.0010000000474974513
+   ],
+   "boundsMax": [
+    0.3499999940395355,
+    0.02199999988079071,
+    1.0019999742507935
+   ]
+  },
+  {
+   "id": "GymMat",
+   "label": "체육 매트",
+   "kind": "PROP",
+   "offset": 1606844,
+   "vertexCount": 560,
+   "indexCount": 900,
+   "boundsMin": [
+    -0.5899999737739563,
+    -0.3564999997615814,
+    0.008999999612569809
+   ],
+   "boundsMax": [
+    0.6240000128746033,
+    0.3499999940395355,
+    0.4950000047683716
+   ]
+  },
+  {
+   "id": "GymDoors",
+   "label": "체육관 양개문",
+   "kind": "PROP",
+   "offset": 1628364,
+   "vertexCount": 1232,
+   "indexCount": 1980,
+   "boundsMin": [
+    -1.2599999904632568,
+    -0.21799999475479126,
+    0.0
+   ],
+   "boundsMax": [
+    1.2599999904632568,
+    0.09000000357627869,
+    2.640000104904175
+   ]
+  },
+  {
+   "id": "VaultBox",
+   "label": "뜀틀",
+   "kind": "PROP",
+   "offset": 1675708,
+   "vertexCount": 1008,
+   "indexCount": 1620,
+   "boundsMin": [
+    -0.5,
+    -0.35850000381469727,
+    0.019999999552965164
+   ],
+   "boundsMax": [
+    0.5,
+    0.3499999940395355,
+    0.7960000038146973
+   ]
+  },
+  {
+   "id": "GymHighWindow",
+   "label": "체육관 고창",
+   "kind": "PROP",
+   "offset": 1714444,
+   "vertexCount": 1012,
+   "indexCount": 1626,
+   "boundsMin": [
+    -1.559999942779541,
+    -0.09600000083446503,
+    0.0
+   ],
+   "boundsMax": [
+    1.559999942779541,
+    0.10999999940395355,
+    1.2599999904632568
+   ]
+  },
+  {
+   "id": "SchoolCrest",
+   "label": "학교 문장",
+   "kind": "PROP",
+   "offset": 1753332,
+   "vertexCount": 116,
+   "indexCount": 186,
+   "boundsMin": [
+    -0.5,
+    -0.039000000804662704,
+    0.009999999776482582
+   ],
+   "boundsMax": [
+    0.5,
+    0.03750000149011612,
+    1.0099999904632568
+   ]
+  },
+  {
+   "id": "ClassroomTV",
+   "label": "천장형 브라운관 TV",
+   "kind": "PROP",
+   "offset": 1757788,
+   "vertexCount": 1462,
+   "indexCount": 2376,
+   "boundsMin": [
+    -0.33000001311302185,
+    -0.2809999883174896,
+    0.2540000081062317
+   ],
+   "boundsMax": [
+    0.33000001311302185,
+    0.22499999403953552,
+    1.2454999685287476
+   ]
+  },
+  {
+   "id": "Shell_01_Entrance",
+   "label": "건축 · 중앙 현관",
+   "kind": "ARCH",
+   "offset": 1814076,
+   "vertexCount": 1452,
+   "indexCount": 2178,
+   "boundsMin": [
+    -0.019999999552965164,
+    -2.250499963760376,
+    -0.375
+   ],
+   "boundsMax": [
+    10.020000457763672,
+    5.010000228881836,
+    4.006999969482422
+   ]
+  },
+  {
+   "id": "Shell_02_LockerHall",
+   "label": "건축 · 사물함 복도",
+   "kind": "ARCH",
+   "offset": 1869252,
+   "vertexCount": 1452,
+   "indexCount": 2178,
+   "boundsMin": [
+    -0.019999999552965164,
+    -2.250499963760376,
+    -0.375
+   ],
+   "boundsMax": [
+    10.020000457763672,
+    5.010000228881836,
+    4.006999969482422
+   ]
+  },
+  {
+   "id": "Shell_03_Homeroom",
+   "label": "건축 · 2학년 3반",
+   "kind": "ARCH",
+   "offset": 1924428,
+   "vertexCount": 1692,
+   "indexCount": 2538,
+   "boundsMin": [
+    -0.019999999552965164,
+    -2.250499963760376,
+    -0.375
+   ],
+   "boundsMax": [
+    12.020000457763672,
+    5.010000228881836,
+    4.006999969482422
+   ]
+  },
+  {
+   "id": "Shell_04_TrophyHall",
+   "label": "건축 · 트로피 복도",
+   "kind": "ARCH",
+   "offset": 1988724,
+   "vertexCount": 1252,
+   "indexCount": 1878,
+   "boundsMin": [
+    -0.019999999552965164,
+    -2.250499963760376,
+    -0.375
+   ],
+   "boundsMax": [
+    8.020000457763672,
+    5.010000228881836,
+    4.006999969482422
+   ]
+  },
+  {
+   "id": "Shell_05_Gymnasium",
+   "label": "건축 · 체육관",
+   "kind": "ARCH",
+   "offset": 2036300,
+   "vertexCount": 9536,
+   "indexCount": 15156,
+   "boundsMin": [
+    -0.02500000037252903,
+    -2.250499963760376,
+    -0.375
+   ],
+   "boundsMax": [
+    20.024999618530273,
+    5.010000228881836,
+    6.597305774688721
+   ]
+  },
+  {
+   "id": "CampusSurroundings",
+   "label": "중정과 원경",
+   "kind": "SCENERY",
+   "offset": 2402076,
+   "vertexCount": 70710,
+   "indexCount": 92844,
+   "boundsMin": [
+    -34.0,
+    -29.75,
+    -7.5
+   ],
+   "boundsMax": [
+    94.0,
+    23.0,
+    19.5
+   ]
+  }
+ ]
+}
