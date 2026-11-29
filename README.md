@@ -2,7 +2,7 @@
 
 **역할로 바로 시작:** [13개 역할 안내](docs/agents/README.md) · [현재 게임 기준](docs/agents/CURRENT.md) · [gameplay-dev](.agents/roles/gameplay-dev.md) · [reverse_eng_designer](.agents/roles/reverse_eng_designer.md)
 
-`gameplay-dev를 읽고 작업준비`처럼 요청하면 공통 규칙·현재 요약·선택 역할만 읽습니다. 로컬에서는 `node scripts/agents/context.mjs gameplay-dev`로 같은 묶음을 출력합니다.
+`gameplay-dev를 읽고 작업준비`처럼 요청하면 공통 규칙·현재 요약·역할 카드에서 시작합니다. 로컬 공통 규칙은 `G:/holdem_coin-workspace/island/AGENTS.md`입니다. 로컬에서는 `node scripts/agents/context.mjs gameplay-dev`로 같은 묶음을 출력합니다.
 
 
 게임의 공통 시점은 **일반 구역 Side25D, 보스전 QuarterView**입니다. 최신 Unity 게임 작업과 main의 게임 내용은 다르므로 [현재 기준](docs/agents/CURRENT.md)에서 대상 브랜치와 진행 상태를 먼저 확인합니다. 역할 문서 정리는 게임 브랜치를 main에 병합하는 작업이 아닙니다.
@@ -21,7 +21,7 @@
 
 - `main`: 검증된 통합 기준. 이 브랜치에 실제 Unity 프로젝트와 웹·홀덤 소스가 함께 있습니다.
 - `codex/genshin-environment-20261110`: 현재 10구역 Unity 작업 브랜치. 로컬에서 실행 중인 Editor가 사용합니다.
-- `codex/local-combat-20261109`: 11월 9일 로컬 전투 기준점. 과거 low-poly 일반 맵을 현재 기준으로 다시 사용하지 않습니다.
+- `codex/local-combat-20261109`: 11월 9일 로컬 전투 기준점(보존용).
 
 과거 브랜치는 `history/20261110/` 태그에서 확인합니다. [브랜치별 커밋 목록](docs/maintenance/branches-20261110.csv)에 원래 이름, 정확한 SHA, 보존 위치를 기록했습니다. 고유 이력은 보존하며 과거 실험 기능을 현재 게임에 일괄 적용하지 않습니다.
 
