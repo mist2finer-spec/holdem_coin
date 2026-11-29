@@ -19,7 +19,7 @@
       }
     },
     "com.ivanmurzak.unity.mcp": {
-      "version": "1.11.3",
+      "version": "1.16.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -30,11 +30,11 @@
       "url": "https://package.openupm.com"
     },
     "com.ivanmurzak.unity.mcp.particlesystem": {
-      "version": "2.1.1",
+      "version": "2.1.9",
       "depth": 0,
       "source": "registry",
       "dependencies": {
-        "com.ivanmurzak.unity.mcp": "1.6.2",
+        "com.ivanmurzak.unity.mcp": "1.16.0",
         "com.unity.modules.particlesystem": "1.0.0"
       },
       "url": "https://package.openupm.com"
