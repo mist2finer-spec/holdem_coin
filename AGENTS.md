@@ -1,42 +1,29 @@
 # Island / holdem_coin — 에이전트 진입 규칙
 
-## 최소 읽기
+## 공통 규칙
+
+공통 규칙은 이 저장소 밖에 있다: `G:/holdem_coin-workspace/island/AGENTS.md` (로컬 작업 루트). 로컬 에이전트는 그 파일을 먼저 읽는다. 일하는 방식, 보호 규칙, 역할 분담, Unity 에디터 잠금이 거기 있다(2026-11-28 재정리).
+
+## 시작
 
 1. 이 파일과 [현재 기준](docs/agents/CURRENT.md)을 읽는다.
-2. 사용자가 역할을 지정하면 `.agents/roles/<역할>.md` **하나만** 읽는다. `gameplay-dev를 읽고 작업준비`도 역할 지정이다.
-3. 역할이 없으면 [역할 목록](docs/agents/README.md)에서 가장 좁은 역할 하나를 선택한다. 다른 역할은 협의가 필요할 때만 읽는다.
-4. Unity 파일을 실제로 조사/수정할 때만 [Unity 규칙](unity/IslandGame/AGENTS.md)을 추가한다.
-5. 준비 요청은 역할·대상 경로·브랜치·기존 변경·미확인 항목까지 정리하고 끝낸다. 코드/에셋 수정·빌드·생성·배포를 시작하지 않는다.
-6. 선택 역할의 GitHub 수신함도 확인한다. `context.mjs`는 기본으로 미처리 작업 최대 3개를 출력한다. `UNAVAILABLE`은 미조회이며 작업 없음이 아니다. `--offline`은 문서만 읽는 준비용이다.
+2. 역할이 정해졌으면 `.agents/roles/<역할>.md`에서 시작한다. 진입 경로 목록이다. 작업에 필요하면 다른 파일도 읽는다.
+3. Unity 파일을 다룰 때는 [Unity 규칙](unity/IslandGame/AGENTS.md)도 읽는다.
+4. 구현하라는 말이 없으면 조사·제안까지만 하고 멈춘다.
 
-선택 역할 묶음: `node scripts/agents/context.mjs gameplay-dev`
-목록: `node scripts/agents/context.mjs --list`
-GitHub 도구만 있으면 같은 문서와 [작업 전달 규약](docs/agents/PROTOCOL.md)의 연결 도구 절을 읽는다.
+묶음 출력: `node scripts/agents/context.mjs <역할>` · 목록: `--list` · 문서 검사: `--check`.
 
-## 전달·수신
+## 이 저장소에서 지키는 것
 
-- 역분석 자료는 로컬 전용이다. GitHub에는 위치 인덱스만 올리며 자료 묶음은 업로드하지 않는다. 이 범위에서는 [reverse_eng_designer 우선 지침](.agents/roles/reverse_eng_designer.md)이 일반 공유 규칙보다 우선하며 수신 역할도 따른다.
-- 작업 기록의 원본은 이 저장소 GitHub Issues다. 역할당 요청 1개를 만들고 인수(CLAIM), 제출(DELIVER), 별도 실행자의 검수(ACCEPT)를 댓글로 기록한다. [HANDOFF](docs/agents/HANDOFF.md)를 따른다.
-- 인수 후 상태를 다시 읽고 소유자를 확인한 뒤 착수한다. 인계·의존 작업은 ACCEPTED 전까지 완료로 취급하지 않는다. 준비 요청은 조회까지만 한다.
-- 세션 종료/중단 전 같은 Issue에 CHECKPOINT 또는 BLOCK을 남긴다. 계약 변경은 영향받는 역할에 후속 Issue로 전달한다. 공유 파일의 동시 작성은 tech-director가 나눈다.
+- reset/clean/pull 금지. 기존 미커밋·씬·에셋·Spine·설정을 보존한다. 읽거나 고치기 전에 branch·HEAD·diff를 확인한다.
+- 커밋·push·배포·자산 삭제·유료 서비스는 사용자 승인 후. 문서만 바꾼 커밋은 `[skip render]`를 붙인다.
+- 원작 추출 자산과 출처 불명 모션·메시는 커밋하지 않는다(`Assets/LocalRev2Reconstruction/` 등은 git 제외).
+- 역분석 자료는 로컬 전용이다. GitHub에는 위치·해시 인덱스만 올린다. 세부는 [reverse_eng_designer](.agents/roles/reverse_eng_designer.md) 카드.
+- 일반 구역 Side25D, 보스전 QuarterView. 진행·맵·액션·홀덤 규칙은 요청 없이 바꾸지 않는다.
+- 결과는 코드 검사 / 에디터 / Android 실기 / 미검증을 구분해 보고한다.
+- `Library`, `node_modules`, 빌드 산출물, 대형 바이너리는 기본 탐색에서 뺀다. `UNITY_HANDOFF_KO.md`는 누적 이력이라 필요한 구간을 검색해 읽는다.
 
-## 읽기 예산
+## 선택 사용
 
-- 정적 시작 묶음은 최대 12KB, 수신함 요약은 별도 최대 4KB(UTF-8 바이트, 토큰 수 아님). 역할 후보 중 요청에 맞는 파일 1~3개에서 시작한다.
-- `rg -n '<심볼>' <역할의 경로>`로 좁힌 뒤 해당 함수와 직접 호출자만 읽는다. 준비만 할 때는 본문을 자동 출력하지 않는다.
-- 저장소 전체 트리·전체 역할·모든 인계·대형 JSON·로그·외부 소스를 기본 로드하지 않는다. 40KB 초과 파일은 제목/스키마와 필요한 구간만 읽는다.
-- `UNITY_HANDOFF_KO.md`는 누적 이력이다. 현재 기준의 관련 주제/날짜를 검색해 필요한 구간만 읽는다.
-- `Library`, `node_modules`, 빌드·바이너리·과거 분석 자료는 기본 탐색에서 제외한다. 범위를 넓힐 때 이유를 짧게 기록한다.
-- 역할은 책임 범위다. 13명을 자동 실행하거나 모든 상위 역할을 거치는 승인 체인을 만들지 않는다.
-
-## 공통 보호 규칙
-
-- 현재 사용자 지시가 우선한다. 요청 범위에서 자율 진행하고 기존 승인을 반복 요구하지 않는다.
-- 읽기/수정 전 branch·HEAD·관련 diff를 확인한다. 기존 미커밋·수동 에셋·Spine·씬·설정을 보존한다. 정리 목적으로 reset/clean/pull을 실행하지 않는다.
-- 게임 시점은 일반 Side25D, 보스전 QuarterView를 유지한다. 진행·맵·액션·홀덤 규칙은 요청 없이 변경하지 않는다.
-- 로컬 작업물은 `G:/holdem_coin-workspace/island` 안에 둔다. 옛 `G:/new_project`와 C: 게임 폴더를 다시 만들지 않는다.
-- 코드 구현 전 목표·파일·핵심 로직·금지 사항을 짧게 제시한다. 분석/준비 요청에서 구현으로 넘어갈 때는 사용자 요청을 기다린다.
-- 자산 삭제·기존 변경 초기화·유료 서비스·운영 배포는 별도 사용자 요청 범위다. 생성 시안은 별도 검토 위치에 보관한다.
-- 결과는 PASS/FAIL/UNAVAILABLE, 코드 검사, 실제 화면/소리/실기, 미검증 범위를 구분한다. 추출 수·도구 연결을 일치율/플레이 성공으로 보고하지 않는다.
-- 코드/검사 작업은 [작업 규칙](docs/agents/WORK_RULES.md)의 해당 절만 읽는다. 형식 검증은 기본 실행하지 않는다.
-- 작업 후 변경된 담당 역할 카드/현재 요약만 갱신한다. 공유 규칙은 이 파일, 역할 경로는 해당 카드, 긴 근거는 기존 분야 문서에 둔다. 중복 인계를 늘리지 않는다.
+- GitHub Issue 전달([HANDOFF](docs/agents/HANDOFF.md), [PROTOCOL](docs/agents/PROTOCOL.md))과 `scripts/agents/tasks.mjs`는 선택이다. 기록이 필요할 때 쓴다.
+- 코드·검사 작업은 [작업 규칙](docs/agents/WORK_RULES.md)에서 해당 절을 참고한다.

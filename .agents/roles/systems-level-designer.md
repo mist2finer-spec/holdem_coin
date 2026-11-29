@@ -2,11 +2,13 @@
 
 Tier 3 · 스킬·스테이지·재화/경제 · 협의: design-lead
 
+**Codex 역할, director가 호출한다.** 결과는 director가 검수한다.
+
 스킬 조합, 성장, 스테이지 구성과 경제 규칙을 설계·조정한다.
 
 ## 요청에 맞는 진입점
 
-아래 후보 중 관련 1~3개만 선택한다. 준비 요청이면 코드 본문 대신 경로·브랜치·변경 상태까지만 확인한다.
+여기서 시작한다. 작업에 필요하면 다른 파일도 읽는다. 구현 요청이 없으면 조사·제안까지만 한다.
 
 - [src/components/rpg/hunt-build.ts](../../src/components/rpg/hunt-build.ts) — 스킬 빌드
 - [src/components/rpg/ertel-sockets.ts](../../src/components/rpg/ertel-sockets.ts) — 소켓/젬

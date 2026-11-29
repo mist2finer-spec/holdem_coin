@@ -1,5 +1,7 @@
 # 역할 간 전달
 
+> **선택 사용 (2026-11-28):** 한 번에 하나씩 작업하므로 이 Issue 절차는 의무가 아니다. 기록을 남기고 싶을 때만 쓴다. 공통 규칙은 `G:/holdem_coin-workspace/island/AGENTS.md`.
+
 기록 원본은 `mist2finer-spec/holdem_coin`의 GitHub Issues다. 채팅/로컬 메모/CURRENT는 작업 원장을 대신하지 않는다. 수신 역할 하나당 Issue 하나를 만들고 번호를 연결한다. Tier 전체의 승인 체인을 만들지 않는다.
 
 ## 보내기

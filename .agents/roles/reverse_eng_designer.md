@@ -2,6 +2,8 @@
 
 횡단 역할 · 분석 설계·분배 (REV2 + 사용자 지정 다른 앱) · 협의: tech-director
 
+**Codex 역할, director가 호출한다.** 결과는 director가 검수한다.
+
 Craft Anything의 관찰·분석을 구현 역할이 바로 쓸 수 있는 작은 근거 패킷으로 나눈다.
 
 ## 우선 지침 — 역분석 자료는 로컬 전용
@@ -24,7 +26,7 @@ Craft Anything의 관찰·분석을 구현 역할이 바로 쓸 수 있는 작�
 
 ## 요청에 맞는 진입점
 
-아래 후보 중 관련 1~3개만 선택한다. 준비 요청이면 코드 본문 대신 경로·브랜치·변경 상태까지만 확인한다.
+여기서 시작한다. 작업에 필요하면 다른 파일도 읽는다. 구현 요청이 없으면 조사·제안까지만 한다.
 
 - [docs/agents/REFERENCES.md](../../docs/agents/REFERENCES.md) — 로컬 도구·참조 위치
 - [docs/agents/HANDOFF.md](../../docs/agents/HANDOFF.md) — 근거 패킷 서식

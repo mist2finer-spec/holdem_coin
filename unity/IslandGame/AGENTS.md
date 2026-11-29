@@ -1,8 +1,9 @@
 # Unity 범위 규칙
 
-저장소 공통 진입은 [루트 AGENTS](../../AGENTS.md), 최신 분기 상태는 [CURRENT](../../docs/agents/CURRENT.md)를 따른다. 여기서는 선택한 역할만 유지한다.
+저장소 공통 진입은 [루트 AGENTS](../../AGENTS.md), 최신 분기 상태는 [CURRENT](../../docs/agents/CURRENT.md)를 따른다. 로컬 공통 규칙은 `G:/holdem_coin-workspace/island/AGENTS.md`다.
 
 - 작업 프로젝트는 이 저장소의 `unity/IslandGame`이다. 로컬 실행 중인 Editor의 실제 경로·브랜치를 확인하고 다른 worktree의 Editor를 조작하지 않는다.
+- 에디터 잠금: `G:/holdem_coin-workspace/island/maintenance/codex-unity-vfx-re-20261120/EDITOR_LOCK.md`의 `상태:`가 "사용 중 · reverse_eng_designer"이면 Unity를 쓰지 않는다. reverse_eng_designer는 `Assets/LocalRev2Reconstruction/ReverseEngVfxLab/<앱>/` 안에서만 수정한다.
 - 일반 구역 Side25D, 보스전 QuarterView를 유지한다. 현재 게임 브랜치의 10구역은 사이드뷰 입장→보스 등장/쿼터뷰→바위 하강→마을 진입이다. main의 이전 맵 흐름과 혼동하지 않는다.
 - 이동 경로·전투 타이밍·맵·캐릭터 액션·홀덤을 요청 없이 바꾸지 않는다. 원본 씬과 프로젝트 전체를 덮어쓰지 않는다.
 - Spine 4.2 데이터/런타임 호환성을 유지한다. 스킬을 Assets에 넣거나 기존 스킬을 덮어쓰지 않는다.

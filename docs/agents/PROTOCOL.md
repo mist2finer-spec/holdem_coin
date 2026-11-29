@@ -1,5 +1,7 @@
 # GitHub 작업 전달 규약 v1
 
+> **선택 사용 (2026-11-28):** 한 번에 하나씩 작업하므로 이 Issue 절차는 의무가 아니다. 기록을 남기고 싶을 때만 쓴다. 공통 규칙은 `G:/holdem_coin-workspace/island/AGENTS.md`.
+
 ## 원본·범위
 
 GitHub Issue 본문은 작은 불변 요청 패킷, 댓글은 순서가 있는 추가 기록이다. `scripts/agents/protocol.mjs`가 이를 해석한다. 로컬 사본·브랜치별 CURRENT·채팅은 별도 원장이 아니다. 13개 프로세스를 자동 실행하지 않는다.

@@ -2,11 +2,13 @@
 
 Tier 2 · 아트·사운드·VFX · 협의: director
 
+**Codex 역할, director가 호출한다.** 결과는 director가 검수한다.
+
 화풍·가독성·연출·소리의 기준과 자산 검토 순서를 관리한다.
 
 ## 요청에 맞는 진입점
 
-아래 후보 중 관련 1~3개만 선택한다. 준비 요청이면 코드 본문 대신 경로·브랜치·변경 상태까지만 확인한다.
+여기서 시작한다. 작업에 필요하면 다른 파일도 읽는다. 구현 요청이 없으면 조사·제안까지만 한다.
 
 - [unity/IslandGame/Assets/Island/Art/Battle3D](../../unity/IslandGame/Assets/Island/Art/Battle3D) — 현재 3D 자산; 대상 하나의 연결만 확인
 - [unity/IslandGame/Assets/Island/Runtime/IslandAudio.cs](../../unity/IslandGame/Assets/Island/Runtime/IslandAudio.cs) — 공통 오디오

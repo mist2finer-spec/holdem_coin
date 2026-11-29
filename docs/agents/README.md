@@ -4,9 +4,11 @@ GitHub에 연결한 뒤 이렇게 요청한다:
 
 > `gameplay-dev`를 읽고 작업준비. 전투 카메라 수정에 필요한 부분만 확인해.
 
-[AGENTS](../../AGENTS.md) → [CURRENT](CURRENT.md) → [gameplay-dev](../../.agents/roles/gameplay-dev.md) 순으로 시작한다. 준비 단계에서는 전체 구조·모든 인계·전체 코드를 읽지 않는다.
+[AGENTS](../../AGENTS.md) → [CURRENT](CURRENT.md) → [gameplay-dev](../../.agents/roles/gameplay-dev.md) 순으로 시작한다. 로컬 공통 규칙은 `G:/holdem_coin-workspace/island/AGENTS.md`다. 작업에 필요한 파일은 판단해서 읽는다.
 
 ## 13개 역할
+
+Claude 테크 9역할(director, tech-director, qa-release-lead, gameplay-dev, network-server-dev, ui-ux-dev, technical-artist, tools-perf-engineer, qa-tester)과 Codex 아트·디자인 4역할(design-lead, art-lead, systems-level-designer, reverse_eng_designer)이다. Codex 역할은 director가 실행·검수한다.
 
 | 계층 | 역할 | 담당 |
 | --- | --- | --- |
@@ -28,7 +30,7 @@ GitHub에 연결한 뒤 이렇게 요청한다:
 - Tier 2: 디자인/아트/검증 리드가 해당 분야의 결과 기준을 관리한다.
 - Tier 3: 요청된 specialist가 담당 파일부터 직접 작업한다.
 - reverse_eng_designer: 세 계층을 가로질러 Craft Anything 분석 질문과 근거를 설계·분배한다. 상시 실행되는 네 번째 리드가 아니다.
-- 원래 요청이 단일 분야이면 specialist 하나로 시작한다. 역할 지정은 프로세스 자동 생성이나 다른 플랫폼의 agent 등록을 뜻하지 않는다.
+- 요청이 한 분야이면 그 역할로 시작한다. 역할 지정은 프로세스 자동 생성이나 다른 플랫폼의 agent 등록을 뜻하지 않는다.
 
 ## 로컬 명령
 
@@ -42,12 +44,12 @@ node scripts/agents/context.mjs --check
 
 기본 출력은 공통 규칙·현재 요약·선택 카드와 해당 역할의 미처리 작업 최대 3개다. `--unity`는 Unity 규칙, `--offline`은 수신함 미조회를 명시한다. 소스·로그·모든 역할은 출력하지 않는다. GitHub 도구만 쓰는 경우 같은 문서 3개와 [전달 규약](PROTOCOL.md)의 연결 도구 절을 따른다.
 
-작업 원본은 GitHub Issues다. CLAIM/ACK 전에는 착수하지 않고 DELIVER와 ACCEPT를 구분한다. `node scripts/agents/tasks.mjs show NUMBER`로 선택 작업의 체크포인트를 확인한다. 발신자/검수자도 자기 미완료 작업을 조회할 수 있다.
+GitHub Issue 전달은 선택이다(2026-11-28). 쓸 때는 [HANDOFF](HANDOFF.md)를 따르고 `node scripts/agents/tasks.mjs show NUMBER`로 체크포인트를 확인한다.
 
 ## 요청 예시
 
 - “holdem_coin 연결, `network-server-dev` 읽고 소켓 재접속 문제 작업준비.”
-- “`technical-artist`로 길티기어풍 셰이더 준비. 기존 도트 설정과 연결점만 확인.”
+- “`technical-artist`로 길티기어풍 셰이더 준비. 기존 렌더 설정과 연결점부터 확인.”
 - “`reverse_eng_designer`로 Craft Anything 관찰을 gameplay-dev와 technical-artist에 나눌 근거 패킷 준비.”
 - “`qa-tester`로 이번 diff에 필요한 회귀만 정하고 미실행 항목 표시.”
 

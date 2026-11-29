@@ -6,7 +6,7 @@ URP 조명·외곽선·VFX·메시/재질 데이터를 게임 표현에 연결�
 
 ## 요청에 맞는 진입점
 
-아래 후보 중 관련 1~3개만 선택한다. 준비 요청이면 코드 본문 대신 경로·브랜치·변경 상태까지만 확인한다.
+여기서 시작한다. 작업에 필요하면 다른 파일도 읽는다. 구현 요청이 없으면 조사·제안까지만 한다.
 
 - [unity/IslandGame/Assets/DioramaPreview/Shaders/NiloReference/SimpleURPToonLitOutlineExample.shader](../../unity/IslandGame/Assets/DioramaPreview/Shaders/NiloReference/SimpleURPToonLitOutlineExample.shader) — 캐릭터 셰이더
 - [unity/IslandGame/Assets/DioramaPreview/Shaders/NiloReference/SimpleURPToonLitOutlineExample_LightingEquation.hlsl](../../unity/IslandGame/Assets/DioramaPreview/Shaders/NiloReference/SimpleURPToonLitOutlineExample_LightingEquation.hlsl) — 조명식

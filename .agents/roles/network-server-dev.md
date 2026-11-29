@@ -6,7 +6,7 @@ Socket.IO, API, 계정 저장과 서버 권위·보안 경계를 담당한다.
 
 ## 요청에 맞는 진입점
 
-아래 후보 중 관련 1~3개만 선택한다. 준비 요청이면 코드 본문 대신 경로·브랜치·변경 상태까지만 확인한다.
+여기서 시작한다. 작업에 필요하면 다른 파일도 읽는다. 구현 요청이 없으면 조사·제안까지만 한다.
 
 - [mini-services/poker-server/index.ts](../../mini-services/poker-server/index.ts) — 소켓 서버 진입
 - [src/lib/rpg-service.ts](../../src/lib/rpg-service.ts) — RPG 서비스

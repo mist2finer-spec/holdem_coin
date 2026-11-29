@@ -6,7 +6,7 @@ Tier 3 · 회귀 테스트·실기 검증 · 협의: qa-release-lead
 
 ## 요청에 맞는 진입점
 
-아래 후보 중 관련 1~3개만 선택한다. 준비 요청이면 코드 본문 대신 경로·브랜치·변경 상태까지만 확인한다.
+여기서 시작한다. 작업에 필요하면 다른 파일도 읽는다. 구현 요청이 없으면 조사·제안까지만 한다.
 
 - [package.json](../../package.json) — 현재 검사 선택
 - [scripts/validate_holdem.js](../../scripts/validate_holdem.js) — 홀덤 검사 진입
