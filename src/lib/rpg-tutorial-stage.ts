@@ -3,6 +3,7 @@
 // The stage has no mobs and takes no attack, skill or potion input; move, jump and evade run the engine's own rules.
 // Without the boot key the engine is unchanged.
 import type {UnityInput} from './rpg-unity-boss-engine';
+import type {ElementObstacle} from './rpg-elemental-combat';
 
 export type TutorialSpec = {
   id: string;
@@ -20,7 +21,7 @@ export type TutorialZone = {
   halfWidth: number;
   path: Array<{x: number; y: number; z: number}>;
   terrain: {originX: number; originZ: number; step: number; width: number; height: number; heights: number[]; valid: number[]};
-  obstacles: unknown[];
+  obstacles: ElementObstacle[];
 };
 
 const NAMES: Record<string, string> = {school: '방과 후의 해온고'};
