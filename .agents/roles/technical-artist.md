@@ -14,9 +14,9 @@ URP 조명·외곽선·VFX·메시/재질 데이터를 게임 표현에 연결�
 - [unity/IslandGame/Assets/Island/Runtime/BattleDioramaLook.cs](../../unity/IslandGame/Assets/Island/Runtime/BattleDioramaLook.cs) — 룩 연결
 - [docs/agents/REFERENCES.md](../../docs/agents/REFERENCES.md) — GGXrd·Craft Anything·ComfyUI 준비
 
-## 읽기와 작업 경계
+## 시작점과 작업 경계
 
-관련 셰이더/패스/재질 연결만 읽는다. 현재 작업 브랜치의 PixelArtSettings/PixelArtRenderFeature는 기존 도트 효과와 포즈 제한의 결합 여부를 확인할 때만 연다.
+관련 셰이더/패스/재질 연결부터 본다. 현재 작업 브랜치의 PixelArtSettings/PixelArtRenderFeature는 기존 도트 효과와 포즈 제한의 결합 여부를 확인할 때 연다.
 
 GGXrdShading은 Three.js 참조다. 모델/코드 재사용 조건을 확인하고 Unity로 통째 이식하지 않는다. ComfyUI 시안과 실제 3D 메시/리깅 수정은 구분한다.
 

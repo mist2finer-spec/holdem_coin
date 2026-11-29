@@ -14,9 +14,9 @@ Unity·웹·서버 사이의 상태 권한, 계약과 기술 의존성을 정리
 - [src/lib/rpg-stage-service.ts](../../src/lib/rpg-stage-service.ts) — 스테이지 서비스
 - [scripts/build-unity-stage-kernel.cjs](../../scripts/build-unity-stage-kernel.cjs) — 커널 생성 경계
 
-## 읽기와 작업 경계
+## 시작점과 작업 경계
 
-계약 변경의 송신자/수신자와 생성 경로만 추적한다. 모든 서비스·Unity 런타임을 읽지 않는다.
+계약 변경의 송신자/수신자와 생성 경로부터 추적하고, 필요한 만큼 넓힌다.
 
 로컬 훈련과 서버 계정 권한을 구분한다. 문서 정리를 이유로 런타임 통합·프레임워크 교체를 하지 않는다.
 

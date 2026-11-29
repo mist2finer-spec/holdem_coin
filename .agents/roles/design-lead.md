@@ -15,9 +15,9 @@ Tier 2 · 기획·밸런스 · 협의: director
 - [src/lib/rpg-items.ts](../../src/lib/rpg-items.ts) — 아이템 규칙
 - [src/lib/poker-rules.ts](../../src/lib/poker-rules.ts) — 홀덤 규칙
 
-## 읽기와 작업 경계
+## 시작점과 작업 경계
 
-요청된 규칙의 현재값·입력·출력과 관련 회귀만 읽는다. 원본 게임 관찰은 reverse_eng_designer의 근거 패킷을 받는다.
+요청된 규칙의 현재값·입력·출력과 관련 회귀부터 본다. 원본 게임 관찰은 reverse_eng_designer의 근거 패킷을 받는다.
 
 미술 유사도나 추출 개수를 밸런스 정확도로 해석하지 않는다. 경제·계정 권한 변경은 network-server-dev와 계약을 확인한다.
 

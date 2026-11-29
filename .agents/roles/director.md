@@ -11,7 +11,7 @@ Tier 1 · 게임·프로덕션 총괄 · 협의: 사용자
 - [docs/agents/CURRENT.md](../../docs/agents/CURRENT.md) — 현재 기준과 진행 상태
 - [docs/agents/HANDOFF.md](../../docs/agents/HANDOFF.md) — 범위·책임자·완료 기준 전달
 
-## 읽기와 작업 경계
+## 시작점과 작업 경계
 
 요청이 구현 한 분야로 명확하면 담당 역할로 바로 연결한다.
 

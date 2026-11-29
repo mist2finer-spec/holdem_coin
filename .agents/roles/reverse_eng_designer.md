@@ -31,7 +31,7 @@ Craft Anything의 관찰·분석을 구현 역할이 바로 쓸 수 있는 작�
 - [docs/agents/REFERENCES.md](../../docs/agents/REFERENCES.md) — 로컬 도구·참조 위치
 - [docs/agents/HANDOFF.md](../../docs/agents/HANDOFF.md) — 근거 패킷 서식
 
-## 읽기와 작업 경계
+## 시작점과 작업 경계
 
 먼저 Craft Anything investigation/session을 확인한다. 대상 하나와 질문 하나를 정하고 brief를 기록한 뒤 필요한 도구군만 연다. summary→선택된 evidence 순서로 읽는다.
 
@@ -48,4 +48,4 @@ Craft Anything의 관찰·분석을 구현 역할이 바로 쓸 수 있는 작�
 
 관찰/추론/미확인·상세 근거는 로컬 인계 파일에 둔다. 수신 역할당 목표·관련 경로 최대 5개·수용 기준과 로컬 위치 인덱스를 전달한다.
 
-위치 인덱스의 커밋을 역할별 GitHub Issue에 연결한다. 선행 번호는 `depends_on`으로 연결하며 CLAIM과 ACCEPT를 구분한다. 자료 본문은 로컬에 유지한다.
+(선택) Issue로 기록할 때는 위치 인덱스의 커밋을 역할별 GitHub Issue에 연결하고 선행 번호는 `depends_on`으로 잇는다. 자료 본문은 로컬에 유지한다.

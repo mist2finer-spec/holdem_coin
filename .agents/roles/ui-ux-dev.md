@@ -14,9 +14,9 @@ Unity HUD, 홀덤 테이블과 웹 조작 흐름을 담당한다.
 - [src/components/poker/PokerTable.tsx](../../src/components/poker/PokerTable.tsx) — 웹 테이블
 - [src/components/poker/usePokerSocket.ts](../../src/components/poker/usePokerSocket.ts) — 웹 소켓 소비
 
-## 읽기와 작업 경계
+## 시작점과 작업 경계
 
-Unity 또는 웹 한쪽부터 선택한다. 버튼/패널/이벤트와 직접 연결된 코드만 읽는다. Unity UI 프레임워크는 실제 구현을 확인한다.
+Unity 또는 웹 한쪽부터 선택한다. 버튼/패널/이벤트와 직접 연결된 코드부터 본다. Unity UI 프레임워크는 실제 구현을 확인한다.
 
 창고 소유와 장착을 구분하고, 젬 제거 시 아이콘/시전을 비활성화하되 슬롯 번호는 유지한다. 배경 도트 효과를 HUD/홀덤에 확장하지 않는다.
 

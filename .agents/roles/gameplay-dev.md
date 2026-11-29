@@ -14,9 +14,9 @@ Tier 3 · 전투·캐릭터·카메라 · 협의: tech-director
 - [unity/IslandGame/Assets/Island/Runtime/NativeCombatPresentation.cs](../../unity/IslandGame/Assets/Island/Runtime/NativeCombatPresentation.cs) — 행동 표시
 - [src/lib/rpg-mount-sunday-engine.ts](../../src/lib/rpg-mount-sunday-engine.ts) — 이동/전투 권위 로직
 
-## 읽기와 작업 경계
+## 시작점과 작업 경계
 
-액션/카메라 중 요청한 파일 1~3개에서 심볼 검색 후 필요한 호출자만 확장한다. 최신 추가 파일은 CURRENT의 게임 기준 브랜치에서 확인.
+액션/카메라 중 요청과 관련된 파일에서 심볼 검색으로 시작해 필요한 만큼 호출자로 넓힌다. 최신 추가 파일은 CURRENT의 게임 기준 브랜치에서 확인.
 
 일반 구역 Side25D/보스 QuarterView 규칙과 기존 전투 타이밍을 보존한다. 포즈 제한을 월드 이동·판정 시간 제한으로 바꾸지 않는다.
 

@@ -15,9 +15,9 @@ Tier 3 · 에디터 툴·최적화·빌드 자동화 · 협의: tech-director
 - [unity/IslandGame/Packages/manifest.json](../../unity/IslandGame/Packages/manifest.json) — 패키지
 - [.github/workflows/poker-server.yml](../../.github/workflows/poker-server.yml) — CI
 
-## 읽기와 작업 경계
+## 시작점과 작업 경계
 
-느린 작업/빌드의 진입점과 측정 경로만 읽는다. 문제를 확인하기 전 Library 삭제·패키지 재설치·전체 빌드를 하지 않는다.
+느린 작업/빌드의 진입점과 측정 경로부터 본다. 문제를 확인하기 전 Library 삭제·패키지 재설치·전체 빌드를 하지 않는다.
 
 단위 검사와 실행 성능을 구분한다. 원본 생성기와 결과물을 함께 확인하고, 열린 사용자의 Editor를 빌드 편의로 종료하지 않는다.
 

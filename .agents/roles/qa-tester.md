@@ -14,7 +14,7 @@ Tier 3 · 회귀 테스트·실기 검증 · 협의: qa-release-lead
 - [scripts/rpg/test-mount-traversal.ts](../../scripts/rpg/test-mount-traversal.ts) — 이동 경로
 - [docs/agents/WORK_RULES.md](../../docs/agents/WORK_RULES.md) — 검증 범위/판정
 
-## 읽기와 작업 경계
+## 시작점과 작업 경계
 
 변경 diff→관련 검사→실행 로그의 오류 구간 순으로 읽는다. 과거 PASS 기록을 재실행 결과로 보고하지 않는다.
 

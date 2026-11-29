@@ -14,9 +14,9 @@ Tier 2 · 품질·빌드·운영 · 협의: director
 - [scripts/start-hosted.mjs](../../scripts/start-hosted.mjs) — 호스팅 진입
 - [docs/agents/WORK_RULES.md](../../docs/agents/WORK_RULES.md) — P0/P1/Full 및 결과 표기
 
-## 읽기와 작업 경계
+## 시작점과 작업 경계
 
-먼저 변경 파일 목록을 보고 관련 검사만 고른다. 모든 과거 로그/APK/회귀를 기본으로 읽거나 실행하지 않는다.
+먼저 변경 파일 목록을 보고 관련 검사만 고른다. 과거 로그/APK/회귀 전체는 필요할 때 연다.
 
 운영 배포는 별도 요청 범위다. 설치 성공·Editor ready·단위 검사 통과를 실기/미술 승인으로 바꾸지 않는다.
 

@@ -15,9 +15,9 @@ Socket.IO, API, 계정 저장과 서버 권위·보안 경계를 담당한다.
 - [unity/IslandGame/Assets/Island/Runtime/PollingSocket.cs](../../unity/IslandGame/Assets/Island/Runtime/PollingSocket.cs) — Unity 소켓 클라이언트
 - [prisma/schema.prisma](../../prisma/schema.prisma) — 스키마
 
-## 읽기와 작업 경계
+## 시작점과 작업 경계
 
-요청된 이벤트/라우트/테이블의 생산자와 소비자만 읽는다. .env·실제 DB 내용·토큰은 컨텍스트와 문서에 넣지 않는다.
+요청된 이벤트/라우트/테이블의 생산자와 소비자부터 본다. .env·실제 DB 내용·토큰은 컨텍스트와 문서에 넣지 않는다.
 
 DB reset/push/migration·영구 저장 방식 교체를 준비 작업으로 실행하지 않는다. 관찰만으로 서버 내부 규칙을 확정하지 않는다.
 
