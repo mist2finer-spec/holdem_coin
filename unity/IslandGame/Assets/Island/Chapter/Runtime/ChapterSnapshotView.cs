@@ -39,32 +39,56 @@ namespace IslandGame {
   public static JObject RoutePacks(JObject state)=>state?["route"]?["packs"] as JObject;
   public static JArray RouteTaken(JObject state)=>state?["route"]?["taken"] as JArray;
   public static JArray RouteSettled(JObject state)=>state?["route"]?["settled"] as JArray;
+  // 1d HUD: the chapter id (data key), the region's mob level (-1 when the region has none) and the fork choice's alignment slot
+  // (성향: always null for now; the HUD keeps an empty place for it).
+  public static string ChapterId(JObject state)=>(string)state?["chapter"]?["id"];
+  public static int RegionMobLevel(JObject state)=>state?["region"]?["mobLevel"] is JValue v&&v.Type!=JTokenType.Null?(int)v:-1;
+  public static string ForkRegion(JObject state,int i)=>
+   ForkWaiting(state)&&state["fork"]["choices"] is JArray a&&i>=0&&i<a.Count?(string)a[i]["region"]:null;
+  public static string ForkAlignment(JObject state,int i)=>
+   ForkWaiting(state)&&state["fork"]["choices"] is JArray a&&i>=0&&i<a.Count&&a[i]["alignmentSlot"] is JValue v&&v.Type!=JTokenType.Null?(string)v:null;
+  // route.taken[i] = {fork, choice, region}; route.settled[i] = the region's reward ticket {region, xp, gold, rolls, itemP, rareP}.
+  public static int TakenCount(JObject state)=>RouteTaken(state)?.Count??0;
+  public static bool Taken(JObject state,int i,out int choice,out string region){
+   choice=0;region=null;var a=RouteTaken(state);if(a==null||i<0||i>=a.Count)return false;
+   choice=(int)NativeCombatPresentation.N(a[i]["choice"]);region=(string)a[i]["region"];return true;
+  }
+  public static int SettledCount(JObject state)=>RouteSettled(state)?.Count??0;
+  public static bool Settled(JObject state,int i,out ChapterTicket ticket){
+   ticket=default;var a=RouteSettled(state);if(a==null||i<0||i>=a.Count)return false;var t=a[i];
+   ticket=new ChapterTicket{region=(string)t["region"],xp=(int)NativeCombatPresentation.N(t["xp"]),gold=(int)NativeCombatPresentation.N(t["gold"]),
+    rolls=(int)NativeCombatPresentation.N(t["rolls"]),itemP=NativeCombatPresentation.N(t["itemP"]),rareP=NativeCombatPresentation.N(t["rareP"])};
+   return true;
+  }
  }
+ // A region reward ticket (kernel chapter-rewards.ts RewardTicket): chances, not drops. Practice runs pay nothing.
+ public struct ChapterTicket{public string region;public int xp,gold,rolls;public float itemP,rareP;}
 
- // Objective / region strings for the temporary chapter HUD, rebuilt only when a shown value changes (no per-frame allocation).
+ // Region / objective strings of the chapter HUD top bar (1d), rebuilt only when a shown value changes (no per-frame allocation).
  public sealed class ChapterHudText {
   public string Region{get;private set;}="";public string Objective{get;private set;}="";
-  string regionId,kind;int a,b,c,d;int tenths=-1;
+  string regionId,kind,status;int a,b,c,d;int tenths=-1;bool auto,running;
   public bool Update(JObject state){
    if(!ChapterSnapshotView.IsChapter(state))return false;
-   var id=ChapterSnapshotView.RegionId(state);var k=ChapterSnapshotView.ObjectiveKind(state);
+   var id=ChapterSnapshotView.RegionId(state);var k=ChapterSnapshotView.ObjectiveKind(state);var st=ChapterSnapshotView.Status(state);
    int na=ChapterSnapshotView.ObjectiveInt(state,"left"),nb=ChapterSnapshotView.ObjectiveInt(state,"total");
    int nc=ChapterSnapshotView.ObjectiveInt(state,"mobsLeft"),nd=ChapterSnapshotView.ObjectiveInt(state,"mobsTotal");
    int nt=k=="event"?Mathf.CeilToInt(ChapterSnapshotView.ObjectiveRemaining(state)*10):-1;
-   bool changed=id!=regionId||k!=kind||na!=a||nb!=b||nc!=c||nd!=d||nt!=tenths;
+   bool na2=ChapterSnapshotView.Auto(state),nr=ChapterSnapshotView.ObjectiveState(state)=="running";
+   bool changed=id!=regionId||k!=kind||st!=status||na!=a||nb!=b||nc!=c||nd!=d||nt!=tenths||na2!=auto||nr!=running;
    if(!changed)return false;
-   regionId=id;kind=k;a=na;b=nb;c=nc;d=nd;tenths=nt;
+   regionId=id;kind=k;status=st;a=na;b=nb;c=nc;d=nd;tenths=nt;auto=na2;running=nr;
    Region=ChapterSnapshotView.RegionName(state)??id??"";Objective=Format(state,k);return true;
   }
   string Format(JObject state,string k){
    switch(k){
-    case "pack":return "무리 "+(b-a)+"/"+b+" 정리 · 남은 몹 "+c+"/"+d;
+    case "pack":return "무리 정리 "+(b-a)+"/"+b+" · 남은 몹 "+c;
     case "event":
-     var head=ChapterSnapshotView.ObjectiveState(state)=="running"?"버티기 ":"표식으로 · ";
-     return head+(tenths/10f).ToString("0.0")+"초";
-    case "fork":return "갈림 · 1 / 2 / 3 선택";
+     var seconds=(tenths/10f).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture);
+     return running?"사건 버티기 · 남은 "+seconds+"초":"표식으로 가서 버티기 · "+seconds+"초";
+    case "fork":return auto?"갈림 · AUTO가 길을 고릅니다":"갈림 · 갈 길을 고르세요";
     case "exit":return "출구로";
-    case "complete":return "완료 · "+(ChapterSnapshotView.Terminal(state)??"");
+    case "complete":return status=="dead"?"전투 불능":ChapterSnapshotView.Tile(state)+" 시험 완주";
     default:return k??"";
    }
   }

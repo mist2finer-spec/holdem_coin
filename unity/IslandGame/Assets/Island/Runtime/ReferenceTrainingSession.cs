@@ -42,8 +42,8 @@ namespace IslandGame {
    if(!Debug.isDebugBuild&&!Application.isEditor)return;
    socket.Close();notice="무보상 연습 · 1 번개 / 2 물방울 / 3 번개 구체 / 4 아크 방전 · 메뉴에서 전기 에르텔";campaign=false;page="rpg";rpgPanel="";battle.Clear();battle.enabled=true;rpg.OpenReferenceTraining(zone,quarter);
   }
-  // Chapter 1 A trial (1c, development entry; no reward). forkSeed < 0 = the run seed. ChapterTrialHud: objective, fork 1/2/3, F9 lines.
-  public void StartChapterTrial(int forkSeed=-1){if(!Battle3DAssets.DevControls)return;socket.Close();notice="1장 A 시험 · 무보상 연습판 · 갈림 1/2/3 · F9 디버그 선";
+  // Chapter 1 A trial (1c, development entry; no reward). forkSeed < 0 = the run seed. HUD: ChapterBattleHud; dev buttons: ChapterTrialHud.
+  public void StartChapterTrial(int forkSeed=-1){if(!Battle3DAssets.DevControls)return;socket.Close();notice="1장 A 시험 · 무보상 연습판";
    campaign=false;page="rpg";rpgPanel="";battle.Clear();battle.enabled=true;rpg.OpenChapterTrial(forkSeed);ChapterTrialHud.Attach(gameObject,rpg,battle);}
  }
 }

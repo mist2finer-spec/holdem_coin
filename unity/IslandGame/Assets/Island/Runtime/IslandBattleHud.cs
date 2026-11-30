@@ -38,6 +38,7 @@ namespace IslandGame {
   // Portrait HUD v5 (2026-11-29, maintenance/ui-hud-gesture-20261129): replaces the bottom group. The old bottom group is still built
   // (fields, keyboard rules) but hidden; its slide / roll buttons stay out of the HUD (user: buttons are jump and dash only).
   public const bool UseV5Layout=true;IslandHudV5 v5;public IslandHudV5 V5=>v5;
+  ChapterBattleHud chapterHud;public ChapterBattleHud Chapter=>chapterHud;// 1d chapter run top bar, fork buttons, result
   // ertel-electric-20261123: practice only, menu toggle "전기 에르텔 장착/해제" -> kernel command {ertel:'electric'|null}; the label reads the
   // view key ertel. Trial skills without a catalog gem (lightningball, arcdischarge) reuse the electric skill icon.
   UnityEngine.UI.Button ertelToggle;TextMeshProUGUI ertelToggleText;int ertelShown=-1;
@@ -79,6 +80,7 @@ namespace IslandGame {
    hud=Rect("Hud",root.transform);Stretch(hud);bottom=Rect("Bottom",hud);Stretch(bottom);top=Rect("Top",hud);Stretch(top);
    BuildBottom();BuildTop();
    if(UseV5Layout){v5=new IslandHudV5(app,font,Dispatch,stage);v5.Build(transform);bottom.gameObject.SetActive(false);var oldStick=stick;stick=v5.StickControl;if(oldStick)Destroy(oldStick);stageTap.gameObject.AddComponent<IslandHudStageHole>().owner=v5;}
+   chapterHud=new ChapterBattleHud(app,font,stage);chapterHud.Build();
    // 3) Safe Area frame (old design units): escape popup over everything, dungeon panel.
    safe=Rect("SafeArea",root.transform);Stretch(safe);frame=Rect("PortraitFrame",safe);
    escapePopup=Rect("LabyrinthEscape",frame).gameObject;Stretch((RectTransform)escapePopup.transform);Fill((RectTransform)escapePopup.transform,new Color(.01f,.025f,.035f,.78f)).raycastTarget=true;
@@ -198,6 +200,7 @@ namespace IslandGame {
    if(!show)return;
    if(dungeon){LayoutDungeon();return;}
    Layout();ConfigureBattleOutput();Refresh();if(v5!=null)v5.Tick(app.HudSession.State,app.HudBattle,app.HudSession.Map);
+   chapterHud.Tick(app.HudSession.State,app.HudSession.Auto);
    var heroNow=app.HudCampaign?app.HudSession.State:app.HudSession.State?["hero"] as JObject;float hp=(float)RpgContracts.Ratio(heroNow?["hp"],heroNow?["maxHP"]);
    hpDelayed=hp>=hpDelayed?hp:Mathf.MoveTowards(hpDelayed,hp,Time.unscaledDeltaTime*.5f);hpDelay.Set(hpDelayed);
    if(directionText)directionText.text=app.HudPlanarMovement?"360°":"‹ ›";
@@ -247,6 +250,7 @@ namespace IslandGame {
    else if((string)state?["bossIntroStage"]=="reveal")objective.text="정원의 수호자가 깨어납니다";
    // Stage gauge: zone kills in a mount zone, the boss's lost health in the arena, the room count elsewhere.
    float progressFill=boss!=null?1-Mathf.Clamp01(NativeCombatPresentation.N(boss["hp"])/Mathf.Max(1,NativeCombatPresentation.N(boss["maxHP"]))):mount?Value(state?["zoneKills"])/Mathf.Max(1,Value(state?["totalPerZone"],30)):(Value(state?["room"])+1)/Mathf.Max(1,Value(state?["totalRooms"],10));
+   if(chapterHud.TopBar(state,out var ct,out var cp,out var co,out var cg)){title.text=ct;chamber.text=cp;objective.text=co;progressFill=cg;}
    gauge.Set(progressFill);
    float hpRatio=(float)RpgContracts.Ratio(hero?["hp"],hero?["maxHP"]),mpRatio=(float)RpgContracts.Ratio(resources?["mana"],resources?["maxMana"]);
    hpOrb.SetFill(hpRatio);hpFill.Set(hpRatio);mpFill.Set(resources==null?0:mpRatio);
@@ -272,7 +276,8 @@ namespace IslandGame {
      var img=(UnityEngine.UI.Image)qualityPin.targetGraphic;Skin(img,rule==0?"ui-buttons/btn-blue":"ui-buttons/btn-purple",32,4);if(rule==2)img.color=new Color(1,.78f,.3f);}}
    notice.text=app.HudNotice;if(v5!=null)v5.RefreshVisuals(state,session);
    bool ended=state!=null&&(!session.Active||app.HudCampaign&&(bool?)state["dead"]==true);
-   overlay.SetActive(!escaped&&(state==null||ended));overlayText.text=state==null?(session.Active?"전투와 장비를 불러오는 중…":"연결 중단 · 다시 입장하세요"):(string)state["status"]=="won"?"미궁 탈출 성공":(string)state["status"]=="dead"?"전투 불능":"연결이 종료되었습니다";retry.gameObject.SetActive(!session.Active);
+   overlay.SetActive(!escaped&&!chapterHud.OwnsEnd(state)&&(state==null||ended));
+   overlayText.text=state==null?(session.Active?"전투와 장비를 불러오는 중…":"연결 중단 · 다시 입장하세요"):(string)state["status"]=="won"?"미궁 탈출 성공":(string)state["status"]=="dead"?"전투 불능":"연결이 종료되었습니다";retry.gameObject.SetActive(!session.Active);
    FitPills();DrawDamage(state);
   }
   void PotionState(UnityEngine.UI.Button button,TextMeshProUGUI label,string kind,JToken value,JToken max){var r=app.HudSession.State?["resources"] as JObject;float cooldown=Value(r?["potionCooldowns"]?[kind]),count=Value(r?["potions"]?[kind]);button.interactable=app.HudCanInput&&r!=null&&count>0&&cooldown<=0&&RpgContracts.Ratio(value,max)<1;label.text=cooldown>0?Mathf.CeilToInt(cooldown)+"s":count.ToString("0");}

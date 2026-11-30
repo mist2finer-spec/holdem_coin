@@ -52,7 +52,7 @@ namespace IslandGame.Tests {
     s=k.Step(Input(true,"B"));Assert.AreEqual("loading",ChapterSnapshotView.Phase(s),"another tile id is ignored");
     s=k.Step(Input(true));Assert.AreEqual("combat",ChapterSnapshotView.Phase(s));
     var text=new ChapterHudText();Assert.IsTrue(text.Update(s));Assert.AreEqual("새풀고개",text.Region);
-    Assert.AreEqual("pack",ChapterSnapshotView.ObjectiveKind(s));Assert.AreEqual("무리 0/2 정리 · 남은 몹 19/19",text.Objective);
+    Assert.AreEqual("pack",ChapterSnapshotView.ObjectiveKind(s));Assert.AreEqual("무리 정리 0/2 · 남은 몹 19",text.Objective);
     Assert.IsFalse(text.Update(s),"same values: no new strings");
     CollectionAssert.AreEqual(new[]{"P1","P2","P4","P3","P3b","P5","P6"},((JObject)ChapterSnapshotView.RoutePacks(s)).Properties().Select(p=>p.Name));
    }
@@ -64,8 +64,8 @@ namespace IslandGame.Tests {
     {"objective",new JObject{{"kind","event"},{"state",state},{"remaining",remaining}}}};
    var running=Event("running",11.94f);Assert.AreEqual("running",ChapterSnapshotView.ObjectiveState(running));
    Assert.IsNull(ChapterSnapshotView.ObjectiveState(new JObject{{"chapterRun",true}}));Assert.IsNull(ChapterSnapshotView.ObjectiveState(null));
-   var text=new ChapterHudText();Assert.IsTrue(text.Update(running));Assert.AreEqual("버티기 12.0초",text.Objective);
-   Assert.IsTrue(text.Update(Event("idle",4.25f)));Assert.AreEqual("표식으로 · 4.3초",text.Objective);
+   var text=new ChapterHudText();Assert.IsTrue(text.Update(running));Assert.AreEqual("사건 버티기 · 남은 12.0초",text.Objective);
+   Assert.IsTrue(text.Update(Event("idle",4.25f)));Assert.AreEqual("표식으로 가서 버티기 · 4.3초",text.Objective);
   }
 
   [Test] public void Auto_run_reaches_exit_X_and_ends_the_trial(){
@@ -92,7 +92,10 @@ namespace IslandGame.Tests {
     Assert.IsTrue(ChapterSnapshotView.ForkWaiting(s),"AUTO off: the fork waits at F");Assert.AreEqual(3,ChapterSnapshotView.ForkChoiceCount(s));
     Assert.IsTrue(ChapterSnapshotView.ForkChoice(s,1,out var choice,out var icon,out var name));Assert.AreEqual(2,choice);
     Assert.IsFalse(string.IsNullOrEmpty(icon));Assert.IsFalse(string.IsNullOrEmpty(name));
-    var text=new ChapterHudText();text.Update(s);Assert.AreEqual("갈림 · 1 / 2 / 3 선택",text.Objective);
+    var text=new ChapterHudText();text.Update(s);Assert.AreEqual("갈림 · 갈 길을 고르세요",text.Objective);
+    Assert.IsTrue(ChapterHudRules.ShowForkButtons(s,false),"1d: AUTO off -> picture buttons");
+    Assert.IsFalse(ChapterHudRules.ShowForkButtons(s,true),"1d: the AUTO switch hides them at once");
+    Assert.AreEqual(ChapterSnapshotView.ForkRegion(s,1),"a2");
     s=k.Step(Input(false),new JArray(new JObject{{"skill",0}}),1);Assert.IsTrue(ChapterSnapshotView.ForkWaiting(s),"other commands do not pass the fork");
     s=k.Step(Input(false),new JArray(new JObject{{"fork",choice}}),1);
     Assert.IsFalse(ChapterSnapshotView.ForkWaiting(s));Assert.AreEqual("a2",ChapterSnapshotView.RegionId(s));
