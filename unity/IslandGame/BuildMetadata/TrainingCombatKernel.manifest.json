@@ -1,8 +1,16 @@
 {
   "protocol": "island-training-local-v1",
-  "sha256": "ecf4b242ff1bc8273b803a48c6c9bdcf0d3139ad2ed55ff93dc529fb553c51e5",
-  "bytes": 605136,
+  "sha256": "2f9a77e3d74da7851cc7511aebbaa25996f0944ce933fcc5f91562325cbbcf6f",
+  "bytes": 645089,
   "sourceFiles": [
+    "src/lib/chapter/chapter-data.ts",
+    "src/lib/chapter/chapter-rewards.ts",
+    "src/lib/chapter/chapter-route.ts",
+    "src/lib/chapter/chapter-run-engine.ts",
+    "src/lib/chapter/data/chapter1.json",
+    "src/lib/chapter/region-field-engine.ts",
+    "src/lib/chapter/region-packs.ts",
+    "src/lib/chapter/region-walk.ts",
     "src/lib/generated/mount-sunday-zones.json",
     "src/lib/generated/unity-boss-contact.json",
     "src/lib/generated/unity-hero-contact.json",

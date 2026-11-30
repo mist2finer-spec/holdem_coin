@@ -26,7 +26,7 @@ namespace IslandGame {
   public bool OverridePresentationView;public ViewMode PresentationView=ViewMode.Side25D;
   // Encounter policy is fixed: normal areas are side-on, only the boss arena is quarter view.
   // REV2-PORT-HOOK(CAM-VIEW): the test scene's Side/Quarter/Orbit switch (A3dCameraRig, F1-F3) would pick the view here; the game picks it by zone only.
-  public static ViewMode EncounterView(JObject state)=> (bool?)state?["zoneTenArena"]==true?((string)state["bossIntroStage"]=="approach"?ViewMode.Side25D:ViewMode.QuarterView):(bool?)state?["unityBossMode"]==true&&(bool?)state?["mountSunday"]!=true&&(int?)state?["room"]==1&&(bool?)state?["bossVisible"]==true?ViewMode.QuarterView:ViewMode.Side25D;
+  public static ViewMode EncounterView(JObject state)=>ChapterSnapshotView.IsChapter(state)?ChapterSnapshotView.View(state):(bool?)state?["zoneTenArena"]==true?((string)state["bossIntroStage"]=="approach"?ViewMode.Side25D:ViewMode.QuarterView):(bool?)state?["unityBossMode"]==true&&(bool?)state?["mountSunday"]!=true&&(int?)state?["room"]==1&&(bool?)state?["bossVisible"]==true?ViewMode.QuarterView:ViewMode.Side25D;
   public void SetPresentationView(ViewMode? mode){OverridePresentationView=false;PresentationView=EncounterView(session?.State);}
   public ViewPresentationCoordinator ViewPresentation=>threeD?threeD.Presentation:null;
   public void ConfigureViewport(float aspect){
@@ -122,7 +122,7 @@ namespace IslandGame {
    if(!campaign&&(bool?)state["unityBossMode"]!=true)walkFilter.Apply(hero,state,session.Map,previewMove,session.Auto,frameAdvance,session.Paused);
    if(!campaign&&Uses3D&&(bool?)state["unityBossMode"]!=true)rollPresentation.Apply(hero,state,VisualTime);
    if(!campaign&&(bool?)state["mountSunday"]==true&&!(hero["motion"] is JObject)){var p=MountRoute.Constrain(session.Map,state,new Vector2(NativeCombatPresentation.N(hero["x"]),NativeCombatPresentation.N(hero["y"])),session.PlanarMovement);NativeCombatPresentation.SetNumber(hero,"x",p.x);NativeCombatPresentation.SetNumber(hero,"y",p.y);}
-   if(!campaign&&(bool?)state["mountSunday"]!=true&&(bool?)state["unityBossMode"]==true&&(string)(hero["motion"] as JObject)?["kind"]!="dodge"){BossContactProfile.ConstrainProjectedMotion(hero,state,session.Map);BossContactProfile.ClampBody(hero,state,session.Map);}
+   if(!campaign&&(bool?)state["mountSunday"]!=true&&(bool?)state["unityBossMode"]==true&&!ChapterSnapshotView.IsChapter(state)&&(string)(hero["motion"] as JObject)?["kind"]!="dodge"){BossContactProfile.ConstrainProjectedMotion(hero,state,session.Map);BossContactProfile.ClampBody(hero,state,session.Map);}
    float x=NativeCombatPresentation.N(hero["x"]),e=NativeCombatPresentation.N(hero["elevation"]),air=NativeCombatPresentation.N(hero["airHeight"]);
    string weapon=campaign?state.Value<string>("weapon")??"axe":state["progress"]?.Value<string>("weaponType")??"axe",path=index["heroes"]?[weapon]?.Value<string>()??"characters/hong/native-axe/hong";
    var motion=(campaign?state["motion"]:hero["motion"]) as JObject;float start=(float?)motion?[campaign?"startedAt":"start"]??elapsed,duration=(float?)motion?["duration"]??0;
@@ -162,7 +162,7 @@ namespace IslandGame {
     float mx=NativeCombatPresentation.N(m["x"]),height=NativeCombatPresentation.N(m["elevation"]);if(!campaign&&(bool?)state["unityBossMode"]!=true)height=NativeCombatPresentation.N(session.Map?["rooms"]?[(int)NativeCombatPresentation.N(m["room"])]?["elevation"]);
     string id=MobIdText(m["id"]??m["slot"]),mode=m.Value<string>("state")??"idle",clip=dead?(string)profile["clips"]?["death"]:m.Value<string>("castClip")??profile["clips"]?[mode=="windup"?"attack":mode=="walk"?"move":"idle"]?.Value<string>()??"stay1";
     if(Uses3D&&!threeD.ShouldPresent(mx))continue;
-    if(Uses3D){threeD.MobDepth=(bool?)state["mountSunday"]==true?(NativeCombatPresentation.N(m["y"])-NativeCombatPresentation.N(session.Map?["laneY"],5000))/100:0;threeD.MobBurn=dead&&(string)m["killElement"]==ElectricErtelVfx.Electric;}DrawActor(id,profile.Value<string>("skeleton"),clip??"stay1",mx,height,(bool?)m["boss"]==true?94:species==1102?68:40,mx>x?-1:1,ModeText(id,mode,m["until"]));shown.Add(id);
+    if(Uses3D){threeD.MobDepth=(bool?)state["mountSunday"]==true||ChapterSnapshotView.IsChapter(state)?(NativeCombatPresentation.N(m["y"])-NativeCombatPresentation.N(session.Map?["laneY"],5000))/100:0;threeD.MobBurn=dead&&(string)m["killElement"]==ElectricErtelVfx.Electric;}DrawActor(id,profile.Value<string>("skeleton"),clip??"stay1",mx,height,(bool?)m["boss"]==true?94:species==1102?68:40,mx>x?-1:1,ModeText(id,mode,m["until"]));shown.Add(id);
    }
    foreach(var actor in actors)actor.Value.gameObject.SetActive(shown.Contains(actor.Key));
    if(Uses3D){threeD.ShowOnly(shown);threeD.UpdateContact(state,VisualTime);threeD.Follow(view,x,e,frameAdvance);threeD.PresentLightning(session.Map,VisualTime);return;}

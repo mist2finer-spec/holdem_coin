@@ -19,8 +19,8 @@ namespace IslandGame.Editor {
   static string Pick(int i,string fallback){var v=Variant[i];return string.IsNullOrEmpty(v)?fallback:v;}
   static string Task=>Path.Combine(Root,Pick(0,"maintenance/rev2-android-port-20261119/build"));
   static string Apk=>Path.Combine(Root,"builds/"+Pick(1,"IslandGame-Rev2Port-20261119.apk"));
-  // Kernel bundle ecf4b242 = TrainingCombatKernel.js.txt from build-unity-training-kernel.cjs (hero dash button, zones 1-10).
-  static string KernelSha=>Pick(2,"ecf4b242ff1bc8273b803a48c6c9bdcf0d3139ad2ed55ff93dc529fb553c51e5");
+  // Kernel bundle 2f9a77e3 = TrainingCombatKernel.js.txt from build-unity-training-kernel.cjs (dash button, zones 1-10, chapter 1 A trial, design 2026-11-30).
+  static string KernelSha=>Pick(2,"2f9a77e3d74da7851cc7511aebbaa25996f0944ce933fcc5f91562325cbbcf6f");
   static int VersionCode=>int.Parse(Pick(3,"2026111901"));
   static string VersionName=>Pick(4,"0.1.0-test.20261119.1");
   const string Pending="Island.Rev2PortBuild.Pending";

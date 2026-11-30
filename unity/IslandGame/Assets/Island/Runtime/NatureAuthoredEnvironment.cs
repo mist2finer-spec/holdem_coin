@@ -8,6 +8,7 @@ namespace IslandGame {
   public event Action<Transform> VisualChunkCreated,VisualChunkRemoving;
   sealed class Chunk {public string path;public Vector3 center;public GameObject instance;public ResourceRequest pending;public GameObject asset;}
   readonly List<Chunk> chunks=new List<Chunk>();GameObject mapAsset;float nextTick;Terrain terrain;SourceEnvironmentGrass sourceGrass;
+  public Terrain Ground=>terrain;public SourceEnvironmentGrass Grass=>sourceGrass;
   public void Initialize(){
    mapAsset=Resources.Load<GameObject>("NatureAuthoredMap");if(!mapAsset)throw new InvalidOperationException("Nature Free map has not been prepared.");
    var map=Instantiate(mapAsset,transform,false);terrain=map.GetComponentInChildren<Terrain>();SourceEnvironmentProps.Apply(map.transform);var source=Resources.Load<SourceEnvironmentAssets>("SourceEnvironmentAssets");if(source&&source.bossGrass){sourceGrass=gameObject.AddComponent<SourceEnvironmentGrass>();sourceGrass.Initialize(source,source.bossGrass,null,null);if(terrain)terrain.detailObjectDistance=0;}

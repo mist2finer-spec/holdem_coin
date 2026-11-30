@@ -65,7 +65,8 @@ namespace IslandGame {
    float age=motion==null?0:time-N(motion["start"]),duration=N(motion?["duration"],1);int facing=(int)N(h?["facing"],1);float yaw=Mathf.Atan2(-N(h?["direction"]?["y"]),N(h?["direction"]?["x"],1))*Mathf.Rad2Deg;
    if(attack!=lastAttack&&age>=0){
     if(kind=="attack"&&age>=duration*N(motion?["timeline"]?["active"]?[0]?["from"],.32f)){lastAttack=attack;var active=motion["timeline"]?["active"]?[0];float start=N(active?["from"],.32f),end=N(active?["to"],.58f);if(!SuppressHeroSlash)Spawn(0,hero.position+Vector3.up*.25f,N(motion["start"])+duration*start,1.05f,1,yaw,5.5f,(int)N(motion["comboStep"],1),duration*(end-start)+.10f);}
-    else if(kind=="rush"){lastAttack=attack;Spawn(3,hero.position,time,.8f,facing);}
+    else if(kind=="rush"){lastAttack=attack;var d=h?["direction"];
+     DashTrailDirection.Resolve(d!=null,N(d?["x"]),N(d?["y"]),facing,out float rushYaw,out int side);Spawn(3,hero.position,time,.8f,side,rushYaw);}
     else if(kind=="skill"){lastAttack=attack;var target=motion["target"];bool waterCast=(string)motion["skillId"]=="water-ring";Spawn(CastEffect((string)motion["skillId"]),new Vector3(N(target?["x"])/100,hero.position.y+.05f,(N(target?["y"],5000)-5000)/100),N(motion["start"]),waterCast?1.1f:N(motion["radius"])/100,1,yaw,5.5f,1,N(motion["hitAt"],.48f));}
    }
    foreach(var fx in state["fx"] as JArray??new JArray()){

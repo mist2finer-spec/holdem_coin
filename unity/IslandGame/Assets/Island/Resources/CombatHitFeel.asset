@@ -29,7 +29,7 @@ MonoBehaviour:
     shardCount: 6
     shardSpeed: 2.6
     shardSize: 0.055
-    multiKillShake: 1
+    multiKillShake: 0
     multiKillCount: 5
     multiKillWindow: 0.12
     shakeMeters: 0.015
@@ -54,7 +54,7 @@ MonoBehaviour:
     shardCount: 9
     shardSpeed: 3.2
     shardSize: 0.07
-    multiKillShake: 1
+    multiKillShake: 0
     multiKillCount: 3
     multiKillWindow: 0.12
     shakeMeters: 0.03
@@ -79,7 +79,7 @@ MonoBehaviour:
     shardCount: 12
     shardSpeed: 3.8
     shardSize: 0.085
-    multiKillShake: 1
+    multiKillShake: 0
     multiKillCount: 3
     multiKillWindow: 0.12
     shakeMeters: 0.05
@@ -92,3 +92,5 @@ MonoBehaviour:
     skillGlow: 1.3
   overlayShader: {fileID: 4800000, guid: 72c997f622473ea4ea48d6fcee575a2f, type: 3}
   burstShader: {fileID: 4800000, guid: 1339428819699a043ae9902618cd7755, type: 3}
+  deaths: {fileID: 11400000, guid: d640c26dedbcd234681cb414dd597c8c, type: 2}
+  gooShader: {fileID: 4800000, guid: b8ef6c11ced5f8143bdb8e62e8237b0d, type: 3}

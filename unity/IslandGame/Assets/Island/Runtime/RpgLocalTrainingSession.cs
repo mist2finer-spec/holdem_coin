@@ -56,6 +56,7 @@ namespace IslandGame {
      input["readyBoss"]=trainingView&&trainingView.BossEnvironmentReady;
     }
    }
+   ChapterHints(input);
    // REV2-PORT-HOOK(SLOWMO): test-scene quarter speed would scale the seconds submitted here (kernel steps stay 20 ms).
    localCombat.Submit(systemPaused?0:Time.unscaledDeltaTime,input.ToString(Newtonsoft.Json.Formatting.None));
   }

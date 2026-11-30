@@ -56,6 +56,9 @@ namespace IslandGame {
      m=Blend(ma,mb,t);if(gate){m["hp"]=mb["hp"]?.DeepClone();m["state"]=mb["state"]?.DeepClone();m["until"]=mb["until"]?.DeepClone();}
      if(i<outMobs.Count)outMobs[i]=m;else outMobs.Add(m);
     }
+    // 1e2: a gated kill shows hi's corpse before lo has it; carry its killElement too, so the hit feel and the 3D view see an electric
+    // kill at once (burnOnElectric -> BurnDissolve) instead of a plain corpse.
+    if(gate&&mb["killElement"]!=null&&m["killElement"]==null)m["killElement"]=mb["killElement"].DeepClone();
    }
    return result;
   }

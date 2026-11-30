@@ -67,6 +67,10 @@ namespace IslandGame {
   // (hero + lean toward the boss) and its smoothing are unchanged, and the hero is still kept in view. 0 = the auto framing (legacy boss).
   public float fixedQuarterDistance;
   bool FixedQuarterZoom=>Mode==ViewMode.QuarterView&&fixedQuarterDistance>0;
+  // Field lead (chapter tiles, 1e): in the QuarterView without a boss the follow point leans quarterLead m toward the hero's facing
+  // (FacingWorld), eased over quarterLeadSmoothTime so AUTO's quick turns in a fight do not swing the view. 0 = off (every other mode).
+  public float quarterLead,quarterLeadSmoothTime=.6f;Vector3 lead,leadVelocity;
+  public Vector3 CurrentLead=>lead;
   float BossDistanceCap=>heroCentricBoss?Mathf.Max(current.distance,heroCentricBossMaxDistance):float.PositiveInfinity;
   Bounds BossFootBounds=>new Bounds(boss.position+Vector3.up*bossFootHeight*.5f,new Vector3(bossFootRadius*2,bossFootHeight,bossFootRadius*2));
   float BossFrameDistance(Vector3 pivot){if(heroCentricBoss)return RequiredDistance(BossFootBounds,pivot,transform.rotation,view.fieldOfView,view.aspect);float d=0;foreach(var r in bossRenderers)if(r&&r.enabled)d=Mathf.Max(d,RequiredDistance(r.bounds,pivot,transform.rotation,view.fieldOfView,view.aspect));return d;}
@@ -119,6 +123,7 @@ namespace IslandGame {
    bool accelerate=Mathf.Abs(desiredLook)>Mathf.Abs(CurrentLookAhead)||Mathf.Sign(desiredLook)!=Mathf.Sign(CurrentLookAhead);
    CurrentLookAhead=Mathf.SmoothDamp(CurrentLookAhead,desiredLook,ref lookVelocity,accelerate?lookAheadAccelSmoothTime:lookAheadDecelSmoothTime,Mathf.Infinity,dt);
    Vector3 target=new Vector3(pose.x,ground,pose.z)+current.pivotOffset;target.x+=CurrentLookAhead;
+   target+=FieldLead(dt);
    float air=Mathf.Max(0,pose.y-ground-verticalDeadzone);target.y+=air*.35f;
    float distance=current.distance;
    if(Mode==ViewMode.Side25D&&keepGroundFraming&&!hasCue){
@@ -156,6 +161,11 @@ namespace IslandGame {
    CurrentDistance=Mathf.Max(CurrentDistance,safe+ImpactOffset.magnitude);
    view.transform.localPosition=new Vector3(0,0,-CurrentDistance)+ImpactOffset;view.transform.localRotation=Quaternion.identity;
    if(occlusion)occlusion.Apply(view,new Vector3(pose.x,ground,pose.z),current.pitch);
+  }
+  Vector3 FieldLead(float dt){
+   if(Mode!=ViewMode.QuarterView||quarterLead<=0||hasCue||boss&&boss.gameObject.activeInHierarchy){lead=leadVelocity=Vector3.zero;return lead;}
+   var want=new Vector3(FacingWorld.x,0,FacingWorld.y);if(want.sqrMagnitude>1e-6f)want.Normalize();want*=quarterLead;
+   lead=initialized?Vector3.SmoothDamp(lead,want,ref leadVelocity,quarterLeadSmoothTime,Mathf.Infinity,dt):want;return lead;
   }
   void UpdateFacing(float dt){
    if(rawFacing==facing){candidate=facing;turnAge=0;turnX=pose.x;return;}

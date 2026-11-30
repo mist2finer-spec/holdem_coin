@@ -14,6 +14,8 @@ namespace IslandGame {
   double pendingTime;string input="{\"x\":0,\"y\":0,\"auto\":true}",latest,error;
   public int SnapshotIntervalMilliseconds{get;private set;}=50;public long SnapshotsProduced{get;private set;}
   public long Steps {get;private set;}public double DroppedSeconds {get;private set;}public double MaxBatchMilliseconds {get;private set;}
+  // Chapter 1c perf (S1): every advance batch (ms) and the characters of every published snapshot, totals for an average.
+  public double TotalBatchMilliseconds {get;private set;}public long Batches {get;private set;}public long SnapshotChars {get;private set;}public int LastSnapshotChars {get;private set;}
   // O1-0 perf log (IslandPerfLog): longest advance batch since the last read, any worker. Read-and-reset; no effect on combat.
   static readonly object windowGate=new object();static double windowMaxBatch;
   static void NoteBatch(double ms){lock(windowGate){if(ms>windowMaxBatch)windowMaxBatch=ms;}}
@@ -27,7 +29,7 @@ namespace IslandGame {
   public void Command(string json){lock(gate){if(!stopping&&!boundary&&commands.Count<32)commands.Enqueue(json);}Signal();}
   public void Profile(string json,bool acknowledge){lock(gate){if(stopping)return;profiles.Enqueue((acknowledge?"A":"P")+json);if(acknowledge){boundary=false;pendingTime=0;}commands.Clear();}Signal();}
   static string Call(Engine engine,JsValue function,string value){return engine.Invoke(function,JsValue.Undefined,new JsValue[]{value}).ToString();}
-  void Publish(string json){lock(gate){SnapshotsProduced++;latest=json;if(json.Contains("\"stageBoundary\":{")){boundary=true;pendingTime=0;commands.Clear();}}}
+  void Publish(string json){lock(gate){SnapshotsProduced++;latest=json;SnapshotChars+=json.Length;LastSnapshotChars=json.Length;if(json.Contains("\"stageBoundary\":{")){boundary=true;pendingTime=0;commands.Clear();}}}
   void Run(){
    Engine engine=null;
    try{
@@ -40,7 +42,7 @@ namespace IslandGame {
      foreach(var update in updates)Call(engine,update[0]=='A'?acknowledge:profile,update.Substring(1));
      if(count==0&&events.Length==0){wake.WaitOne(10);continue;}
      var message=new JObject{{"steps",count},{"input",JObject.Parse(current)},{"commands",new JArray(Array.ConvertAll(events,JObject.Parse))},{"snapshot",publishClock.ElapsedMilliseconds>=SnapshotIntervalMilliseconds||events.Length>0||updates.Length>0}};
-     var timer=Stopwatch.StartNew();string snapshot=Call(engine,advance,message.ToString(Newtonsoft.Json.Formatting.None));MaxBatchMilliseconds=Math.Max(MaxBatchMilliseconds,timer.Elapsed.TotalMilliseconds);NoteBatch(timer.Elapsed.TotalMilliseconds);Steps+=count;
+     var timer=Stopwatch.StartNew();string snapshot=Call(engine,advance,message.ToString(Newtonsoft.Json.Formatting.None));MaxBatchMilliseconds=Math.Max(MaxBatchMilliseconds,timer.Elapsed.TotalMilliseconds);TotalBatchMilliseconds+=timer.Elapsed.TotalMilliseconds;Batches++;NoteBatch(timer.Elapsed.TotalMilliseconds);Steps+=count;
      if(!string.IsNullOrEmpty(snapshot)){Publish(snapshot);publishClock.Restart();}
     }
    }catch(Exception ex){lock(gate)error=ex.GetType().Name+": "+ex.Message;}

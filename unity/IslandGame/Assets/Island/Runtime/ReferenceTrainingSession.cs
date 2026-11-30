@@ -9,7 +9,12 @@ namespace IslandGame {
    if(!Debug.isDebugBuild&&!Application.isEditor)return;
    Close();ReferencePreview=true;ReferenceStartZone=zone;mountSundayPreview=!quarter;unityBossPreview=true;Auto=true;Paused=false;Active=true;
    localTraining=localMode=true;localSource=Resources.Load<TextAsset>("TrainingCombatKernel.js").text;
-   runId=id="reference-practice";var skills=new JArray();var items=new JArray();var equipped=new JObject();
+   runId=id="reference-practice";var build=PracticeLoadout();
+   localCombat=new StageCombatWorker(localSource,ReferenceBoot(zone,quarter,build).ToString(Newtonsoft.Json.Formatting.None),20);
+  }
+  // The practice loadout (reference practice and the chapter trial): sets localMetadata and returns the build.
+  JObject PracticeLoadout(){
+   var skills=new JArray();var items=new JArray();var equipped=new JObject();
    // Test loadout (user 2026-11-23, maintenance/evade-skillbar-20261123): only the strongest of each family. Slot 1 = lightning
    // variant 3 (spark "뇌우": centre + 4 strikes, 4 linked supports), slot 2 = water variant 3 (frostshot "회전 물방울": 16 drops).
    // Slots 5-6 are empty (no gem, not enabled): the HUD shows an empty cell, a press does nothing, AUTO picks from the four.
@@ -27,7 +32,7 @@ namespace IslandGame {
    }
    var build=new JObject{{"skills",skills}};
    localMetadata=new JObject{{"build",build},{"buildRevision","elemental-practice-v5"},{"progress",new JObject{{"level",1},{"weaponType","sword"},{"skillEnabled",new JArray(1,1,1,1,0,0)},{"equipment",new JObject{{"items",items},{"equipped",equipped}}}}}};
-   localCombat=new StageCombatWorker(localSource,ReferenceBoot(zone,quarter,build).ToString(Newtonsoft.Json.Formatting.None),20);
+   return build;
   }
   // Server-free practice boot. The hero kit key is added only when the local kit asset is present (Battle3DAssets.WithHeroKit).
   public static JObject ReferenceBoot(int zone,bool quarter,JObject build)=>Battle3DAssets.WithRunOptions(Battle3DAssets.WithHeroKit(new JObject{{"mode",quarter?"boss":"mount"},{"previewArena",quarter},{"seed",111},{"referencePreview",true},{"previewZone",Mathf.Clamp(zone,0,9)},{"traversalProfile","source-run-v2"},{"build",build.DeepClone()}}));
@@ -37,5 +42,8 @@ namespace IslandGame {
    if(!Debug.isDebugBuild&&!Application.isEditor)return;
    socket.Close();notice="무보상 연습 · 1 번개 / 2 물방울 / 3 번개 구체 / 4 아크 방전 · 메뉴에서 전기 에르텔";campaign=false;page="rpg";rpgPanel="";battle.Clear();battle.enabled=true;rpg.OpenReferenceTraining(zone,quarter);
   }
+  // Chapter 1 A trial (1c, development entry; no reward). forkSeed < 0 = the run seed. ChapterTrialHud: objective, fork 1/2/3, F9 lines.
+  public void StartChapterTrial(int forkSeed=-1){if(!Battle3DAssets.DevControls)return;socket.Close();notice="1장 A 시험 · 무보상 연습판 · 갈림 1/2/3 · F9 디버그 선";
+   campaign=false;page="rpg";rpgPanel="";battle.Clear();battle.enabled=true;rpg.OpenChapterTrial(forkSeed);ChapterTrialHud.Attach(gameObject,rpg,battle);}
  }
 }

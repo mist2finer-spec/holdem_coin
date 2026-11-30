@@ -1,0 +1,133 @@
+// Chapter design -> kernel chapter data (TECH_PLAN_KO.md 2-1, maintenance/chapter1-design-20261129).
+// Reads the design files (data.json, level_A_v2/coordinates.json, level_A_v2/packs.json) and writes
+// src/lib/chapter/data/chapter1.json. Display-only fields (descriptions, time budgets, graphs) are dropped.
+// Coordinates stay tile-local metres (X east, Z north); the kernel converts them to cm in chapter-data.ts.
+// Usage: node scripts/rpg/import-chapter-design.mjs [designDir] [--check]
+//   designDir defaults to ../../maintenance/chapter1-design-20261129 (from the repo root).
+//   --check: fail when the written file would change (the JSON in the repo is stale).
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+const args=process.argv.slice(2),check=args.includes('--check');
+const designDir=path.resolve(repo,args.find(a=>!a.startsWith('--'))??'../../maintenance/chapter1-design-20261129');
+const read=f=>JSON.parse(fs.readFileSync(path.join(designDir,f),'utf8'));
+const design=read('data.json'),coords=read('level_A_v2/coordinates.json'),packsA=read('level_A_v2/packs.json');
+const fail=m=>{throw new Error('import-chapter-design: '+m);};
+const near=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+
+// ---- tiles and markers ----
+// A is the only built tile in step 1 (TECH_PLAN 8, 1a/1b): its markers and paths come from level_A_v2. B and C keep the design
+// draft waypoints (data.json drafts) so the whole graph has positions, but they have no terrain or packs yet (status 'planned').
+const markerList=obj=>Object.entries(obj).map(([id,xz])=>({id,xz_m:[xz[0],xz[1]]}));
+const aOrigin=coords.terrain.child_prefab_local_xyz_m;
+const tiles=[
+ {id:'A',status:'built',source:'nature-central-v1',origin_m:[aOrigin[0],aOrigin[2]],extent_m:[...coords.terrain.extent_xz_m],
+  camera:{mode:'QuarterView',fixed:true},markers:coords.markers.map(m=>({id:m.id,xz_m:[...m.xz_m]})),props:[]},
+ {id:'B',status:'planned',source:null,origin_m:null,extent_m:[100,100],camera:{mode:'QuarterView',fixed:true},markers:markerList(design.drafts.B_waypoints_xz_m),props:[]},
+ {id:'C',status:'planned',source:null,origin_m:null,extent_m:[100,100],camera:{mode:'Side25D',fixed:true},markers:markerList(design.drafts.C_waypoints_xz_m),props:[]},
+ {id:'hub',status:'planned',source:null,origin_m:null,extent_m:[0,0],camera:{mode:'QuarterView',fixed:true},markers:[],props:[]},
+];
+const tileOf=layout=>layout==='hub'?'hub':layout;
+
+// ---- region paths (via) ----
+const via={};
+for(const s of coords.segments)via[s.region]=[...s.via];
+for(const [k,v] of Object.entries(design.drafts.B_paths))via[k]=[...v];
+for(const [k,v] of Object.entries(design.drafts.C_paths))via[k]=[...v];
+via.hub=[];
+
+// ---- forks, branch rules ----
+const radius=coords.trigger_rules;
+// Region exits come from the design (data.json regions[].exit, 2026-11-30): kind, marker, position and radius for all 13.
+const exitDef=id=>design.regions.find(r=>r.id===id)?.exit??fail('no exit for '+id);
+const forks=design.forks.map(f=>{const e=exitDef(f.entry);if(e.kind!=='fork_choice'||e.fork_id!==f.id)fail('fork '+f.id+' entry exit');
+ const next=e.next.map(n=>n.region_id);if(next.join()!==f.choices.join()||e.next.some((n,i)=>n.choice!==i+1))fail('fork '+f.id+' choices vs exit next');
+ return {id:f.id,entry:f.entry,at:e.marker_id,radius_m:e.radius_m,choices:[...f.choices],merge:f.merge,base:{mobLevel:f.base_mob_level,xp:f.base_xp,gold:f.base_gold}};});
+const branchRules=design.branch_rules.map(r=>({choice:r.choice,icon:r.icon,mobLevelDelta:r.mob_level_delta,
+ xpMult:r.xp_mult,goldMult:r.gold_mult,itemMult:r.item_mult,rareMult:r.rare_mult,alignmentSlot:null}));
+const base=design.base_drop;
+
+// ---- packs and events (A only) ----
+// Event clock (data.json event_clock, 2026-11-30): 'latch_on_first_entry' = 'started' (runs from the first eligible entry to the end,
+// outside the circle too, re-entry continues, pause stops it); 'inside' = only while the hero stands in the circle.
+const CLOCK={latch_on_first_entry:'started',inside:'inside'};
+const clockDef=design.event_clock,clockEvent=clockDef.events.find(e=>e.region_id===coords.event.region&&e.marker_id===coords.event.marker)??fail('event_clock of '+coords.event.marker);
+const event={id:'a2-brace',region:coords.event.region,marker:coords.event.marker,radius_m:clockDef.trigger_radius_m,kind:'hold',clock:CLOCK[clockDef.mode]??fail('event clock mode '+clockDef.mode),
+ seconds:clockEvent.duration_s,after:[],bonusFlaskPoints:design.flask_rules.event2_bonus_points};
+if(clockEvent.duration_s!==coords.event.duration_s)fail('event duration data.json vs coordinates.json');
+const packs=packsA.packs.map(p=>({id:p.id,region:p.region,center:p.id,activation_m:p.activation_radius_m,after:[],mobLevel:p.mob_level,
+ members:p.members.map(m=>({kind:m.kind,contact_m:[...m.contact_offset_xz_m],approach_m:[...m.approach_offset_xz_m]}))}));
+for(const p of packsA.packs){const counts={small:0,large:0,elite:0};for(const m of p.members)counts[m.kind]++;
+ if(counts.small!==p.small||counts.large!==p.large_normal||counts.elite!==p.elite||p.members.length!==p.total)fail('pack '+p.id+' member counts');
+ if(!coords.markers.some(m=>m.id===p.id&&m.xz_m[0]===p.center_xz_m[0]&&m.xz_m[1]===p.center_xz_m[1]))fail('pack '+p.id+' centre is not its marker');}
+// after: the previous pack or event along the region's path ("직전 무리·사건을 정리한 진행선 위", packs.json activation).
+for(const [region,list] of Object.entries(via)){let prev=null;
+ for(const marker of list){const pack=packs.find(p=>p.region===region&&p.center===marker),ev=event.region===region&&event.marker===marker?event:null;
+  const item=pack??ev;if(!item)continue;item.after=prev?[prev]:[];prev=item.id;}}
+if(event.after.join()!==clockEvent.required_completed_pack)fail('event '+event.id+' after '+event.after+' vs '+clockEvent.required_completed_pack);
+
+// ---- regions ----
+const ROLE={ridge:'common',hollow:'common',terrace:'common',joinA:'merge',joinB:'merge',boss:'boss',hub:'hub'};
+// The exit marker must be the tile's marker at the exit position. A forward exit is 'region' on the same tile, 'boss' into the boss
+// region, 'hub' into the hub and 'tile' to another tile.
+const tileMarker=(tile,id)=>tiles.find(t=>t.id===tile)?.markers.find(m=>m.id===id);
+const exitOf=r=>{
+ const e=r.exit,tile=tileOf(r.layout);
+ if(e.kind==='terminal'){if(e.next.length||e.radius_m!==0)fail('terminal exit of '+r.id);return {kind:'terminal'};}
+ const m=tileMarker(tile,e.marker_id);if(!m)fail('exit marker '+e.marker_id+' of '+r.id+' is not a marker of tile '+tile);
+ if(m.xz_m[0]!==e.position_xz_m[0]||m.xz_m[1]!==e.position_xz_m[1])fail('exit '+r.id+' position '+e.position_xz_m+' vs marker '+m.xz_m);
+ if(e.kind==='fork_choice'){const fork=forks.find(f=>f.entry===r.id);if(!fork||fork.id!==e.fork_id)fail('fork exit of '+r.id);return {kind:'fork',fork:fork.id};}
+ if(e.kind!=='forward'||e.next.length!==1)fail('exit kind '+e.kind+' of '+r.id);
+ const to=e.next[0].region_id,target=design.regions.find(x=>x.id===to)??fail('exit target '+to);
+ if(to===design.chapter.terminal)return {kind:'hub',to};
+ const kind=to===design.chapter.boss?'boss':tileOf(target.layout)===tile?'region':'tile';
+ return {kind,to,marker:e.marker_id,radius_m:e.radius_m};
+};
+const width=coords.width;
+const regions=design.regions.map(r=>{
+ const role=ROLE[r.id]??(r.choice?'branch':fail('role of '+r.id)),fork=forks.find(f=>f.choices.includes(r.id));
+ const regionPacks=packs.filter(p=>p.region===r.id).map(p=>p.id),ev=event.region===r.id?event.id:null;
+ if(tileOf(r.layout)==='A'&&regionPacks.length!==r.packs_count)fail('region '+r.id+' pack count');
+ let reward;
+ if(fork){const rule=design.branch_rules.find(b=>b.choice===r.choice),f=design.forks.find(x=>x.id===fork.id);
+  // The design's precomputed card must be the rule applied to the fork base (TECH_PLAN 4): the kernel computes it, not the JSON.
+  const want={xp:f.base_xp*rule.xp_mult,gold:f.base_gold*rule.gold_mult,rolls:base.rolls_per_branch,item_p:base.item_p*rule.item_mult,rare_given_item_p:base.rare_given_item_p*rule.rare_mult};
+  for(const k of Object.keys(want))if(!near(want[k],r.reward[k]))fail('branch reward '+r.id+'.'+k+' '+r.reward[k]+' vs rule '+want[k]);
+  if(f.base_mob_level+rule.mob_level_delta!==r.mob_level)fail('branch mob level '+r.id);
+  reward={fromBranch:fork.id};}
+ else reward={xp:r.reward.xp,gold:r.reward.gold,rolls:r.reward.rolls,itemP:r.reward.item_p,rareP:r.reward.rare_given_item_p};
+ return {id:r.id,name:r.name,tile:tileOf(r.layout),role,shape:r.shape,mobLevel:r.mob_level,choice:r.choice??null,via:via[r.id]??fail('via of '+r.id),
+  halfWidth_m:(role==='branch'?width.branch_m:width.common_m)/2,
+  clearings:regionPacks.map(id=>({marker:packs.find(p=>p.id===id).center,halfWidth_m:width.clearing_m/2})),
+  packs:regionPacks,event:ev,exit:exitOf(r),reward,alignmentSlot:null};
+});
+
+const chapter={
+ id:design.chapter.id,revision:1,name:design.chapter.name,number:design.chapter.number,
+ entry:design.chapter.entry,boss:design.chapter.boss,hub:design.chapter.terminal,
+ source:{design:'maintenance/chapter1-design-20261129',files:['data.json','level_A_v2/coordinates.json','level_A_v2/packs.json'],schema:design.schema_version},
+ units:{space:'tile-local XZ m (X east, Z north)',time:'s'},
+ heroRadius_m:.2,
+ // Mob ground-plane collision radii (data.json mob_body_sizes, 2026-11-30): small 0.29 m, large / elite 0.43 m diameter.
+ mobRadius_m:{small:design.mob_body_sizes.small.radius_m,large:design.mob_body_sizes.large.radius_m,elite:design.mob_body_sizes.elite.radius_m},
+ tiles,regions,
+ edges:design.connections.map(c=>({from:c.source,to:c.target})),
+ forks,branchRules,packs,events:[event],
+ rewards:{rollsPerBranch:base.rolls_per_branch,itemP:base.item_p,rareGivenItemP:base.rare_given_item_p},
+};
+
+// Compact JSON: short number arrays stay on one line, so a coordinate change is a one-line diff.
+function format(v,indent=''){
+ if(Array.isArray(v)){if(v.every(x=>typeof x==='number'||typeof x==='string'||x===null)&&JSON.stringify(v).length<100)return JSON.stringify(v);
+  if(!v.length)return '[]';const inner=indent+'  ';return '[\n'+v.map(x=>inner+format(x,inner)).join(',\n')+'\n'+indent+']';}
+ if(v&&typeof v==='object'){const keys=Object.keys(v);if(!keys.length)return '{}';const one=JSON.stringify(v);
+  if(one.length<100&&!keys.some(k=>Array.isArray(v[k])&&v[k].some(x=>x&&typeof x==='object')))return one.replace(/":/g,'":').replace(/,"/g,',"');
+  const inner=indent+'  ';return '{\n'+keys.map(k=>inner+JSON.stringify(k)+': '+format(v[k],inner)).join(',\n')+'\n'+indent+'}';}
+ return JSON.stringify(v);
+}
+const out=format(chapter)+'\n',file=path.join(repo,'src/lib/chapter/data/chapter1.json');
+if(check){if(!fs.existsSync(file)||fs.readFileSync(file,'utf8')!==out)throw new Error('Stale chapter1.json: run node scripts/rpg/import-chapter-design.mjs');}
+else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,out);}
+console.log(JSON.stringify({file:path.relative(repo,file),bytes:Buffer.byteLength(out),regions:regions.length,packs:packs.length,checked:check}));
