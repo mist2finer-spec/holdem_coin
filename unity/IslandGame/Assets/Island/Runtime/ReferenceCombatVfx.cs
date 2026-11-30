@@ -18,6 +18,9 @@ namespace IslandGame {
   // ertel-electric-20261123: a lightning strike (kind 2: elemental-strike, storm-call impact) shown by another display (ground point,
   // fx born). true = shown there, the old strike is not spawned. null or false = the old LightningStrikeVfx strike.
   public Func<Vector3,float,bool> StrikeDisplay;
+  // skill-vfx-hitfeel-20261129: water droplet and splash size in the portrait battle area (identity = the look before).
+  SkillVfxLook look=SkillVfxLook.Identity;
+  public void SetLook(in SkillVfxLook value){look=value;}
   public int ActiveEffects{get;private set;}public int ActiveDrops{get;private set;}public int PoolCapacity=>Capacity;public int ParticleCount{get;private set;}
   static float N(JToken t,float f=0)=>NativeCombatPresentation.N(t,f);
   public ReferenceCombatVfx(Transform parent){
@@ -71,7 +74,7 @@ namespace IslandGame {
     float born=N(fx["born"]);if(time<born)continue;lastImpact=eventId;if(time-born>.55f)continue;
     int effect=eventKind=="elemental-strike"?2:eventKind=="elemental-splash"?6:eventKind=="boss-arrival"?8:(string)fx["skillId"]=="storm-call"?2:1;
     if((bool?)fx["blocked"]==true&&effect==2)effect=6;
-    Spawn(effect,new Vector3(N(fx["x"])/100,N(fx["elevation"])/100+.07f,(N(fx["z"],5000)-5000)/100),born,N(fx["radius"])/100,1,yaw,(bool?)state["mountSunday"]==true?5.5f:9,(int)N(fx["linkedSupports"]));
+    Spawn(effect,new Vector3(N(fx["x"])/100,N(fx["elevation"])/100+.07f,(N(fx["z"],5000)-5000)/100),born,N(fx["radius"])/100*(eventKind=="elemental-splash"?look.water:1),1,yaw,(bool?)state["mountSunday"]==true?5.5f:9,(int)N(fx["linkedSupports"]));
    }
    ActiveDrops=0;var projectiles=state["elementalProjectiles"] as JArray;bool charging=kind=="skill"&&(string)motion?["skillId"]=="water-ring"&&age<N(motion?["hitAt"]);
    int variant=(int)N(motion?["variant"],1),chargeCount=variant==1?8:variant==2?12:16;
@@ -80,8 +83,8 @@ namespace IslandGame {
     Vector3 pos,velocity;float radius=.18f;
     if(flying){var p=projectiles[i];pos=new Vector3(N(p["x"])/100,N(p["elevation"])/100,(N(p["y"],5000)-5000)/100);velocity=new Vector3(N(p["vx"]),N(p["vz"]),N(p["vy"])).normalized;radius=N(p["radius"])/100;}
     else{float a=i*Mathf.PI*2/chargeCount+age*2;pos=hero.position+new Vector3(Mathf.Cos(a)*.65f,.6f+Mathf.Sin(age*6)*.1f,Mathf.Sin(a)*.65f);velocity=Vector3.zero;}
-    drops[i].position=pos;drops[i].localScale=Vector3.one*radius*2;
-    if(flying){var tail=tails[i];for(int j=0;j<8;j++)tail.SetPosition(j,pos-velocity*j*.065f);tail.startWidth=.10f;tail.endWidth=0;tail.startColor=new Color(.5f,1.1f,1.7f,.75f);tail.endColor=new Color(.1f,.5f,1,0);}
+    drops[i].position=pos;drops[i].localScale=Vector3.one*radius*2*look.water;
+    if(flying){var tail=tails[i];for(int j=0;j<8;j++)tail.SetPosition(j,pos-velocity*j*.065f);tail.startWidth=.10f*look.water;tail.endWidth=0;tail.startColor=new Color(.5f,1.1f,1.7f,.75f);tail.endColor=new Color(.1f,.5f,1,0);}
    }
    ActiveEffects=ActiveDrops;ParticleCount=0;
    foreach(var b in pool){if(!b.active)continue;float t=Mathf.Clamp01((time-b.born)/b.life);if(time-b.born>b.life){b.active=false;b.root.SetActive(false);continue;}ActiveEffects++;if(delta>0)b.particles.Simulate(delta,false,false,false);ParticleCount+=b.particles.particleCount;

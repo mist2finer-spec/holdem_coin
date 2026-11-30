@@ -10,6 +10,13 @@ namespace IslandGame {
   public bool FlashEnabled=true,SoundEnabled=true,CameraEnabled=true,DecorationsEnabled=true;
   // V2: the kit hero's own hit star (IaiBladeVfx) replaces the orange contact spark for its hits (definitionId pink-iai-*). Flash, shake and sound stay.
   public bool SuppressKitSpark;
+  // skill-vfx-hitfeel-20261129: CombatHitFeel owns the flash of mobs hit by the hero (the boss and the hero keep this flash).
+  public bool ExternalMobFlash;
+  static bool IsMobTarget(JToken token){var t=(string)token["target"];return t!=null&&t.StartsWith("mob",StringComparison.Ordinal);}
+  // A short extra camera shake (CombatHitFeel: several kills at one moment), added to the allow-listed hit shake. Real seconds of the
+  // presentation clock; metres of the camera offset.
+  float extraAt=-100,extraSeconds,extraMeters;
+  public void AddImpact(float at,float meters,float seconds){extraAt=at;extraMeters=Mathf.Max(0,meters);extraSeconds=Mathf.Max(0,seconds);}
   // The orange contact spark of a damage event: not for a kit hit when the kit star replaces it, and not for an electric hit (2nd adjustment
   // 2026-11-24: an electric skill or ertel attack hit shows the violet hit discharge, ElectricErtelVfx, instead of this warm spark).
   public static bool ContactSpark(JToken token,bool suppressKit){string def=suppressKit?(string)token["definitionId"]:null;return !(def!=null&&def.StartsWith("pink-iai",StringComparison.Ordinal))&&!ElectricErtelVfx.IsElectricElement((string)token["element"]);}
@@ -34,7 +41,9 @@ namespace IslandGame {
     // touch shakes, sounds and sparks. Other damage is unchanged.
     int dot=DotTick(token);
     if(dot!=2&&profile.ShakeAllowed(ShakeSource(token,state)))hitAt=contact;LastAttackId=(int)token["attackId"];LastStrike=(int?)token["strike"]??0;LastContactAt=contact;ConsumedContacts++;
-    var target=Target((string)token["target"]??"hero");if(target!=null)foreach(var f in target){f.at=contact;f.amp=dot==0?1:DotFlash;}
+    // skill-vfx-hitfeel-20261129: a mob hit by the hero flashes in CombatHitFeel (white overlay + hold) when ExternalMobFlash is on.
+    bool ownFlash=ExternalMobFlash&&IsMobTarget(token);
+    var target=ownFlash?null:Target((string)token["target"]??"hero");if(target!=null)foreach(var f in target){f.at=contact;f.amp=dot==0?1:DotFlash;}
     if(dot!=2&&SoundEnabled&&time-soundAt>=.04f){audio.volume=profile.SoundVolume;audio.Play();soundAt=time;}
     var p=token["point"];if(dot!=2&&p!=null&&ContactSpark(token,SuppressKitSpark)){int n=nextSpark++%sparks.Length;var center=new Vector3(NativeCombatPresentation.N(p["x"])/100,NativeCombatPresentation.N(p["y"])/100,(NativeCombatPresentation.N(p["z"])-5000)/100);for(int i=0;i<9;i++){float angle=i*Mathf.PI/4;sparkPoints[i]=center+new Vector3(Mathf.Cos(angle),Mathf.Sin(angle),0)*.11f;}sparks[n].SetPositions(sparkPoints);sparkAt[n]=contact;}
    }
@@ -44,7 +53,9 @@ namespace IslandGame {
    bool low=IslandFrameBudget.Current&&IslandFrameBudget.Current.Policy.Level>=1;
    for(int i=0;i<sparks.Length;i++){float age=time-sparkAt[i];sparks[i].enabled=DecorationsEnabled&&!low&&age>=0&&age<.14f;if(sparks[i].enabled){var c=new Color(1,.8f,.4f,1-age/.14f);sparks[i].startColor=sparks[i].endColor=c;}}
    float hitAge=time-hitAt,a=CameraEnabled&&hitAge>=0&&hitAge<.18f?Mathf.Pow(1-hitAge/.18f,2):0;
-   if(camera)camera.SetPresentationImpact(new Vector3(Mathf.Sin(hitAge*93),Mathf.Sin(hitAge*71)*.6f,0)*a*profile.Shake,-profile.FovPunch*a);
+   float extraAge=time-extraAt,b=CameraEnabled?HitFeelTiming.Shake(extraAge,extraSeconds):0;
+   var extra=b>0?new Vector3(Mathf.Sin(extraAge*97),Mathf.Sin(extraAge*79)*.6f,0)*b*extraMeters:Vector3.zero;
+   if(camera)camera.SetPresentationImpact(new Vector3(Mathf.Sin(hitAge*93),Mathf.Sin(hitAge*71)*.6f,0)*a*profile.Shake+extra,-profile.FovPunch*a);
   }
   public void Smear(int index,int attack,bool active,Vector3 tip,float time){var t=trails[index];bool low=IslandFrameBudget.Current&&IslandFrameBudget.Current.Policy.Level>=1;active&=DecorationsEnabled&&!low;
    if(!active){t.line.enabled=false;t.active=false;return;}if(!t.active||t.attack!=attack){for(int i=0;i<4;i++){t.points[i]=tip;t.times[i]=time;}t.attack=attack;t.active=true;}
@@ -52,7 +63,7 @@ namespace IslandGame {
    for(int i=0;i<4;i++)t.line.SetPosition(i,time-t.times[i]<=profile.SmearLife?t.points[i]:tip);
    t.line.startWidth=profile.SmearWidth;t.line.endWidth=.008f;t.line.startColor=new Color(1,.84f,.45f,profile.SmearOpacity);t.line.endColor=new Color(1,.84f,.45f,0);t.line.enabled=profile.SmearOpacity>.01f;
   }
-  void Reset(){lastEvent=lastLightning=-1;hitAt=soundAt=-100;foreach(var ts in targets.Values)foreach(var f in ts)if(f.renderer){f.renderer.SetPropertyBlock(f.saved);f.at=-100;f.active=false;}foreach(var t in trails){t.active=false;t.line.enabled=false;}for(int i=0;i<sparks.Length;i++){sparks[i].enabled=false;sparkAt[i]=-100;}if(camera)camera.SetPresentationImpact(Vector3.zero,0);audio.Stop();}
+  void Reset(){lastEvent=lastLightning=-1;extraAt=-100;hitAt=soundAt=-100;foreach(var ts in targets.Values)foreach(var f in ts)if(f.renderer){f.renderer.SetPropertyBlock(f.saved);f.at=-100;f.active=false;}foreach(var t in trails){t.active=false;t.line.enabled=false;}for(int i=0;i<sparks.Length;i++){sparks[i].enabled=false;sparkAt[i]=-100;}if(camera)camera.SetPresentationImpact(Vector3.zero,0);audio.Stop();}
   // Beam damage ticks (kernel rpg-unity-boss-engine stepBeams: dotId = fx id of the first tick of the touch). 0 = not a tick,
   // 1 = first tick of a touch, 2 = a later tick. DotFlash = share of the normal hit flash for every tick.
   public float DotFlash=.3f;

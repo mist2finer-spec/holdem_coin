@@ -61,6 +61,8 @@ namespace IslandGame {
    if(Presentation==null)Presentation=new ViewPresentationCoordinator();Presentation.Sync(rig);bossView?.SetPresentation(Presentation);
    var m=hero?["motion"] as JObject;HeroAttackId=(int?)m?["attackId"]??0;HeroAttackProgress=m==null?0:Mathf.Clamp01((time-NativeCombatPresentation.N(m["start"]))/Mathf.Max(.001f,NativeCombatPresentation.N(m["duration"])));
    var window=(m?["timeline"]?["active"] as JArray)?.Count>0?m["timeline"]["active"][0]:null;bool kitRow=m?["kit"]!=null&&window!=null;
+   if(hitFeel==null&&mountMode&&!zoneTenArena&&world)hitFeel=new CombatHitFeel(world,CombatHitFeelProfile.Load());
+   hitFeel?.Ingest(state,time,HeroTarget?HeroTarget.position:Vector3.zero,contactFeedback);
    HeroAttackActive=(string)m?["kind"]=="attack"&&(kitRow?HeroAttackProgress>=NativeCombatPresentation.N(window["from"])&&HeroAttackProgress<=NativeCombatPresentation.N(window["to"]):HeroAttackProgress>=.32f&&HeroAttackProgress<=HeroMeleePose.ActiveTo((string)hero["action"]));
   }
   Transform FeedbackTarget(string id){if(id=="boss")return BossTarget;if(actors.TryGetValue(id,out var a))return a.root.transform;return null;}
@@ -72,6 +74,7 @@ namespace IslandGame {
   // V2 (BLADE-TRAIL / HIT-FLASH): the kit hero in a normal zone uses IaiBladeVfx (arc, star, embers, 3rd hit, sheathe glint) instead of
   // the crescent, tip smear and contact spark. Zone 10 (boss branch below), the old hero and a missing kit keep the old effect.
   IaiBladeVfx iaiVfx;
+  CombatHitFeel hitFeel;public CombatHitFeel HitFeel=>hitFeel; // skill-vfx-hitfeel-20261129: mob hit / kill display (normal zones)
   // ertel-electric-20261123 (ElectricErtelVfx): ertel sword charge / slash / hit / aura, the strike as Electric_StormSkill, ball and arc mines.
   // MobBurn: set by NativeBattle before a mob Draw (as MobDepth): the mob is dead with killElement "electric". Its visual then burns
   // (MobBurnSeconds) instead of the death squash and stays alive and active until the burn ends (ShowOnly keeps it).
@@ -86,8 +89,9 @@ namespace IslandGame {
   void UpdateContactCore(JObject state,float visualTime){if(referenceVfx==null)referenceVfx=new ReferenceCombatVfx(world);if(electric==null){electric=new ElectricErtelVfx(world);strikeHook=electric.Strike;slashHook=electric.PlaySlash;}
    // boss-kit-hero-20261121: the kit hero in the boss fight (zone 10 / boss mode) uses the same blade effect; the old hero keeps the old one.
    bool iai=KitHeroActive&&IaiBladeVfx.Enabled&&battleCamera;if(iai&&iaiVfx==null)iaiVfx=new IaiBladeVfx();iai&=iaiVfx!=null&&iaiVfx.Ready;if(!iai&&iaiVfx!=null&&iaiVfx.Ready){iaiVfx.Dispose();iaiVfx=null;}if(iai)iaiVfx.PlanarYaw=Planar?HeroHeading-90:float.NaN;
-   referenceVfx.SuppressHeroSlash=iai;referenceVfx.StrikeDisplay=strikeHook;referenceVfx.Update(state,visualTime,HeroTarget,HeroWeaponBase,HeroWeaponTip);UpdateElectric(state,visualTime,iai);if(mountMode){if(contactFeedback==null)contactFeedback=new CombatFeedbackRouter(gameObject,battleCamera.GetComponentInParent<BattleCameraController>(),Presentation??(Presentation=new ViewPresentationCoordinator()),FeedbackTarget);contactFeedback.SuppressKitSpark=iai;contactFeedback.Update(state,visualTime);contactFeedback.Smear(0,HeroAttackId,HeroAttackActive&&!iai,HeroWeaponTip,visualTime);if(iai)iaiVfx.Update(state,visualTime,battleCamera,HeroTarget,HeroWeaponBase,HeroWeaponTip,HeroHeight,HeroClipName,HeroSampleTime);return;}
-   if(contactFeedback!=null)contactFeedback.SuppressKitSpark=false;if(bossView==null)return;if(diorama)diorama.ProtectAttack(bossView.ContactPoint(1),bossView.ContactPoint(3),bossView.WarningTarget,bossView.BossVisible&&bossView.HookActive);if(contactFeedback==null)contactFeedback=new CombatFeedbackRouter(gameObject,battleCamera.GetComponentInParent<BattleCameraController>(),Presentation??(Presentation=new ViewPresentationCoordinator()),FeedbackTarget);contactFeedback.SuppressKitSpark=iai;contactFeedback.Update(state,visualTime);
+   var look=hitFeel!=null?hitFeel.Look:SkillVfxLook.Identity;referenceVfx.SetLook(look);electric.SetLook(look);
+   referenceVfx.SuppressHeroSlash=iai;referenceVfx.StrikeDisplay=strikeHook;referenceVfx.Update(state,visualTime,HeroTarget,HeroWeaponBase,HeroWeaponTip);UpdateElectric(state,visualTime,iai);if(mountMode){if(contactFeedback==null)contactFeedback=new CombatFeedbackRouter(gameObject,battleCamera.GetComponentInParent<BattleCameraController>(),Presentation??(Presentation=new ViewPresentationCoordinator()),FeedbackTarget);contactFeedback.SuppressKitSpark=iai;contactFeedback.ExternalMobFlash=hitFeel!=null&&hitFeel.Enabled;contactFeedback.Update(state,visualTime);contactFeedback.Smear(0,HeroAttackId,HeroAttackActive&&!iai,HeroWeaponTip,visualTime);if(iai)iaiVfx.Update(state,visualTime,battleCamera,HeroTarget,HeroWeaponBase,HeroWeaponTip,HeroHeight,HeroClipName,HeroSampleTime);return;}
+   if(contactFeedback!=null)contactFeedback.SuppressKitSpark=false;if(bossView==null)return;if(diorama)diorama.ProtectAttack(bossView.ContactPoint(1),bossView.ContactPoint(3),bossView.WarningTarget,bossView.BossVisible&&bossView.HookActive);if(contactFeedback==null)contactFeedback=new CombatFeedbackRouter(gameObject,battleCamera.GetComponentInParent<BattleCameraController>(),Presentation??(Presentation=new ViewPresentationCoordinator()),FeedbackTarget);contactFeedback.SuppressKitSpark=iai;contactFeedback.ExternalMobFlash=hitFeel!=null&&hitFeel.Enabled;contactFeedback.Update(state,visualTime);
    if(actors.TryGetValue("hero",out var readable)&&readable.occlusionSkin){
     // Imported skinned bounds include the full animation envelope and falsely cover nearby heroes.
     // Use the calibrated torso volume as a conservative gate; the shader checks actual rendered depth.
@@ -126,7 +130,7 @@ namespace IslandGame {
   public void PresentLightning(JObject map,float time){referenceVfx?.PresentLightning(battleCamera,map,time,Presentation);}
   public int ActiveReferenceEffects=>referenceVfx?.ActiveEffects??0;public int ReferenceParticles=>referenceVfx?.ParticleCount??0;public int ActorCount=>actors.Count;
   Material ground,edge,bark,leaves,rock,steel,grip,shadow;
-  public void Clear(){foreach(var a in actors.Values)if(a.burn!=null&&!a.burn.Finished)a.burn.Cancel();electric?.Dispose();electric=null;referenceVfx?.Dispose();referenceVfx=null;iaiVfx?.Dispose();iaiVfx=null;if((mountMode||zoneTenArena)&&MountZoneStream.Current)MountZoneStream.Current.Release();mountMode=zoneTenArena=false;Presentation=null;HeroAttackId=0;HeroAttackActive=false;contactFeedback?.Dispose();contactFeedback=null;contactDebug?.Dispose();contactDebug=null;if(authored){authored.VisualChunkCreated-=OnVisualBranch;authored.VisualChunkRemoving-=OnVisualRemoving;}if(diorama){diorama.Dispose();diorama=null;}foreach(var a in actors.Values)a.animation?.Dispose();foreach(var a in slimePool)a.animation?.Dispose();if(authored){Destroy(authored.gameObject);authored=null;}if(bossView!=null){bossView.Dispose();bossView=null;}if(Stream!=null){Stream.Dispose();Stream=null;}actors.Clear();slimePool.Clear();displayMeshes.Clear();world=null;hasFrustum=false;foreach(var o in owned)if(o)Destroy(o);owned.Clear();}
+  public void Clear(){hitFeel?.Dispose();hitFeel=null;foreach(var a in actors.Values)if(a.burn!=null&&!a.burn.Finished)a.burn.Cancel();electric?.Dispose();electric=null;referenceVfx?.Dispose();referenceVfx=null;iaiVfx?.Dispose();iaiVfx=null;if((mountMode||zoneTenArena)&&MountZoneStream.Current)MountZoneStream.Current.Release();mountMode=zoneTenArena=false;Presentation=null;HeroAttackId=0;HeroAttackActive=false;contactFeedback?.Dispose();contactFeedback=null;contactDebug?.Dispose();contactDebug=null;if(authored){authored.VisualChunkCreated-=OnVisualBranch;authored.VisualChunkRemoving-=OnVisualRemoving;}if(diorama){diorama.Dispose();diorama=null;}foreach(var a in actors.Values)a.animation?.Dispose();foreach(var a in slimePool)a.animation?.Dispose();if(authored){Destroy(authored.gameObject);authored=null;}if(bossView!=null){bossView.Dispose();bossView=null;}if(Stream!=null){Stream.Dispose();Stream=null;}actors.Clear();slimePool.Clear();displayMeshes.Clear();world=null;hasFrustum=false;foreach(var o in owned)if(o)Destroy(o);owned.Clear();}
   Material Mat(string name,Color color,float metallic=0){var m=new Material(Shader.Find("Standard")){name=name,color=color};m.SetFloat("_Glossiness",.2f);m.SetFloat("_Metallic",metallic);owned.Add(m);return m;}
   GameObject Shape(string name,PrimitiveType type,Transform parent,Vector3 p,Vector3 scale,Material material){
    Mesh mesh;if(!displayMeshes.TryGetValue(type,out mesh)){mesh=IslandDisplayMeshes.Create(type);displayMeshes.Add(type,mesh);owned.Add(mesh);}
@@ -332,10 +336,12 @@ namespace IslandGame {
    if(hero||!a.placed||mountMode||bossView!=null||Vector3.Distance(a.root.transform.position,target)>3)a.root.transform.position=target;
    else a.root.transform.position=Vector3.Lerp(a.root.transform.position,target,1-Mathf.Exp(-Mathf.Max(0,advance)*18));
    a.placed=true;a.root.transform.localScale=Vector3.one;
+   bool hitHeld=!hero&&hitFeel!=null&&hitFeel.Present(id,a.presentationRoot,a.model.transform,visualTime); // display pose hold of a hit mob
    if(a.contactShadow)PlaceContactShadow(a.contactShadow,a.contactShadowScale,hero&&HeroShadowOnGround?HeroAir:0);
    var budget=IslandFrameBudget.Current;
    if(!hero){
     // A dedicated-camera bounds test avoids SceneView/isVisible and inactive-object traps.
+    if(hitHeld)return sample;
     var bounds=a.skin.bounds;bounds.Expand(.6f);
     if(hasFrustum&&!GeometryUtility.TestPlanesAABB(frustum,bounds)){CulledSamples++;return sample;}
     float dx=battleCamera?Mathf.Abs(battleCamera.WorldToViewportPoint(a.root.transform.position).x-.5f):0;

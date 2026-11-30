@@ -215,7 +215,13 @@ namespace IslandGame {
   static float SmoothInverse(float y){if(y<=0)return 0;if(y>=1)return 1;float lo=0,hi=1;for(int i=0;i<24;i++){float m=(lo+hi)*.5f;if(m*m*(3-2*m)<y)lo=m;else hi=m;}return (lo+hi)*.5f;}
   // QA: discharges shown since the session started (one per discharging damage event).
   public int DischargesShown{get;private set;}
-  void PlayHit(Vector3 point,float scale){var e=hits.Take();if(!e)return;DischargesShown++;e.size=.65f*scale;e.PlayAt(point,Quaternion.identity);}
+  void PlayHit(Vector3 point,float scale){
+   var e=hits.Take();if(!e)return;DischargesShown++;e.size=.65f*scale*look.hit;e.intensity=look.glow;e.PlayAt(point,Quaternion.identity);}
+  // skill-vfx-hitfeel-20261129: size / brightness of the skill effects in the portrait battle area (CombatHitFeelProfile; identity =
+  // the look before). Prefab values the multipliers apply to: storm size .9, armed loop size .38 / intensity .55.
+  SkillVfxLook look=SkillVfxLook.Identity;
+  const float StormSize=.9f,ArmedSize=.38f,ArmedIntensity=.55f;
+  public void SetLook(in SkillVfxLook value){look=value;}
 
   // ReferenceCombatVfx.StrikeDisplay: one lightning strike (fx born, ground point). true = shown here (no old strike).
   public bool Strike(Vector3 ground,float born){
@@ -224,7 +230,7 @@ namespace IslandGame {
    return StartStorm(ground,born,false);
   }
   bool StartStorm(Vector3 pos,float born,bool pending){
-   var fx=storms.Take();if(!fx)return false;for(int i=stormRuns.Count-1;i>=0;i--)if(stormRuns[i].fx==fx)stormRuns.RemoveAt(i);fx.Pause();fx.transform.SetPositionAndRotation(pos,Quaternion.identity);
+   var fx=storms.Take();if(!fx)return false;for(int i=stormRuns.Count-1;i>=0;i--)if(stormRuns[i].fx==fx)stormRuns.RemoveAt(i);fx.size=StormSize*look.storm;fx.intensity=look.glow;fx.Pause();fx.transform.SetPositionAndRotation(pos,Quaternion.identity);
    stormRuns.Add(new Storm{fx=fx,born=born,pending=pending,pos=pos});return true;
   }
   void StepStorms(float time){
@@ -238,7 +244,8 @@ namespace IslandGame {
   Ball FindBall(int id){foreach(var b in ballRuns)if(b.id==id)return b;return null;}
   void LaunchBall(int id,Vector3 start,Vector3 dir,float range,float seconds,float radius,float born){
    if(FindBall(id)!=null||dir.sqrMagnitude<1e-8f)return;var fx=ballPool.Take();if(!fx)return;for(int i=ballRuns.Count-1;i>=0;i--)if(ballRuns[i].fx==fx)ballRuns.RemoveAt(i);
-   fx.radius=Mathf.Max(.05f,radius);fx.Launch(start,start+dir.normalized*Mathf.Max(.1f,range),Mathf.Max(.05f,seconds));fx.Pause();
+   fx.radius=Mathf.Max(.05f,radius)*look.ball;fx.intensity=look.glow;
+   fx.Launch(start,start+dir.normalized*Mathf.Max(.1f,range),Mathf.Max(.05f,seconds));fx.Pause();
    ballRuns.Add(new Ball{fx=fx,id=id,born=born,flight=Mathf.Max(.05f,seconds)});
   }
   void EndBall(int id,float born,float time){
@@ -276,7 +283,7 @@ namespace IslandGame {
      continue;
     }
     if(time<m.thrownAt)continue;
-    if(!m.armed)m.armed=armedPool.Take();if(!m.armed)continue;
+    if(!m.armed){m.armed=armedPool.Take();if(m.armed){m.armed.size=ArmedSize*look.arc;m.armed.intensity=ArmedIntensity*look.glow;}}if(!m.armed)continue;
     float u=Mathf.Clamp01((time-m.thrownAt)/Mathf.Max(.01f,m.landAt-m.thrownAt));
     m.armed.transform.position=Vector3.Lerp(m.from,m.to,u)+Vector3.up*(4*ArmedArc*u*(1-u));
    }
