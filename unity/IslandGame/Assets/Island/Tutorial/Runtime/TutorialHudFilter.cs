@@ -21,6 +21,7 @@ namespace IslandGame
             "Auto",
             "HealthPotion",
             "ManaPotion",
+            "FlaskBelt", // portrait HUD v5 flasks (IslandHudV5)
         };
 
         // Ways out of the tutorial scene (maintenance/tutorial-skip-20261125): the lobby button and the menu toggle (its popup has

@@ -1,7 +1,7 @@
 {
   "protocol": "island-training-local-v1",
-  "sha256": "026f0c8f73d20a6d72d505344fe3c48bdaeaad7909dfd6272d3abcf17babfab4",
-  "bytes": 602779,
+  "sha256": "ecf4b242ff1bc8273b803a48c6c9bdcf0d3139ad2ed55ff93dc529fb553c51e5",
+  "bytes": 605136,
   "sourceFiles": [
     "src/lib/generated/mount-sunday-zones.json",
     "src/lib/generated/unity-boss-contact.json",
@@ -13,6 +13,7 @@
     "src/lib/rpg-boss-contact.ts",
     "src/lib/rpg-elemental-combat.ts",
     "src/lib/rpg-hero-contact.ts",
+    "src/lib/rpg-hero-dash.ts",
     "src/lib/rpg-hero-kit-iai.ts",
     "src/lib/rpg-mount-forks.ts",
     "src/lib/rpg-mount-sunday-engine.ts",

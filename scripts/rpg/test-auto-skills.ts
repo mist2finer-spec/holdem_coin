@@ -44,8 +44,15 @@ function noKitWide(){
 // ertel-electric (2026-11-23, maintenance/ertel-electric-20261123/gd/tools: strip.mts + record.mts + patch_goldens.py): electric/water kills now
 // carry killElement (the dead mob/boss, its kill damage event, boss-defeated). With those added keys stripped every old digest still
 // matches (strip.mts run on the tree); the new values below are the same runs with the keys. No damage, timing or contact changed.
-const GOLDEN={plain:'8516eaa8bbc8576bb63bdda7e4261567c292fc0c43f7588cfb29d1a0c74e0a58',source:'31f9478314acb9e54fbb3099c276a3fddebc0b3b0d7b3974c70b122cb48958b1',
- wide:'f7db24336f6a65678afa467bcd601d66b77f1e9658d7855c42b68f098cadf47d'};
+// dash-button (2026-11-29, maintenance/dash-button-20261129/work/gd: strip-dash.mts + record.mts + patch-goldens.cjs): AUTO no longer
+// starts the approach dash (it walks), and views add dashReady/dashCooldown/dashCooldownTotal. Proof: the tree with those keys stripped
+// prints the same digests as a HEAD 08aca9d6 copy with only the AUTO-dash removal (plain 8516eaa8 -> d3908776, source 31f94783 -> 05c62398,
+// kit noSkills 976b0204 -> 1c6a97d6; wide, mount zone 10 and kit boss unchanged once stripped). The values below are the tree with the keys.
+// boss dash (2026-11-29, same tools + B2/B3 runs): the boss engine now owns the dash and its view keys (dashReady/dashCooldown/
+// dashCooldownTotal), also in zone 10 and the standalone boss. With the keys stripped every digest is again the HEAD 08aca9d6 value with
+// only the AUTO-dash removal (arena, rooms, mount zone 10, wide, kit boss = their HEAD values). The values below are the tree with the keys.
+const GOLDEN={plain:'e3c9031d5608cc98809cb75f14c1862e5615800a4f0e78970373a257ab03a003',source:'7c47f953c1297897ffbd0f1c67eb990d202e8d01d3b548f6675ce7e4eaf0db18',
+ wide:'acb45061d9e29b6c63db9f7f689154bd49358535a6505595e642b1c2241dcb3a'};
 test('1. no autoSkills switch: the three golden digests are unchanged and the engines default to off',()=>{
  assert.equal(noKitDigest(),GOLDEN.plain,'plain');assert.equal(noKitDigest(p),GOLDEN.source,'source');
  const w=noKitWide();assert.equal(w.boss,true);assert.equal(w.digest,GOLDEN.wide,'wide');

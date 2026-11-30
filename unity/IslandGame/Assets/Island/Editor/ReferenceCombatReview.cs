@@ -21,7 +21,12 @@ namespace IslandGame.Editor {
    if(phase==0){
     if(scenario=="bridge"){if(NativeCombatPresentation.N(state["hero"]?["x"])<-450)return;Capture(s,v);return;}
     if(scenario=="pack"){if((state["mobs"] as JArray)?.Count(t=>NativeCombatPresentation.N(t["hp"])>0)<6)return;s.Auto=false;if(elapsed<4.5f)return;Capture(s,v);return;}
-    if(scenario=="dash"){if((string)m?["kind"]!="rush"||elapsed-NativeCombatPresentation.N(m["start"])<.12f)return;Capture(s,v);return;}
+    if(scenario=="dash"){
+     // AUTO no longer dashes: press the dash button command (retry every .2 s while it is refused) and capture .12 s into the rush.
+     if((string)m?["kind"]=="rush"){if(elapsed-NativeCombatPresentation.N(m["start"])>=.12f)Capture(s,v);return;}
+     if(elapsed>=1&&elapsed>=nextAttempt){s.Command("tick",new JObject{{"dash",true}});nextAttempt=elapsed+.2f;}
+     return;
+    }
     if(m!=null||elapsed<1)return;if(!quarter){var mobs=state["mobs"] as JArray;if(mobs?.Count(t=>NativeCombatPresentation.N(t["hp"])>0)<3)return;float hx=NativeCombatPresentation.N(state["hero"]?["x"]);if(!mobs.Any(t=>NativeCombatPresentation.N(t["hp"])>0&&Mathf.Abs(NativeCombatPresentation.N(t["x"])-hx)<380))return;}
     s.Auto=false;s.Command("tick",new JObject{{"skill",scenario.Contains("storm")?1:0}});phase=1;
    }else if(phase==1){if((string)m?["kind"]!="skill"){bool near=quarter||(state["mobs"] as JArray)?.Count(t=>NativeCombatPresentation.N(t["hp"])>0&&Mathf.Abs(NativeCombatPresentation.N(t["x"])-NativeCombatPresentation.N(state["hero"]?["x"]))<230)>=3;if(m==null&&near&&elapsed>=nextAttempt){s.Command("tick",new JObject{{"skill",scenario.Contains("storm")?1:0}});nextAttempt=elapsed+.2f;}return;}hitTime=NativeCombatPresentation.N(m["start"])+NativeCombatPresentation.N(m["hitAt"]);phase=2;}

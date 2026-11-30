@@ -21,6 +21,7 @@ namespace IslandGame {
   public void HudAttack(){if(HudCanInput)rpg.Command("tick",new JObject{{campaign?"basic":"attack",true}});}
   public void HudJump(){if(HudCanInput)Jump("upper");}
   public void HudLower(){if(HudCanInput)Jump("lower");}
+  public void HudDash(){if(HudCanInput)rpg.Command("tick",new JObject{{"dash",true}});}
   public void HudSlide(){if(HudCanInput)rpg.Command("tick",campaign?new JObject{{"dodge",1}}:new JObject{{"slide",true}});}
   // A-2 (quarter pad fix, 2026-11-23): a planar roll goes where the pad points (rpg.Move/MoveY, already turned to world by HudMove) or,
   // with the pad released, where the hero faces. The side view keeps the old +-1 roll.

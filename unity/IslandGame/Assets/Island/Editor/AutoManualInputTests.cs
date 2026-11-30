@@ -63,10 +63,11 @@ namespace IslandGame.Tests {
     // Zone 1: away from the nearest mob (AUTO would walk the other way). Arena: across the hero-boss line (AUTO walks along it).
     var target=Target(a.S,zone);Assert.IsNotNull(target,"a target");var h=a.HeroXY;
     Vector2 pad=Quarter(zone)?new Vector2(-(h.y-(float)target["y"]),h.x-(float)target["x"]).normalized:new Vector2(Mathf.Sign(h.x-(float)target["x"]),0);if(pad==Vector2.zero)pad=Vector2.left;
-    // Hold 2 s (a knockback may own the first second), measure the last second.
-    Vector2 a0=default,b0=default;for(int i=0;i<20;i++){a.Step(pad);b.Step(Vector2.zero);if(i==9){a0=a.HeroXY;b0=b.HeroXY;}}
+    // Hold 2 s and measure the whole hold. Without the AUTO approach dash the zone-1 fight starts near the lane's left end, so the
+    // hero reaches the edge (-4364) within the first second; the last second alone would read 0 there.
+    Vector2 a0=a.HeroXY,b0=b.HeroXY;for(int i=0;i<20;i++){a.Step(pad);b.Step(Vector2.zero);}
     float manual=Vector2.Dot(a.HeroXY-a0,pad),autoOnly=Vector2.Dot(b.HeroXY-b0,pad);
-    Debug.Log($"[AutoManual] zone {zone} pad {pad}: held pad {manual:F0} cm along the pad in 1 s, AUTO alone {autoOnly:F0} cm; action {a.Hero["action"]}, auto {a.S["auto"]}");
+    Debug.Log($"[AutoManual] zone {zone} pad {pad}: held pad {manual:F0} cm along the pad in 2 s, AUTO alone {autoOnly:F0} cm; action {a.Hero["action"]}, auto {a.S["auto"]}");
     Assert.AreEqual(true,(bool?)a.S["auto"],"AUTO stays on while the pad is held");
     Assert.Greater(manual,150f,"the held pad moves the hero the pad's way with AUTO on");
     Assert.Greater(manual-autoOnly,150f,"the move comes from the pad, not from AUTO");
@@ -85,7 +86,8 @@ namespace IslandGame.Tests {
 
   // The HUD buttons with AUTO on: attack (Attack button / screen tap), roll, jump, slide (manual buttons) and a skill slot (4 = lightning).
   static readonly (string name,JObject cmd,string kind)[] Buttons={("attack",new JObject{{"attack",true}},"attack"),("roll",new JObject{{"dodge",true}},"dodge"),
-   ("jump",new JObject{{"jump",true}},"jump"),("slide",new JObject{{"slide",true}},"slide"),("skill4",new JObject{{"skill",3}},"skill")};
+   ("jump",new JObject{{"jump",true}},"jump"),("slide",new JObject{{"slide",true}},"slide"),("skill4",new JObject{{"skill",3}},"skill"),
+   ("dash",new JObject{{"dash",true}},"rush")};
   [TestCase(0)][TestCase(9)]
   public void Auto_on_buttons_run_their_action(int zone){
    var log=new System.Text.StringBuilder();

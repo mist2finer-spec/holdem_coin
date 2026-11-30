@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3395d280f9f113342b57d645f84a00ff, type: 3}
+  m_Name: HudV5Art
+  m_EditorClassIdentifier: 
+  healthOrb: {fileID: 1000, guid: 91fe29e4bfa75be99057873539952c94, type: 3}
+  manaOrb: {fileID: 1000, guid: dbd3c998769b5fc1bd376c5e12786e7d, type: 3}
+  flasks:
+  - {fileID: 100, guid: 97dc45306af757808ed71f41a1878983, type: 3}
+  - {fileID: 100, guid: 1d74e3aa05bb5c79a3941e27863bf13d, type: 3}
+  - {fileID: 100, guid: 19e7e9d1b8655419a94c7345588573f3, type: 3}
+  - {fileID: 100, guid: 7df545d037455bfd9f7056d4b0f53ee0, type: 3}
+  - {fileID: 100, guid: 30cc64f2c6495820bf54e173c14d967a, type: 3}
+  - {fileID: 100, guid: f9b7fab25819530592dbca36f0c7f1e9, type: 3}
+  skills:
+  - {fileID: 21300000, guid: 1ff271eb8beb5a289f7e3efec5ca6792, type: 3}
+  - {fileID: 21300000, guid: 5fee33e5a7e65a28b95eb097f19bd28a, type: 3}
+  - {fileID: 21300000, guid: 686d2970b42c5591baa64af48f5ae9cc, type: 3}
+  - {fileID: 21300000, guid: 41b0ef187e7b54a78bdca0f38c4245c7, type: 3}
+  skillsPressed:
+  - {fileID: 21300000, guid: c9083cb59cb15c3b954e45d897a09f0a, type: 3}
+  - {fileID: 21300000, guid: 07e253deae205e08a3b98ecf0a18cf6c, type: 3}
+  - {fileID: 21300000, guid: 17b4f2b76fcf54a7a1f3ea6269e8c785, type: 3}
+  - {fileID: 21300000, guid: 33a1c276447c5168a906e6d646b30cb4, type: 3}
+  skillsDisabled:
+  - {fileID: 21300000, guid: 36c5772d8393529aa63fc7bb196a225e, type: 3}
+  - {fileID: 21300000, guid: c0d6d325f53952ffbc31e233cc683e7c, type: 3}
+  - {fileID: 21300000, guid: 15dad704195a59c19e7e6442c01f9454, type: 3}
+  - {fileID: 21300000, guid: 5f5e803873a55a558c554c9938977f30, type: 3}
+  jump: {fileID: 21300000, guid: 16ddcbca37415633ad98e879d07ad41a, type: 3}
+  jumpPressed: {fileID: 21300000, guid: b81ab821e00b50c2ac01e708ae2a0bee, type: 3}
+  jumpDisabled: {fileID: 21300000, guid: 6fc12d20ad15531f80317cb2bdd31bbe, type: 3}
+  dash: {fileID: 21300000, guid: 2a5a3c94ce915feebd7c7b180f6b566c, type: 3}
+  dashPressed: {fileID: 21300000, guid: da1026d500975de5a94750015c8e3efa, type: 3}
+  dashDisabled: {fileID: 21300000, guid: 27b3f0a4a093502a87af70f4bbe65274, type: 3}
+  stickBase: {fileID: 21300000, guid: ab1ebf9733e058ef9570aee05e245dc3, type: 3}
+  stickThumb: {fileID: 21300000, guid: c1214e795ac85eaca35ce7e06ef77ce9, type: 3}
+  round: {fileID: 21300000, guid: 5e29c673cf385b3fa6ca422bd5a6651c, type: 3}
+  skillRim: {fileID: 21300000, guid: db8bdf1f6bdd526f93d4ac0169cfbf32, type: 3}

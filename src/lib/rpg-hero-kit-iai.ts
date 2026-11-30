@@ -3,7 +3,7 @@
 // (`heroKit:"pink-iai"`); without it nothing here runs. World units: 100 = one Unity metre, seconds.
 // Times are the trial scene's seconds as they are; distances are trial metres x k (body height 1.30 / 1.917).
 // Only a few spec numbers per action are kept here. No per-frame blade trajectory is carried.
-import {ATTACK_CANCEL_SECONDS,evadeInput} from './rpg-action-cancel';
+import {ATTACK_CANCEL_SECONDS,instantCutInput} from './rpg-action-cancel';
 import {skillContains} from './rpg-reference-skills';
 
 export const IAI_K=.678;
@@ -203,7 +203,7 @@ function replace(host:IaiHost,input:any){const h=host.hero,prev=h.motion,action=
 function cancelInto(host:IaiHost,input:any){
  const h=host.hero,prev=h.motion,action=h.action;h.motion=null;h.action='stay1';
  if(!host.command(input)){h.motion=prev;h.action=action;return false;}
- if(evadeInput(input)){h.motion.cancelledAttackId=prev.attackId;return true;}// instant evade (rpg-action-cancel)
+ if(instantCutInput(input)){h.motion.cancelledAttackId=prev.attackId;return true;}// instant evade / dash (rpg-action-cancel)
  const next=h.motion,nextAction=h.action;next.start=host.elapsed+ATTACK_CANCEL_SECONDS;
  h.motion={kind:'cancel',start:host.elapsed,duration:ATTACK_CANCEL_SECONDS,hitAt:0,from:{x:h.x,y:h.y},to:{x:h.x,y:h.y},next,nextAction,cancelledAttackId:prev.attackId};
  h.action='stay1';h.serial++;return true;
@@ -211,7 +211,7 @@ function cancelInto(host:IaiHost,input:any){
 // Commands while a kit row or the recover runs. undefined = the engine's own rules decide (attack rows: game cancel).
 export function iaiCommand(host:IaiHost,kit:HeroKit,input:any):boolean|undefined{
  const m=host.hero.motion;if(!m||m.kit!==kit.id||(m.kind!=='attack'&&m.kind!=='recover'))return undefined;
- const move=!!(input.dodge||input.slide||input.jump),age=host.elapsed-m.start;
+ const move=instantCutInput(input),age=host.elapsed-m.start;
  if(move)return m.kind==='attack'?undefined:cancelInto(host,input);
  if(input.skill!==undefined){
   const entry=m.kind==='attack'&&m.clipFrom===0&&m.row==='iai1'&&clipNow(host,m)<kit.entry-1e-9,ready=m.kind==='recover'&&age>=m.sheatheAt-1e-9;

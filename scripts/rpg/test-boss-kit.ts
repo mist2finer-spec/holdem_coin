@@ -51,7 +51,14 @@ function mountBossDigest(setup:(g:any)=>void=()=>{}){
 // ertel-electric (2026-11-23, maintenance/ertel-electric-20261123/gd/tools: strip.mts + record.mts + patch_goldens.py): electric/water kills now
 // carry killElement (the dead mob/boss, its kill damage event, boss-defeated). With those added keys stripped every old digest still
 // matches (strip.mts run on the tree); the new values below are the same runs with the keys. No damage, timing or contact changed.
-const GOLDEN={arena:'1384f6f1e38f215dc217ed581ce92bc0690440e3ce181df46c813564b1b96634',rooms:'f062584bd84f518a43fcdc261649c650b41fadccc72e4cffdffe70c4dc73fd59',mount9:'25392b6a01219e0c3f88175becf029d20ba760aacf62f0d7fc366d2922f66730'};
+// dash-button (2026-11-29, maintenance/dash-button-20261129/work/gd: strip-dash.mts + record.mts + patch-goldens.cjs): AUTO no longer
+// starts the approach dash (it walks), and views add dashReady/dashCooldown/dashCooldownTotal. Proof: the tree with those keys stripped
+// prints the same digests as a HEAD 08aca9d6 copy with only the AUTO-dash removal (plain 8516eaa8 -> d3908776, source 31f94783 -> 05c62398,
+// kit noSkills 976b0204 -> 1c6a97d6; wide, mount zone 10 and kit boss unchanged once stripped). The values below are the tree with the keys.
+// boss dash (2026-11-29, same tools + B2/B3 runs): the boss engine now owns the dash and its view keys (dashReady/dashCooldown/
+// dashCooldownTotal), also in zone 10 and the standalone boss. With the keys stripped every digest is again the HEAD 08aca9d6 value with
+// only the AUTO-dash removal (arena, rooms, mount zone 10, wide, kit boss = their HEAD values). The values below are the tree with the keys.
+const GOLDEN={arena:'788414fb8eb61d5d0426bfedd4131739173b92005bd804d19fcf8cddd45e6769',rooms:'e6cd1c0070494505b7d0351356958ddadd5e82c5046d9db1efc268a88fc02788',mount9:'f554ff267a9a29e3e292cc179030c043db280f28ee89de803c7b79fc4435ad03'};
 test('1. no kit: the boss engine is tick-for-tick the 1b5675f0 engine (arena, two rooms, mount zone 10)',()=>{
  const a=bossDigest(true),r=bossDigest(false),m=mountBossDigest();
  assert.equal(a.digest,GOLDEN.arena,'arena');assert.equal(r.digest,GOLDEN.rooms,'two rooms');assert.equal(m.digest,GOLDEN.mount9,'mount zone 10');
@@ -199,8 +206,15 @@ test('15. kit boss spacing: the boss keeps walking in until 190 cm x scale (it w
 // Beam damage while touching (2026-11-23, boss-beam-dot-20261123/tools/golden.mts, mountBossDigest verbatim; a `git archive 46096afb src`
 // copy prints 7e175909, that copy + the two changed files and the tree print 8363dc71): first difference tick 745 = the first beam
 // hit (old: 7 hits x 20,000 + knockback; new: 31 ticks x 2,000, no knockback). Every other golden is unchanged (no beams there).
+// dash-button (2026-11-29, maintenance/dash-button-20261129/work/gd: strip-dash.mts + record.mts + patch-goldens.cjs): AUTO no longer
+// starts the approach dash (it walks), and views add dashReady/dashCooldown/dashCooldownTotal. Proof: the tree with those keys stripped
+// prints the same digests as a HEAD 08aca9d6 copy with only the AUTO-dash removal (plain 8516eaa8 -> d3908776, source 31f94783 -> 05c62398,
+// kit noSkills 976b0204 -> 1c6a97d6; wide, mount zone 10 and kit boss unchanged once stripped). The values below are the tree with the keys.
+// boss dash (2026-11-29, same tools + B2/B3 runs): the boss engine now owns the dash and its view keys (dashReady/dashCooldown/
+// dashCooldownTotal), also in zone 10 and the standalone boss. With the keys stripped every digest is again the HEAD 08aca9d6 value with
+// only the AUTO-dash removal (arena, rooms, mount zone 10, wide, kit boss = their HEAD values). The values below are the tree with the keys.
 test('16. kit zone-10 boss golden (3.2 m hitbox, rune beams)',()=>{
- const r=mountBossDigest(g=>{g.heroKit=PINK_IAI;});assert.equal(r.status,'won');assert.equal(r.digest,'8363dc7138f043b2e59825df5dfb189467c1bb8650ba8378d73a1f1312c0ec52');
+ const r=mountBossDigest(g=>{g.heroKit=PINK_IAI;});assert.equal(r.status,'won');assert.equal(r.digest,'ec158bd3081eeeb45ac94cc49f520ee0bcd161f4da4c46344e7334810eb27126');
 });
 // Brief 4 (2026-11-22, user: "make the boss's movement range smaller"; boss-beam-camera-20261122/v4): the kit boss walks only inside a
 // small circle around the arena centre (KIT_BOSS_LEASH). A hero beyond it: the boss stops at the edge and waits facing the hero; the

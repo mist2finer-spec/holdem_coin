@@ -35,6 +35,9 @@ namespace IslandGame {
   bool outputDirty=true;bool outputWas3D;NativeBattle outputBattle;Vector2 outputSize;
   float oldWidth=-1,oldHeight=-1;Rect oldSafe;bool ownsEventSystem;GameObject events;
   bool menuOpen,autoShown;int autoSkin=-1;
+  // Portrait HUD v5 (2026-11-29, maintenance/ui-hud-gesture-20261129): replaces the bottom group. The old bottom group is still built
+  // (fields, keyboard rules) but hidden; its slide / roll buttons stay out of the HUD (user: buttons are jump and dash only).
+  public const bool UseV5Layout=true;IslandHudV5 v5;public IslandHudV5 V5=>v5;
   // ertel-electric-20261123: practice only, menu toggle "전기 에르텔 장착/해제" -> kernel command {ertel:'electric'|null}; the label reads the
   // view key ertel. Trial skills without a catalog gem (lightningball, arcdischarge) reuse the electric skill icon.
   UnityEngine.UI.Button ertelToggle;TextMeshProUGUI ertelToggleText;int ertelShown=-1;
@@ -75,6 +78,7 @@ namespace IslandGame {
    // 2) HUD overlay in canvas units (1080 wide = manifest pixels). Bottom first so the top group (menu popup) draws over it.
    hud=Rect("Hud",root.transform);Stretch(hud);bottom=Rect("Bottom",hud);Stretch(bottom);top=Rect("Top",hud);Stretch(top);
    BuildBottom();BuildTop();
+   if(UseV5Layout){v5=new IslandHudV5(app,font,Dispatch,stage);v5.Build(transform);bottom.gameObject.SetActive(false);var oldStick=stick;stick=v5.StickControl;if(oldStick)Destroy(oldStick);stageTap.gameObject.AddComponent<IslandHudStageHole>().owner=v5;}
    // 3) Safe Area frame (old design units): escape popup over everything, dungeon panel.
    safe=Rect("SafeArea",root.transform);Stretch(safe);frame=Rect("PortraitFrame",safe);
    escapePopup=Rect("LabyrinthEscape",frame).gameObject;Stretch((RectTransform)escapePopup.transform);Fill((RectTransform)escapePopup.transform,new Color(.01f,.025f,.035f,.78f)).raycastTarget=true;
@@ -179,7 +183,7 @@ namespace IslandGame {
   }
   // Facing roll: the stick direction when it is held, otherwise the hero's facing (the old left/right pair became one manifest button).
   int RollDirection(){if(stick&&stick.IsPressed&&Mathf.Abs(stick.Vector.x)>.2f)return stick.Vector.x<0?-1:1;return Value(app.HudSession.State?["hero"]?["facing"],1)<0?-1:1;}
-  void SetMenu(bool open){menuOpen=open;if(menuBlocker)menuBlocker.gameObject.SetActive(open);if(menuPopup)menuPopup.gameObject.SetActive(open);if(menuIcon)menuIcon.SetActive(!open);if(closeIcon)closeIcon.SetActive(open);if(open&&stick)stick.ResetInput();}
+  void SetMenu(bool open){menuOpen=open;if(menuBlocker)menuBlocker.gameObject.SetActive(open);if(menuPopup)menuPopup.gameObject.SetActive(open);if(menuIcon)menuIcon.SetActive(!open);if(closeIcon)closeIcon.SetActive(open);if(open&&stick)stick.ResetInput();if(open&&v5!=null)v5.SetDropup(false);}
   void Dispatch(string id,Action action){if(!app.HudCanInput)return;app.GetComponent<RpgAudio>()?.Click();UiDispatches++;LastInput=id;action();}
   // The kernel applies the stage from the next row (the running row keeps its map). Kept for "다시 도전" and the next practice.
   void ChooseKitTempo(int n){Battle3DAssets.DevKitTempo=n;tempoChosen=n;app.HudSession.Command("tick",new JObject{{"kitTempo",n}});}
@@ -188,11 +192,12 @@ namespace IslandGame {
    if(!app||!root)return;bool dungeon=app.HudDungeonOpen;bool show=app.HudPage&&(!app.HudPanelOpen||dungeon)&&!app.BossTrialsVisible;
    if(root.activeSelf!=show){outputDirty=true;root.SetActive(show);if(!show){stick.ResetInput();SetMenu(false);}}
    frame.gameObject.SetActive(!dungeon);stage.gameObject.SetActive(!dungeon);hud.gameObject.SetActive(!dungeon);dungeonPanel.gameObject.SetActive(dungeon);
+   if(v5!=null){if(show&&!dungeon&&!v5.Root.activeSelf){v5.ResetLocalCharges();outputDirty=true;}v5.SetVisible(show&&!dungeon);}
    if(!show||dungeon){app.HudBattle.RestoreTexturePresentation();outputDirty=true;if(menuOpen)SetMenu(false);}
    if(!app.HudPage)return;app.HudSession.Paused=app.HudPanelOpen;
    if(!show)return;
    if(dungeon){LayoutDungeon();return;}
-   Layout();ConfigureBattleOutput();Refresh();
+   Layout();ConfigureBattleOutput();Refresh();if(v5!=null)v5.Tick(app.HudSession.State,app.HudBattle,app.HudSession.Map);
    var heroNow=app.HudCampaign?app.HudSession.State:app.HudSession.State?["hero"] as JObject;float hp=(float)RpgContracts.Ratio(heroNow?["hp"],heroNow?["maxHP"]);
    hpDelayed=hp>=hpDelayed?hp:Mathf.MoveTowards(hpDelayed,hp,Time.unscaledDeltaTime*.5f);hpDelay.Set(hpDelayed);
    if(directionText)directionText.text=app.HudPlanarMovement?"360°":"‹ ›";
@@ -202,6 +207,7 @@ namespace IslandGame {
    if(Input.GetKeyDown(KeyCode.J)||!app.HudPlanarMovement&&(Input.GetKeyDown(KeyCode.W)||Input.GetKeyDown(KeyCode.UpArrow)))Dispatch("keyboard:jump",app.HudJump);
    if(!app.HudPlanarMovement&&(Input.GetKeyDown(KeyCode.S)||Input.GetKeyDown(KeyCode.DownArrow)))Dispatch("keyboard:lower",app.HudLower);
    if(Input.GetKeyDown(KeyCode.LeftShift))Dispatch("keyboard:slide",app.HudSlide);
+   if(Input.GetKeyDown(KeyCode.R))Dispatch("keyboard:dash",app.HudDash);
    if(Input.GetKeyDown(KeyCode.Q))Dispatch("keyboard:evade-left",()=>app.HudEvade(-1));if(Input.GetKeyDown(KeyCode.E))Dispatch("keyboard:evade-right",()=>app.HudEvade(1));
    if(Input.GetKeyDown(KeyCode.Z)&&hpPotion.interactable)Dispatch("keyboard:health",()=>app.HudDrink("health"));if(Input.GetKeyDown(KeyCode.X)&&manaPotion.interactable)Dispatch("keyboard:mana",()=>app.HudDrink("mana"));
    for(int i=0;i<6;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))&&skillButtons[i].interactable){int slot=i;Dispatch("keyboard:skill"+slot,()=>app.HudSkill(slot));}
@@ -214,7 +220,7 @@ namespace IslandGame {
    Box((RectTransform)dungeonPanel.Find("DungeonTitle"),18,60,w-36,50);Box((RectTransform)dungeonPanel.Find("DungeonInfo"),18,130,w-36,75);
    Box((RectTransform)dungeonPanel.Find("BossTrialEntry"),24,230,w-48,64);Box((RectTransform)dungeonPanel.Find("DungeonContinue"),24,315,w-48,52);Box((RectTransform)dungeonPanel.Find("DungeonLobby"),24,385,w-48,48);
   }
-  public void HideForBossTrials(){if(app)app.HudBattle.RestoreTexturePresentation();if(stick)stick.ResetInput();SetMenu(false);if(root)root.SetActive(false);}
+  public void HideForBossTrials(){if(app)app.HudBattle.RestoreTexturePresentation();if(stick)stick.ResetInput();SetMenu(false);if(root)root.SetActive(false);if(v5!=null)v5.SetVisible(false);}
   void Refresh(){
    var session=app.HudSession;var state=session.State;var hero=app.HudCampaign?state:state?["hero"] as JObject;var progress=state?["progress"] as JObject;var resources=state?["resources"] as JObject;bool active=app.HudCanInput;
    JToken boss=null;foreach(var mob in state?["mobs"] as JArray??new JArray())if((bool?)mob["unityBoss"]==true){boss=mob;break;}bossBar.gameObject.SetActive(boss!=null&&(bool?)state?["bossVisible"]==true);bossFill.gameObject.SetActive(boss!=null&&NativeCombatPresentation.N(boss["hp"])>0);if(boss!=null)bossFill.rectTransform.anchorMax=new Vector2(Mathf.Clamp01(NativeCombatPresentation.N(boss["hp"])/Mathf.Max(1,NativeCombatPresentation.N(boss["maxHP"]))),1);
@@ -226,6 +232,7 @@ namespace IslandGame {
    autoButton.interactable=active;attackButton.interactable=active;
    jump.interactable=active&&(app.HudCampaign||(bool?)state?["jumpReady"]==true);slide.interactable=active&&(app.HudCampaign||(bool?)state?["slideReady"]==true);roll.interactable=active&&(app.HudCampaign||(bool?)state?["dodgeReady"]==true);
    PotionState(hpPotion,hpPotionText,"health",hero?["hp"],hero?["maxHP"]);PotionState(manaPotion,manaPotionText,"mana",resources?["mana"],resources?["maxMana"]);
+   if(v5!=null)v5.RefreshInput(state,active);
    bool endedNow=state!=null&&(!session.Active||app.HudCampaign&&(bool?)state["dead"]==true);
    if(Time.unscaledTime<nextRefresh&&active==lastActive&&endedNow==lastEnded&&session.Auto==autoShown)return;
    nextRefresh=Time.unscaledTime+1f/(budget?budget.Policy.HudHz:20);lastActive=active;lastEnded=endedNow;
@@ -263,7 +270,7 @@ namespace IslandGame {
    if(qualityLabel){var fb=IslandFrameBudget.Current;int level=fb?fb.Policy.Level:-1,rule=fb?(int)fb.Rule:0;
     if(level!=qualityShown||rule!=qualityRuleShown){qualityShown=level;qualityRuleShown=rule;qualityLabel.text=level<0?"품질 -":QualityText[level];qualityPinText.text=QualityRuleText[rule];
      var img=(UnityEngine.UI.Image)qualityPin.targetGraphic;Skin(img,rule==0?"ui-buttons/btn-blue":"ui-buttons/btn-purple",32,4);if(rule==2)img.color=new Color(1,.78f,.3f);}}
-   notice.text=app.HudNotice;
+   notice.text=app.HudNotice;if(v5!=null)v5.RefreshVisuals(state,session);
    bool ended=state!=null&&(!session.Active||app.HudCampaign&&(bool?)state["dead"]==true);
    overlay.SetActive(!escaped&&(state==null||ended));overlayText.text=state==null?(session.Active?"전투와 장비를 불러오는 중…":"연결 중단 · 다시 입장하세요"):(string)state["status"]=="won"?"미궁 탈출 성공":(string)state["status"]=="dead"?"전투 불능":"연결이 종료되었습니다";retry.gameObject.SetActive(!session.Active);
    FitPills();DrawDamage(state);
@@ -288,6 +295,8 @@ namespace IslandGame {
    float units=1080f/390f,w=width*area.width/Screen.width/units,h=height*area.height/Screen.height/units;
    frame.anchorMin=frame.anchorMax=frame.pivot=Vector2.one*.5f;frame.anchoredPosition=Vector2.zero;frame.sizeDelta=new Vector2(w,h);frame.localScale=Vector3.one*units;
    stage.anchorMin=stage.anchorMax=stage.pivot=Vector2.one*.5f;stage.anchoredPosition=Vector2.zero;stage.sizeDelta=new Vector2(width/units,height/units);stage.localScale=Vector3.one*units;
+   // v5: the battle view is the screen above the control panel (574 of 844 units, plus the extra height of taller screens).
+   if(v5!=null){v5.Layout();float panelCanvas=v5.PanelScreenHeight()*height/Mathf.Max(1,Screen.height);stage.anchorMin=stage.anchorMax=stage.pivot=new Vector2(.5f,1);stage.sizeDelta=new Vector2(width/units,Mathf.Max(1,height-panelCanvas)/units);}
    float k=height/Mathf.Max(1,Screen.height),insetTop=(Screen.height-area.yMax)*k,insetBottom=area.y*k;
    float down=Mathf.Max(0,insetTop+8-56),up=Mathf.Max(0,insetBottom+8-40);
    top.offsetMin=Vector2.zero;top.offsetMax=new Vector2(0,-down);bottom.offsetMin=new Vector2(0,up);bottom.offsetMax=Vector2.zero;
@@ -359,7 +368,7 @@ namespace IslandGame {
   void PanelFrame(RectTransform parent,string name){var r=Rect(name,parent);Stretch(r);var image=Fill(r,Color.white);Skin(image,"ui/leaderboard/Leaderboard_1_x4",48,3);image.fillCenter=false;}
   Sprite SpriteFor(string name){if(sprites.TryGetValue(name,out var sprite))return sprite;var texture=Resources.Load<Texture2D>("WebAssets/rpg/"+name);if(!texture)return null;sprite=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f));sprites[name]=sprite;return sprite;}
   Sprite WhiteSprite(){if(!sprites.TryGetValue("_white",out var sprite)){sprite=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,1,1),new Vector2(.5f,.5f));sprites["_white"]=sprite;}return sprite;}
-  void OnDisable(){if(app&&app.HudBattle)app.HudBattle.RestoreTexturePresentation();if(stick)stick.ResetInput();if(root)root.SetActive(false);}
-  void OnDestroy(){foreach(var sprite in sprites.Values)if(sprite)Destroy(sprite);if(font){foreach(var atlas in font.atlasTextures)if(atlas)Destroy(atlas);if(font.material)Destroy(font.material);Destroy(font);}if(ownsEventSystem&&events)Destroy(events);}
+  void OnDisable(){if(app&&app.HudBattle)app.HudBattle.RestoreTexturePresentation();if(stick)stick.ResetInput();if(root)root.SetActive(false);if(v5!=null)v5.SetVisible(false);}
+  void OnDestroy(){if(v5!=null)v5.Dispose();foreach(var sprite in sprites.Values)if(sprite)Destroy(sprite);if(font){foreach(var atlas in font.atlasTextures)if(atlas)Destroy(atlas);if(font.material)Destroy(font.material);Destroy(font);}if(ownsEventSystem&&events)Destroy(events);}
  }
 }

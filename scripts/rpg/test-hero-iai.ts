@@ -58,8 +58,15 @@ function noKitWide(){
 // ertel-electric (2026-11-23, maintenance/ertel-electric-20261123/gd/tools: strip.mts + record.mts + patch_goldens.py): electric/water kills now
 // carry killElement (the dead mob/boss, its kill damage event, boss-defeated). With those added keys stripped every old digest still
 // matches (strip.mts run on the tree); the new values below are the same runs with the keys. No damage, timing or contact changed.
-const GOLDEN={plain:'8516eaa8bbc8576bb63bdda7e4261567c292fc0c43f7588cfb29d1a0c74e0a58',source:'31f9478314acb9e54fbb3099c276a3fddebc0b3b0d7b3974c70b122cb48958b1',
- wide:'f7db24336f6a65678afa467bcd601d66b77f1e9658d7855c42b68f098cadf47d'};
+// dash-button (2026-11-29, maintenance/dash-button-20261129/work/gd: strip-dash.mts + record.mts + patch-goldens.cjs): AUTO no longer
+// starts the approach dash (it walks), and views add dashReady/dashCooldown/dashCooldownTotal. Proof: the tree with those keys stripped
+// prints the same digests as a HEAD 08aca9d6 copy with only the AUTO-dash removal (plain 8516eaa8 -> d3908776, source 31f94783 -> 05c62398,
+// kit noSkills 976b0204 -> 1c6a97d6; wide, mount zone 10 and kit boss unchanged once stripped). The values below are the tree with the keys.
+// boss dash (2026-11-29, same tools + B2/B3 runs): the boss engine now owns the dash and its view keys (dashReady/dashCooldown/
+// dashCooldownTotal), also in zone 10 and the standalone boss. With the keys stripped every digest is again the HEAD 08aca9d6 value with
+// only the AUTO-dash removal (arena, rooms, mount zone 10, wide, kit boss = their HEAD values). The values below are the tree with the keys.
+const GOLDEN={plain:'e3c9031d5608cc98809cb75f14c1862e5615800a4f0e78970373a257ab03a003',source:'7c47f953c1297897ffbd0f1c67eb990d202e8d01d3b548f6675ce7e4eaf0db18',
+ wide:'acb45061d9e29b6c63db9f7f689154bd49358535a6505595e642b1c2241dcb3a'};
 test('no kit: the engine is tick-for-tick the pre-kit engine (golden digest of 6000 ticks)',()=>{
  assert.equal(noKitDigest(),GOLDEN.plain,'default traversal');assert.equal(noKitDigest(p),GOLDEN.source,'source-run-v2');
  const g:any=new MountSundayEngine(111,p);assert.equal(g.heroKit,undefined);assert.equal('heroKit' in g.view(),false);
@@ -93,7 +100,11 @@ function kitNoSkillDigest(){
 // 3910ad9f..., the T1b tree and its source copy (qa_T1b/work/golden/src_T1b2) print the value below (room 3, kills 90). The
 // two same-result changes in stepRow alone keep 3910ad9f at stage 0 and the T1 digests at stages 1 and 2.
 // Instant evade (same script): 782d84d8 -> 976b0204 (first difference tick 90 = the first roll during the recover).
-const KIT_GOLDEN={noSkills:'976b0204b7c15fc9e3fd9dea0600b5bed2a3b531c616138f1e39423d42a38189'};
+// dash-button (2026-11-29, maintenance/dash-button-20261129/work/gd: strip-dash.mts + record.mts + patch-goldens.cjs): AUTO no longer
+// starts the approach dash (it walks), and views add dashReady/dashCooldown/dashCooldownTotal. Proof: the tree with those keys stripped
+// prints the same digests as a HEAD 08aca9d6 copy with only the AUTO-dash removal (plain 8516eaa8 -> d3908776, source 31f94783 -> 05c62398,
+// kit noSkills 976b0204 -> 1c6a97d6; wide, mount zone 10 and kit boss unchanged once stripped). The values below are the tree with the keys.
+const KIT_GOLDEN={noSkills:'a7539bd3c6a1a4e734f7d81c6c0de66e5d42ec54518af84f8493fa8c817f0da7'};
 test('kit on, no skill presses: the kit path is the recorded one (kit golden digest of 6000 ticks)',()=>{
  const k=kitNoSkillDigest();assert.equal(k.room,3);assert.equal(k.kills,90);assert.equal(k.digest,KIT_GOLDEN.noSkills);
 });

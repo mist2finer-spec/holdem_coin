@@ -5,9 +5,11 @@ import {skillContains} from '../../src/lib/rpg-reference-skills';
 const idle={x:0,y:0,auto:false};
 function arena(){const g=new MountSundayEngine();g.readyZone=0;g.spawned=30;g.groundAt=()=>0;g.hero.elevation=0;return g;}
 function mob(g:MountSundayEngine,id:number,x:number,y=0){return {id,x:g.hero.x+x,y:g.hero.y+y,elevation:0,hp:1000,maxHP:1000,radius:12.5,bodyHeight:31,state:'idle',room:0,nextAttack:999};}
-test('auto approach dashes only inside its distance band; manual movement never starts one',()=>{
- for(const [distance,auto,expected] of [[600,true,false],[300,true,true],[140,true,false],[70,true,false],[300,false,false]] as const){const g=arena();g.mobs=[mob(g,1,distance)];g.step(.02,{...idle,auto});assert.equal(g.hero.motion?.kind==='rush',expected,`${distance}/${auto}`);}
- const g=arena();g.mobs=[mob(g,1,300)];g.step(.02,{...idle,auto:true});assert.equal(g.hero.action,'dash');const start=g.hero.x;for(let i=0;i<18;i++)g.step(.02,idle);assert(g.hero.x>start+100);assert(Math.hypot(g.hero.x-g.mobs[0].x,g.hero.y-g.mobs[0].y)>=32.5);g.mobs=[mob(g,2,300)];g.step(.02,{...idle,auto:true});assert.notEqual(g.hero.motion?.kind,'rush');
+// Dash button (user 2026-11-29): AUTO no longer dashes to an enemy; the approach dash is the button's (test-hero-dash.ts).
+test('auto walks to an enemy at every distance with no approach dash; only the dash button starts one',()=>{
+ for(const [distance,auto] of [[600,true],[300,true],[140,true],[70,true],[300,false]] as const){const g=arena();g.mobs=[mob(g,1,distance)];g.step(.02,{...idle,auto});assert.notEqual(g.hero.motion?.kind,'rush',`${distance}/${auto}`);}
+ const g=arena();g.mobs=[mob(g,1,300)];const start=g.hero.x;for(let i=0;i<18;i++){g.step(.02,{...idle,auto:true});assert.notEqual(g.hero.motion?.kind,'rush');if(i===0)assert.equal(g.hero.action,'run1');}assert(g.hero.x>start+100,'walked');
+ const d=arena();d.mobs=[mob(d,1,300)];assert(d.command({...idle,dash:true}));assert.equal(d.hero.action,'dash');assert.equal(d.hero.motion.kind,'rush');const from=d.hero.x;for(let i=0;i<18;i++)d.step(.02,idle);assert(d.hero.x>from+100&&d.hero.x<from+200);assert(Math.hypot(d.hero.x-d.mobs[0].x,d.hero.y-d.mobs[0].y)>=32.5);
 });
 test('a low sword sweep hits every intersecting row once and misses enemies beyond its reach',()=>{
  const g=arena();g.mobs=[mob(g,1,60,-35),mob(g,2,70,0),mob(g,3,60,35),mob(g,4,260,0)];const targets=[...g.mobs];
