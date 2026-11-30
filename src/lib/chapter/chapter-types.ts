@@ -14,7 +14,18 @@ export type CameraHint={mode:'QuarterView'|'Side25D';fixed:boolean};
 export type TileDef={id:TileId;status:'built'|'planned';source:string|null;origin_m:XZ|null;extent_m:XZ;camera:CameraHint;
  markers:Array<{id:MarkerId;xz_m:XZ}>;
  // Props placed for the chapter on top of the source terrain (tile-local m, radius m); they block like terrain obstacles.
- props:Array<{id:string;xz_m:XZ;radius_m:number}>};
+ // height_m (optional): the prop's height, so projectiles and sight pass over low props (none = the 1.8 m default).
+ props:Array<{id:string;kind?:string;xz_m:XZ;radius_m:number;height_m?:number}>;
+ // Walk band past the dirt (map collision plan 2): an open region is walkable to its hw + margin_m[region] (clearings too).
+ // clip: the region's margin only where the tile axis >= min_m. cuts: no margin within radius_m of the point (inclusive).
+ walk?:TileWalk;
+ // Display edits of the source scenery for the chapter (Unity only; the kernel passes them to the tile map).
+ dressing?:TileDressing};
+export type TileWalk={margin_m:Record<RegionId,number>;clip:Array<{region:RegionId;axis:'x'|'z';min_m:number}>;cuts:Array<{marker:MarkerId;xz_m:XZ;radius_m:number}>};
+export type DressingPiece={id:string;kind:string;name:string;xz_m:XZ};
+export type TileDressing={hide:DressingPiece[];move:Array<DressingPiece&{to_xz_m:XZ;yaw_deg:number}>;
+ groundDecor:Array<{kind:string;xz_m:XZ;tolerance_m:number}>;
+ gates:Array<{at:RegionId;a_xz_m:XZ;b_xz_m:XZ;posts:Array<{source:string;end:'a'|'b';xz_m:XZ}>}>};
 export type RegionExit=
  |{kind:'fork';fork:ForkId}
  |{kind:'region';to:RegionId;marker:MarkerId;radius_m:number}
@@ -50,10 +61,19 @@ export type ChapterDef={id:string;revision:number;name:string;number:number;entr
 // ---- compiled (kernel cm) ----
 export type Pt={x:number;y:number};
 export type Terrain={originX:number;originZ:number;step:number;width:number;height:number;heights:number[]};
-export type Obstacle={x:number;y:number;radius:number};
+// height (cm, optional): the obstacle's top above its ground; projectiles and sight lines pass above it (rpg-elemental-combat).
+export type Obstacle={x:number;y:number;radius:number;height?:number};
 export type CompiledTile={id:TileId;built:boolean;source:string|null;camera:CameraHint;markers:Record<MarkerId,Pt>;
- terrain:Terrain|null;bridge:any;obstacles:Obstacle[];bounds:{minX:number;maxX:number;minY:number;maxY:number}|null};
-export type Corridor={region:RegionId;points:Pt[];halfWidth:number;clearings:Array<{x:number;y:number;halfWidth:number}>};
+ terrain:Terrain|null;bridge:any;obstacles:Obstacle[];bounds:{minX:number;maxX:number;minY:number;maxY:number}|null;
+ // Points with no walk margin (fork_margin_cut) and the display edits in kernel cm (passed to Unity in the tile map).
+ marginCuts:Array<{x:number;y:number;radius:number}>;dressing:CompiledDressing|null};
+export type CompiledDressingPiece={id:string;kind:string;name:string;at:Pt};
+export type CompiledDressing={hide:CompiledDressingPiece[];move:Array<CompiledDressingPiece&{to:Pt;yaw:number}>;
+ groundDecor:Array<{kind:string;at:Pt;tolerance:number}>;gates:Array<{at:RegionId;a:Pt;b:Pt;posts:Array<{source:string;end:'a'|'b';at:Pt}>}>};
+// margin = extra walk width (cm) past halfWidth for the corridor and its clearings; marginClip = the margin only where the axis
+// value >= min (x = kernel x, y = kernel y). The base band (halfWidth) is what AUTO walks, the road is painted on and validation uses.
+export type Corridor={region:RegionId;tile:TileId;points:Pt[];halfWidth:number;clearings:Array<{x:number;y:number;halfWidth:number}>;
+ margin:number;marginClip:Array<{axis:'x'|'y';min:number}>};
 export type CompiledPack={id:PackId;region:RegionId;center:Pt;activation:number;after:Array<PackId|EventId>;mobLevel:number;
  members:Array<{kind:MobKind;contact:Pt;approach:Pt}>};
 export type CompiledEvent={id:EventId;region:RegionId;at:Pt;radius:number;kind:'hold';clock:EventClock;seconds:number;after:Array<PackId|EventId>;bonusFlaskPoints:number};

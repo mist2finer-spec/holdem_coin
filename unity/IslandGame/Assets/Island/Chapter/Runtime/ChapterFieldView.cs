@@ -19,6 +19,8 @@ namespace IslandGame {
   public readonly ChapterMapView Map;public readonly ChapterTileEnvironment Tile;public ChapterDebugLines DebugLines{get;private set;}
   // 1e: the road on the tile scenery (null when the tile has no terrain) and the field shot in use (dev HUD switches it for review).
   public ChapterGroundDressing Ground{get;private set;}public ChapterShot Shot{get;private set;}=ChapterCameraShots.Default;
+  // Map collision plan 2: the tile's props hidden / moved off the roads (null when the map has no edits). Shown with the road.
+  public ChapterSceneryEdits Edits{get;private set;}
   readonly Transform root;BattleCameraController rig;NatureAuthoredEnvironment scenery;bool lightsTurned;
   ChapterFieldView(Transform root,JObject map){this.root=root;Map=new ChapterMapView(map);Tile=new ChapterTileEnvironment(Map.Tile);}
   // null when the map is not a chapter tile map (every other mode keeps its path).
@@ -28,7 +30,16 @@ namespace IslandGame {
   public void Configure(BattleCameraController rig){
    this.rig=rig;ChapterCamera.Configure(rig,Map.Tile,Shot);TurnLights();DebugLines?.FaceCamera(Rotation);
    if(Ground==null)Ground=ChapterGroundDressing.Apply(scenery,Map);
+   if(Edits==null&&Map.Edits!=null&&scenery)AttachEdits();
   }
+  void AttachEdits(){
+   Edits=new ChapterSceneryEdits(Map.Edits,ChapterSceneryEdits.TerrainGround(scenery.Ground));
+   foreach(Transform child in scenery.transform)Edits.AddRoot(child);
+   scenery.VisualChunkCreated+=Edits.AddRoot;scenery.VisualChunkRemoving+=Edits.RemoveRoot;Edits.SetShown(true);
+  }
+  // The review "길" toggle (F7): the painted road and the prop edits together.
+  public bool RoadShown=>Ground!=null?Ground.Shown:Edits!=null&&Edits.Shown;
+  public void SetRoad(bool on){Ground?.SetShown(on);Edits?.SetShown(on);}
   public void SetShot(ChapterShot shot){Shot=shot;if(rig)ChapterCamera.Configure(rig,Map.Tile,shot);DebugLines?.FaceCamera(Rotation);}
   Quaternion Rotation=>ChapterCamera.Rotation(Map.Tile,Shot);
   // The battle key / fill lights (Battle3DView, under the same root) turn once with the tile yaw, so shadows keep their screen direction.
@@ -43,6 +54,9 @@ namespace IslandGame {
    var ids=new List<string>();var packs=ChapterSnapshotView.RoutePacks(state);if(packs!=null)foreach(var p in packs.Properties())ids.Add(p.Name);
    DebugLines=new ChapterDebugLines(root,Map,ids);DebugLines.FaceCamera(Rotation);return DebugLines;
   }
-  public void Dispose(){DebugLines?.Dispose();DebugLines=null;Ground?.Dispose();Ground=null;}
+  public void Dispose(){
+   DebugLines?.Dispose();DebugLines=null;Ground?.Dispose();Ground=null;
+   if(Edits!=null){if(scenery){scenery.VisualChunkCreated-=Edits.AddRoot;scenery.VisualChunkRemoving-=Edits.RemoveRoot;}Edits.Dispose();Edits=null;}
+  }
  }
 }

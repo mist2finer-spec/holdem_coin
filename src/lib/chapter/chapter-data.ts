@@ -2,7 +2,7 @@
 // This is the only place that converts design metres to kernel units: x = (tile origin X + X) x 100, y = 5000 + (origin Z + Z) x 100.
 import natureMap from '../generated/unity-nature-map.json';
 import chapter1Json from './data/chapter1.json';
-import type {ChapterDef,CompiledChapter,CompiledExit,CompiledTile,Corridor,Obstacle,Pt,RegionDef,RegionId,Terrain,TileDef,ValidationResult,XZ} from './chapter-types';
+import type {ChapterDef,CompiledChapter,CompiledDressing,CompiledExit,CompiledTile,Corridor,Obstacle,Pt,RegionDef,RegionId,Terrain,TileDef,ValidationResult,XZ} from './chapter-types';
 import {corridorExcess,segmentDistance} from './region-walk';
 
 export const CHAPTER_LANE_Y=5000;
@@ -31,20 +31,35 @@ export function terrainGround(t:Terrain,bridge:any,laneY:number,x:number,y:numbe
 }
 
 function toKernel(tile:TileDef,xz:XZ):Pt{const o=tile.origin_m??[0,0];return {x:(o[0]+xz[0])*100,y:CHAPTER_LANE_Y+(o[1]+xz[1])*100};}
+// A chapter prop -> kernel obstacle (cm); height only when the data gives one (none = the 1.8 m default of the combat code).
+function propObstacle(t:TileDef,p:TileDef['props'][number]):Obstacle{
+ const o:Obstacle={...toKernel(t,p.xz_m),radius:p.radius_m*100};if(p.height_m!==undefined)o.height=p.height_m*100;return o;}
+function compileDressing(t:TileDef):CompiledDressing|null{const d=t.dressing;if(!d)return null;const at=(xz:XZ)=>toKernel(t,xz);
+ const piece=(p:{id:string;kind:string;name:string;xz_m:XZ})=>({id:p.id,kind:p.kind,name:p.name,at:at(p.xz_m)});
+ return {hide:d.hide.map(piece),move:d.move.map(m=>({...piece(m),to:at(m.to_xz_m),yaw:m.yaw_deg})),
+  groundDecor:d.groundDecor.map(g=>({kind:g.kind,at:at(g.xz_m),tolerance:g.tolerance_m*100})),
+  gates:d.gates.map(g=>({at:g.at,a:at(g.a_xz_m),b:at(g.b_xz_m),posts:g.posts.map(p=>({source:p.source,end:p.end,at:at(p.xz_m)}))}))};}
+// Walk margin of a region on its tile (cm) and its axis clips in kernel coordinates (tile x -> kernel x, tile z -> kernel y).
+function compileMargin(t:TileDef|undefined,region:RegionId){const w=t?.walk;if(!t||!w)return {margin:0,marginClip:[]};
+ const o=t.origin_m??[0,0];
+ return {margin:bodyCm(w.margin_m[region]??0),marginClip:w.clip.filter(c=>c.region===region).map(c=>c.axis==='x'?{axis:'x' as const,min:(o[0]+c.min_m)*100}:
+  {axis:'y' as const,min:CHAPTER_LANE_Y+(o[1]+c.min_m)*100})};}
 
 // Pure: the input def is copied, never frozen or changed (the compiled chapter holds and freezes its own copy).
 export function compileChapter(input:ChapterDef):CompiledChapter{
  const def:ChapterDef=JSON.parse(JSON.stringify(input));
  const tiles:Record<string,CompiledTile>={};
  for(const t of def.tiles){const markers:Record<string,Pt>={};for(const m of t.markers)markers[m.id]=toKernel(t,m.xz_m);
-  const src=t.status==='built'&&t.source?TILE_SOURCES[t.source]:undefined,props=t.props.map(p=>({...toKernel(t,p.xz_m),radius:p.radius_m*100}));
+  const src=t.status==='built'&&t.source?TILE_SOURCES[t.source]:undefined,props=t.props.map(p=>propObstacle(t,p));
   const lo=toKernel(t,[0,0]),hi=toKernel(t,t.extent_m);
   tiles[t.id]={id:t.id,built:!!src,source:t.source,camera:{...t.camera},markers,terrain:src?src.terrain:null,bridge:src?src.bridge??null:null,
-   obstacles:src?[...src.obstacles,...props]:props,bounds:src?{minX:lo.x,maxX:hi.x,minY:lo.y,maxY:hi.y}:null};}
+   obstacles:src?[...src.obstacles,...props]:props,bounds:src?{minX:lo.x,maxX:hi.x,minY:lo.y,maxY:hi.y}:null,
+   marginCuts:(t.walk?.cuts??[]).map(c=>({...toKernel(t,c.xz_m),radius:c.radius_m*100})),dressing:compileDressing(t)};}
  const corridors:Record<string,Corridor>={},regions:Record<string,RegionDef>={};
  for(const r of def.regions){regions[r.id]=r;const t=tiles[r.tile];if(!t)continue;
-  corridors[r.id]={region:r.id,points:r.via.map(id=>t.markers[id]).filter(Boolean),halfWidth:r.halfWidth_m*100,
-   clearings:r.clearings.filter(c=>t.markers[c.marker]).map(c=>({...t.markers[c.marker],halfWidth:c.halfWidth_m*100}))};}
+  corridors[r.id]={region:r.id,tile:r.tile,points:r.via.map(id=>t.markers[id]).filter(Boolean),halfWidth:bodyCm(r.halfWidth_m),
+   clearings:r.clearings.filter(c=>t.markers[c.marker]).map(c=>({...t.markers[c.marker],halfWidth:c.halfWidth_m*100})),
+   ...compileMargin(def.tiles.find(x=>x.id===r.tile),r.id)};}
  const packs:CompiledChapter['packs']={},events:CompiledChapter['events']={};
  for(const p of def.packs){const r=regions[p.region],t=r&&tiles[r.tile],c=t?.markers[p.center];if(!c)continue;
   packs[p.id]={id:p.id,region:p.region,center:c,activation:p.activation_m*100,after:[...p.after],mobLevel:p.mobLevel,
@@ -128,6 +143,12 @@ export function validateChapter(def:ChapterDef):ValidationResult{
   let low={g:Infinity,x:0,z:0};for(let i=1;i<cor.points.length;i++){const a=cor.points[i-1],b=cor.points[i],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/50));
    for(let k=0;k<=n;k++){const x=a.x+(b.x-a.x)*k/n,y=a.y+(b.y-a.y)*k/n,g=tileGround(ct,x,y)/100;if(g<low.g)low={g,x:x/100-tile.origin_m![0],z:(y-CHAPTER_LANE_Y)/100-tile.origin_m![1]};}}
   if(low.g<-.5)warnings.push(`ground: ${r.id} centerline dips to ${low.g.toFixed(2)} m at (${low.x.toFixed(1)}, ${low.z.toFixed(1)})`);}
+ // 3b. a chapter prop never stands on a road (map collision plan 2: "길 위 소품은 치운다"): its circle stays out of every base band
+ // (halfWidth and clearings) of its tile. Source trunks are check 3's (centerline clearance).
+ for(const t of def.tiles){const ct=c.tiles[t.id];if(!ct?.built)continue;
+  for(const p of t.props){const q=toKernel(t,p.xz_m),rad=p.radius_m*100;
+   for(const r of def.regions.filter(r=>r.tile===t.id)){const e=corridorExcess(c.corridors[r.id],q.x,q.y,-rad);
+    if(e<-1e-9)err(`3: prop ${p.id} (${p.xz_m}) is ${(-e/100).toFixed(2)} m into the road of ${r.id}`);}}}
  // 4. pack members inside their region's corridor or clearing and clear of obstacles
  for(const p of def.packs){const r=byId.get(p.region);if(!r){err(`4: pack ${p.id} region ${p.region} is missing`);continue;}
   if(!r.packs.includes(p.id))err(`4: region ${r.id} does not list pack ${p.id}`);

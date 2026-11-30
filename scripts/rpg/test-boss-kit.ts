@@ -94,12 +94,14 @@ function arena(kit:any=KIT0){const b:any=new UnityBossEngine(111,{slimeCount:0,b
 const KIT_BODY=BOSS_CONTACT.bodyRadius*KIT_BOSS_SCALE+BOSS_CONTACT.heroRadius;
 function place(b:any,x:number,y:number){b.hero.x=x;b.hero.y=y;b.hero.elevation=b.groundAt(x,y);}
 function collect(b:any,seen:Set<number>,out:any[]){for(const f of b.fx)if(f.kind==='damage'&&!seen.has(f.id)){seen.add(f.id);out.push(f);}}
-test('5. arena, kit: pressing chains iai1 -> iai2 -> iai3 on the boss with the kit damage 60/60/105, then the recover',()=>{
+// pinkglass-combo45 (2026-11-30): the chain is five rows (was iai1-3, 225 damage); rows 4-5 take 60/105.
+test('5. arena, kit: pressing chains iai1 -> iai5 on the boss with the kit damage 60/60/105/60/105, then the recover',()=>{
  const b=arena();place(b,b.boss.x-(KIT_BODY+38),b.boss.y);const hp=b.boss.hp,seen=new Set<number>(),hits:any[]=[],rows:string[]=[];
- for(let t=0;t<200;t++){const input={x:0,y:0,auto:false};b.command({...input,attack:true,x:1});b.step(.02,input);collect(b,seen,hits);const a=b.hero.action;if(rows.at(-1)!==a)rows.push(a);if(a==='iai_recover')break;}
- assert.deepEqual(rows.filter(r=>r.startsWith('iai')),['iai1','iai2','iai3','iai_recover']);
- assert.deepEqual(hits.map(h=>[h.definitionId,h.value,h.target]),[['pink-iai-iai1',60,'boss'],['pink-iai-iai2',60,'boss'],['pink-iai-iai3',105,'boss']]);
- assert.equal(hp-b.boss.hp,225);assert.equal(b.view().heroKit,'pink-iai');
+ for(let t=0;t<300;t++){const input={x:0,y:0,auto:false};b.command({...input,attack:true,x:1});b.step(.02,input);collect(b,seen,hits);const a=b.hero.action;if(rows.at(-1)!==a)rows.push(a);if(a==='iai_recover')break;}
+ assert.deepEqual(rows.filter(r=>r.startsWith('iai')),['iai1','iai2','iai3','iai4','iai5','iai_recover']);
+ assert.deepEqual(hits.map(h=>[h.definitionId,h.value,h.target]),[['pink-iai-iai1',60,'boss'],['pink-iai-iai2',60,'boss'],['pink-iai-iai3',105,'boss'],
+  ['pink-iai-iai4',60,'boss'],['pink-iai-iai5',105,'boss']]);
+ assert.equal(hp-b.boss.hp,390);assert.equal(b.view().heroKit,'pink-iai');
  assert.ok(Math.hypot(b.hero.x-b.boss.x,b.hero.y-b.boss.y)>=KIT_BODY-1e-6,'the advance stops at the (kit-scaled) boss body');
 });
 test('6. arena, planar: a press toward a boss standing in depth turns the row to it and cuts it (the lane fan would miss)',()=>{
@@ -130,11 +132,12 @@ test('8. arena: dodge cuts the kit recover (kit cancel) and becomes the engine d
 
 // --- the zone-10 boss through MountSundayEngine ----------------------------------------------------------------------------
 function zone10(setup:(g:any)=>void){const g:any=new MountSundayEngine(111,p,9);setup(g);g.syncBoss();for(let i=0;i<6;i++){g.skillIds[i]=PRACTICE[i];g.skillSupportCounts[i]=SUPPORTS[i];}return g;}
-test('9. zone 10, kit, AUTO (no skills): the kit hero walks in and defeats the boss with 1-2-3 only; the boss still hits it; the view carries heroKit',()=>{
+// pinkglass-combo45 (2026-11-30): AUTO chains all five rows (was 1-2-3 only).
+test('9. zone 10, kit, AUTO (no skills): the kit hero walks in and defeats the boss with rows 1-5 only; the boss still hits it; the view carries heroKit',()=>{
  const g=zone10(x=>{x.heroKit=PINK_IAI;});const seen=new Set<number>(),hits:any[]=[];
  for(let t=0;t<20000&&g.status==='playing';t++){const input={x:0,y:0,auto:true,readyZone:9,readyBoss:true};g.acceptClientHints(input);g.step(.02,input);collect(g.bossEncounter,seen,hits);}
  assert.equal(g.status,'won');assert.equal(g.view().heroKit,'pink-iai');assert.equal(g.bossEncounter.heroKit,PINK_IAI);
- const defs=new Set(hits.filter(h=>h.target==='boss').map(h=>h.definitionId));assert.deepEqual([...defs].sort(),['pink-iai-iai1','pink-iai-iai2','pink-iai-iai3']);
+ const defs=new Set(hits.filter(h=>h.target==='boss').map(h=>h.definitionId));assert.deepEqual([...defs].sort(),['pink-iai-iai1','pink-iai-iai2','pink-iai-iai3','pink-iai-iai4','pink-iai-iai5']);
  assert.equal(hits.filter(h=>h.target==='boss').reduce((s,h)=>s+h.value,0)>=2000,true);
  assert.ok(hits.some(h=>h.target==='hero'),'the boss attacks reach the kit hero');
 });
@@ -213,8 +216,11 @@ test('15. kit boss spacing: the boss keeps walking in until 190 cm x scale (it w
 // boss dash (2026-11-29, same tools + B2/B3 runs): the boss engine now owns the dash and its view keys (dashReady/dashCooldown/
 // dashCooldownTotal), also in zone 10 and the standalone boss. With the keys stripped every digest is again the HEAD 08aca9d6 value with
 // only the AUTO-dash removal (arena, rooms, mount zone 10, wide, kit boss = their HEAD values). The values below are the tree with the keys.
+// pinkglass-combo45 (2026-11-30, maintenance/pinkglass-combo45-20261130/work-game/tools/record.mts, the digest functions verbatim):
+// rows 4-5 (iai3 saves a press and hands over to iai4 at F(40), iai4 to iai5). A `git archive c31a7635 src` copy prints the old
+// value, the tree prints the new one. ec158bd3 -> 1a113d44 (still won); first difference tick 4133, an iai3 on the boss.
 test('16. kit zone-10 boss golden (3.2 m hitbox, rune beams)',()=>{
- const r=mountBossDigest(g=>{g.heroKit=PINK_IAI;});assert.equal(r.status,'won');assert.equal(r.digest,'ec158bd3081eeeb45ac94cc49f520ee0bcd161f4da4c46344e7334810eb27126');
+ const r=mountBossDigest(g=>{g.heroKit=PINK_IAI;});assert.equal(r.status,'won');assert.equal(r.digest,'1a113d44031379bfedfb2d4a4ceb87adab10def260c8ff8609ed38bc9db85e0c');
 });
 // Brief 4 (2026-11-22, user: "make the boss's movement range smaller"; boss-beam-camera-20261122/v4): the kit boss walks only inside a
 // small circle around the arena centre (KIT_BOSS_LEASH). A hero beyond it: the boss stops at the edge and waits facing the hero; the

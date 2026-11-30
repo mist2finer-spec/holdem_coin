@@ -38,7 +38,8 @@ export class RegionFieldEngine {
  private elemental=new ElementalCombat();private dashCooldown=new DashCooldown();
  private attackSerial=0;private effectSerial=0;private mobSerial=0;private nextDodge=0;
  constructor(readonly chapter:CompiledChapter,readonly route:ChapterRoute,readonly room:number){
-  this.walk=new RegionWalk(chapter.corridors,chapter.tiles[route.tile].obstacles,()=>route.openRegions());
+  const tile=chapter.tiles[route.tile];
+  this.walk=new RegionWalk(chapter.corridors,tile.obstacles,()=>route.openRegions(),{tile:tile.id,cuts:tile.marginCuts,bounds:tile.bounds});
   const pts=chapter.corridors[route.region].points,h=this.hero;h.x=pts[0].x;h.y=pts[0].y;if(pts.length>1)this.face(pts[1].x-pts[0].x,pts[1].y-pts[0].y);
   h.elevation=this.groundAt(h.x,h.y);this.enterRegion(route.region);
  }

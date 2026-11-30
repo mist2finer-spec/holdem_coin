@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace IslandGame {
  // Development lines over a chapter tile (TECH_PLAN 7-3, 1c): region corridors (centre line, both edges, clearings), pack centres
- // (activation ring), the fork point, region joins and the tile exit, with marker labels. Built once from the tile map, drawn on the
+ // (activation ring), the fork point, region joins and the tile exit, with marker labels; plan 2: walk-margin edges and obstacles. Built once from the tile map, drawn on the
  // battle layer over the scenery (no depth test). Off by default; the chapter trial HUD (F9) toggles it. Display only.
  public sealed class ChapterDebugLines {
   public const int Layer=30;
@@ -14,6 +14,9 @@ namespace IslandGame {
   static readonly Color Centre=new Color(1,1,1,.9f),Edge=new Color(.35f,1,.45f,.9f),Clearing=new Color(.35f,1,.75f,.7f);
   static readonly Color Pack=new Color(1,.3f,.9f,.9f),Fork=new Color(1,.9f,.15f,1),Join=new Color(1,.6f,.15f,1);
   static readonly Color Exit=new Color(1,.25f,.2f,1),Label=new Color(1,1,.85f,1);
+  // Map collision plan 2: walk-margin edge (hw + margin), chapter prop / source trunk obstacle circles, the no-margin cut, fence gates.
+  static readonly Color Margin=new Color(.3f,.7f,1,.9f),Prop=new Color(1,.15f,.15f,1),Trunk=new Color(1,.55f,.1f,.8f);
+  static readonly Color Cut=new Color(1,.9f,.15f,.45f),GateSpan=new Color(1,1,.3f,1);
   readonly GameObject root;readonly Material material;readonly ChapterMapView map;readonly List<Transform> labels=new List<Transform>();
   public bool Visible{get=>root&&root.activeSelf;set{if(root&&root.activeSelf!=value)root.SetActive(value);}}
   public int LineCount{get;private set;}
@@ -32,6 +35,36 @@ namespace IslandGame {
    var packs=new HashSet<string>(packIds??new string[0]);
    foreach(var m in map.Markers){if(packs.Contains(m.id))Ring("pack "+m.id,m.position,PackActivation,Pack);AddLabel(m.id,m.position);}
    foreach(var g in map.Gates)Ring(g.kind+" "+g.marker,g.position,g.radius,g.kind=="fork"?Fork:g.kind=="region"?Join:Exit);
+   AddWalkLimits();
+  }
+  // The kernel's obstacles and each corridor's margin edge. The edge is drawn only where the corridor's own margin applies (outside
+  // the cuts and its axis clip); where two bands meet the walkable set is their union, and a margin owned by a closed branch is not
+  // walkable (RegionWalk), which these static lines do not show.
+  void AddWalkLimits(){
+   foreach(var o in map.Obstacles)Ring(o.height>=0?"prop obstacle":"trunk obstacle",o.position,o.radius,o.height>=0?Prop:Trunk);
+   foreach(var k in map.MarginCuts)Ring("no-margin cut",k.position,k.radius,Cut);
+   foreach(var c in map.Corridors){
+    if(c.margin<=0)continue;float r=c.halfWidth+c.margin;
+    for(int i=1;i<c.points.Length;i++){
+     Vector3 a=c.points[i-1],b=c.points[i];var d=new Vector3(b.x-a.x,0,b.z-a.z);float len=d.magnitude;if(len<1e-4f)continue;
+     d/=len;var n=new Vector3(-d.z,0,d.x)*r;int steps=Mathf.Max(1,Mathf.CeilToInt(len/SampleStep));
+     MarginRun(c,c.region+" margin L",steps,s=>Vector3.Lerp(a,b,(float)s/steps)+n);MarginRun(c,c.region+" margin R",steps,s=>Vector3.Lerp(a,b,(float)s/steps)-n);
+    }
+    for(int i=0;i<c.clearings.Length;i++){var centre=c.clearings[i];float cr=c.clearingHalfWidths[i]+c.margin;int steps=Mathf.Clamp(Mathf.CeilToInt(cr*2*Mathf.PI/.4f),16,96);
+     MarginRun(c,c.region+" clearing margin",steps,s=>centre+new Vector3(Mathf.Cos(s*Mathf.PI*2/steps),0,Mathf.Sin(s*Mathf.PI*2/steps))*cr);}
+   }
+   if(map.Edits!=null)foreach(var g in map.Edits.Gates)Line("gate "+g.region,new List<Vector3>{OnGround(g.a)+Vector3.up*.3f,OnGround(g.b)+Vector3.up*.3f},GateSpan);
+  }
+  // Samples 0..steps of a curve; consecutive points where the margin applies become one line.
+  void MarginRun(ChapterMapView.Corridor c,string name,int steps,System.Func<int,Vector3> at){
+   var run=new List<Vector3>();
+   for(int s=0;s<=steps;s++){var p=at(s);if(MarginApplies(c,p))run.Add(OnGround(p));else{Line(name,run,Margin);run=new List<Vector3>();}}
+   Line(name,run,Margin);
+  }
+  bool MarginApplies(ChapterMapView.Corridor c,Vector3 p){
+   if(p.x<c.minX||p.z<c.minZ)return false;
+   foreach(var k in map.MarginCuts){float dx=p.x-k.position.x,dz=p.z-k.position.z;if(dx*dx+dz*dz<=k.radius*k.radius)return false;}
+   return true;
   }
   void AddCorridor(ChapterMapView.Corridor c){
    if(c.points.Length<2)return;var centre=new List<Vector3>();var left=new List<Vector3>();var right=new List<Vector3>();

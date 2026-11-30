@@ -53,6 +53,9 @@ MonoBehaviour:
   skill: {fileID: 7400000, guid: bc246b892aa3d454191f29ac77e5bc70, type: 2}
   avoid: {fileID: 7400000, guid: 4ea4ac978ec270c4980bcc9b442ca947, type: 2}
   knockback: {fileID: 7400000, guid: 68daab953039dd140b884993d858edfb, type: 2}
+  iai4: {fileID: 7400000, guid: 58186c12536b8d145a06709e152775f0, type: 2}
+  iai5: {fileID: 7400000, guid: 24b5a9a9132164849a354c50aca7db6d, type: 2}
+  iaiRecoverFrom4: {fileID: 7400000, guid: cb1f40db1fcfbf14291bdbec9cfd0fa1, type: 2}
   groundedClips:
   - {fileID: 7400000, guid: f34ec55cae65f68458929a17621dd4fd, type: 2}
   - {fileID: 7400000, guid: 73d841b13ac7d2445a7565d7d06559ed, type: 2}

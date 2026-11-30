@@ -5,7 +5,7 @@ namespace IslandGame {
  // Chapter trial development buttons (1c, development builds only). 1d: the region / objective box and the fork buttons moved to the
  // real chapter HUD (ChapterBattleHud in IslandBattleHud); what stays here is review tooling:
  // - "선" button / F9: the chapter debug lines,
- // - 1e review: camera shot button / F8 (가까이 / 기본 / 멀리) and road button / F7 (the tile road on / off, same frame before / after).
+ // - 1e review: camera shot button / F8 (가까이 / 기본 / 멀리) and road button / F7 (the tile road and the prop edits on / off, same frame before / after).
  public sealed class ChapterTrialHud : MonoBehaviour {
   public const KeyCode DebugKey=KeyCode.F9,ShotKey=KeyCode.F8,RoadKey=KeyCode.F7;
   RpgSession session;NativeBattle battle;Battle3DView view;
@@ -29,10 +29,10 @@ namespace IslandGame {
   }
   ChapterFieldView Field{get{if(!view&&battle)view=battle.GetComponent<Battle3DView>();return view?view.Chapter:null;}}
   public ChapterShot Shot=>Field!=null?Field.Shot:ChapterCameraShots.Default;
-  public bool RoadOn=>Field?.Ground!=null&&Field.Ground.Shown;
+  public bool RoadOn=>Field!=null&&Field.RoadShown;
   public void SetShot(ChapterShot shot){Field?.SetShot(shot);}
   public void CycleShot(){SetShot(ChapterCameraShots.Next(Shot));}
-  public void SetRoad(bool on){Field?.Ground?.SetShown(on);}
+  public void SetRoad(bool on){Field?.SetRoad(on);}
   // Review tools only (the player picks with the fork buttons of ChapterBattleHud).
   public void SendFork(int choice){if(session!=null&&ChapterSnapshotView.ForkWaiting(State))session.Command("tick",new JObject{{"fork",choice}});}
   void OnGUI(){

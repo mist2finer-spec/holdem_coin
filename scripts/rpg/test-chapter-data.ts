@@ -35,7 +35,8 @@ test('1a: metres -> kernel cm in one place (x = world X x 100, y = 5000 + world 
  const p=c.packs.P4;assert(Math.abs(p.members[0].approach.x-(p.center.x+227))<1e-9);
  assert(Object.isFrozen(c)&&Object.isFrozen(c.packs.P1.members[0].approach)&&Object.isFrozen(c.tiles.A.terrain!.heights));
  assert(!Object.isFrozen(natureMap.heights),'the shared terrain JSON is copied, not frozen');
- assert.equal(c.tiles.A.obstacles.length,natureMap.obstacles.length);assert.equal(c.tiles.B.built,false);
+ // the source trunks plus the chapter props of A (map collision plan 2: 8 circles + 5 fence rails as circle chains)
+ assert.equal(c.tiles.A.obstacles.length,natureMap.obstacles.length+A().props.length);assert.equal(c.tiles.B.built,false);
  // the kernel ground is the boss engine's grid: (0,0) of the tile is the grid's first sample
  assert.equal(tileGround(c.tiles.A,c.tiles.A.markers.S.x,c.tiles.A.markers.S.y),tileGround(c.tiles.A,(o[0]+39)*100,CHAPTER_LANE_Y+(o[1]+53)*100));
 });
@@ -49,7 +50,8 @@ test('1a: validateChapter passes chapter 1 (6 checks), 9 paths entry -> boss -> 
 });
 
 test('1a (TD 1c M1): the ground check still warns: P4 moved into the trench (33, 36) -> waypoint and centerline warnings, no error',()=>{
- const d=copy();d.tiles.find(t=>t.id==='A')!.markers.find(m=>m.id==='P4')!.xz_m=[33,36];
+ // The chapter props are cleared: a1 moved across the orchard would pass the csv-16 rail (check 3, an error), not a ground dip.
+ const d=copy();d.tiles.find(t=>t.id==='A')!.markers.find(m=>m.id==='P4')!.xz_m=[33,36];d.tiles.find(t=>t.id==='A')!.props=[];
  const v=validateChapter(d);assert.deepEqual(v.errors,[],'ground dips are warnings only');
  assert(v.warnings.some(w=>w.startsWith('ground: a1 waypoint P4')),'waypoint warning: '+JSON.stringify(v.warnings));
  assert(v.warnings.some(w=>w.includes('centerline dips')),'centerline dip warning: '+JSON.stringify(v.warnings));
@@ -150,4 +152,38 @@ test('1c: every region exit, the event clock and the mob bodies follow data.json
  assert.equal(design.event_clock.mode,'latch_on_first_entry');assert.equal(E.clock,'started');assert.equal(E.radius_m,design.event_clock.trigger_radius_m);
  assert.equal(E.seconds,ev.duration_s);assert.deepEqual(E.after,[ev.required_completed_pack]);
  for(const k of ['small','large','elite'] as const)assert.equal(d.mobRadius_m[k],design.mob_body_sizes[k].radius_m);
+});
+
+// ---- map collision plan 2 (maintenance/chapter1-map-collision-20261130, data.json tile_props.A) ----
+test('2안: tile_props.A -> chapter1.json: props (fence rails as circle chains), heights, walk margins, fork cut, dressing',async()=>{
+ const a=A(),c=chapterOne();
+ const ids=new Set(a.props.map(p=>p.id.split('#')[0]));assert.equal(ids.size,13,'13 extra obstacles (block 15 minus the 5 fruit trees that keep their trunks)');
+ const rails=['csv-3','csv-8','csv-12','csv-13','csv-16'];
+ for(const id of rails){const chain=a.props.filter(p=>p.id.startsWith(id+'#'));assert(chain.length>=23,id+' chain '+chain.length);
+  for(let i=1;i<chain.length;i++){const d=Math.hypot(chain[i].xz_m[0]-chain[i-1].xz_m[0],chain[i].xz_m[1]-chain[i-1].xz_m[1]);assert(d<=.1+1e-4,id+' spacing '+d);}
+  assert(chain.every(p=>p.radius_m===.15&&p.height_m===1.58&&p.kind==='fence'));}
+ // csv-16 rail is at its moved place (west of the ridge gate): ends (54.5, 34.66) and (52.3, 34.66)
+ const r16=a.props.filter(p=>p.id.startsWith('csv-16#'));assert.deepEqual(r16[0].xz_m,[54.5,34.66]);assert.deepEqual(r16.at(-1)!.xz_m,[52.3,34.66]);
+ assert(a.props.every(p=>(p.height_m??0)>=.4),'low props never block');
+ // heights reach the kernel obstacles (cm) so projectiles and sight pass over a low prop; the source trunks keep no height
+ const menhir=c.tiles.A.obstacles.find(o=>o.radius===66)!;assert.equal(menhir.height,262);
+ assert.equal(c.tiles.A.obstacles.filter(o=>o.height===undefined).length,natureMap.obstacles.length);
+ // walk band: hw from regions[].hw (a2 1.85, a3 1.7, joinA 2.2), margin per region, ridge clip X >= 37, F cut 6.5 m
+ assert.deepEqual(['ridge','a1','a2','a3','joinA'].map(r=>[c.corridors[r].halfWidth,c.corridors[r].margin]),[[190,150],[160,120],[185,150],[170,130],[220,80]]);
+ assert.deepEqual(c.corridors.ridge.marginClip,[{axis:'x',min:(a.origin_m![0]+37)*100}]);assert.deepEqual(c.corridors.a1.marginClip,[]);
+ assert.deepEqual(c.tiles.A.marginCuts,[{...c.tiles.A.markers.F,radius:650}]);assert.deepEqual(c.corridors.hollow.margin,0);
+ // dressing: hide 28, move 7, mushrooms 5, gates 4 (posts at the rail ends); fork barriers are not imported (later step)
+ const d=c.tiles.A.dressing!;assert.deepEqual([d.hide.length,d.move.length,d.groundDecor.length,d.gates.length],[28,7,5,4]);
+ assert.deepEqual(d.gates.map(g=>g.at),['ridge','a1','a2','a3']);assert(!JSON.stringify(CHAPTER1_DEF).includes('barrier'));
+ const g=d.gates[0];assert.deepEqual(g.posts.map(p=>p.source+'.'+p.end),['csv-16.a','csv-8.a']);assert.deepEqual(g.posts[0].at,g.a);
+ const move16=d.move.find(m=>m.id==='csv-16')!;assert.equal(move16.yaw,180);assert.equal(move16.name,'PT_Medieval_Village_Fence_02');
+});
+
+test('2안: a chapter prop on a road is refused (check 3); the A props all stay off the base bands',()=>{
+ assert.deepEqual(validateChapter(copy()).errors,[]);
+ const d=copy();d.tiles.find(t=>t.id==='A')!.props.push({id:'on-road',kind:'shrub',xz_m:[50,41.5],radius_m:.5,height_m:1.5});
+ const v=validateChapter(d);assert(v.errors.some(e=>/^3: prop on-road \(50,41.5\) is .* m into the road of ridge/.test(e)),JSON.stringify(v.errors));
+ // every A prop circle (as compiled into the kernel obstacles) is clear of every base band of A
+ const c=chapterOne(),a=A();for(const p of a.props)for(const r of ['ridge','a1','a2','a3','joinA']){const q=c.tiles.A.obstacles.find(o=>Math.abs(o.x-(a.origin_m![0]+p.xz_m[0])*100)<1e-6&&Math.abs(o.y-(CHAPTER_LANE_Y+(a.origin_m![1]+p.xz_m[1])*100))<1e-6)!;
+  assert(corridorExcess(c.corridors[r],q.x,q.y,-q.radius)>=0,p.id+' on '+r);}
 });

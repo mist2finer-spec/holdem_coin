@@ -29,12 +29,51 @@ export function pointAt(points:ReadonlyArray<Pt>,s:number):Pt{
  return {x:points[points.length-1].x,y:points[points.length-1].y};
 }
 
+// Obstacles bucketed on a square grid (cm). A query looks at one cell: each obstacle is stored in every cell its circle reaches
+// grown by PAD, so any body of radius <= PAD is found there; a larger body falls back to the full list. Same answer as a scan.
+export class ObstacleGrid {
+ static readonly CELL=200;static readonly PAD=50;
+ private cells=new Map<number,Obstacle[]>();
+ constructor(readonly obstacles:ReadonlyArray<Obstacle>){const C=ObstacleGrid.CELL;
+  for(const o of obstacles){const g=o.radius+ObstacleGrid.PAD;
+   for(let i=Math.floor((o.x-g)/C);i<=Math.floor((o.x+g)/C);i++)for(let j=Math.floor((o.y-g)/C);j<=Math.floor((o.y+g)/C);j++){
+    const k=ObstacleGrid.key(i,j);let list=this.cells.get(k);if(!list)this.cells.set(k,list=[]);list.push(o);}}}
+ private static key(i:number,j:number){return (i+32768)*65536+(j+32768);}
+ // true when a body of radius r at (x, y) overlaps an obstacle
+ hits(x:number,y:number,r:number){const list=r<=ObstacleGrid.PAD?this.cells.get(ObstacleGrid.key(Math.floor(x/ObstacleGrid.CELL),Math.floor(y/ObstacleGrid.CELL))):this.obstacles;
+  if(!list)return false;for(let i=0;i<list.length;i++){const o=list[i];if(Math.hypot(x-o.x,y-o.y)<o.radius+r)return true;}return false;}
+}
+
+// The tile's walk-margin rules (map collision plan 2): the tile id (its corridors compete for each margin point), the points
+// with no margin (fork cut, inclusive) and the tile bounds the margin never passes.
+export type WalkMarginRules={tile:string;cuts:ReadonlyArray<{x:number;y:number;radius:number}>;bounds:{minX:number;maxX:number;minY:number;maxY:number}|null};
+
 // The walkable set of the field: which corridors are open is the route's business (open()), the shape is here.
+// Base band = halfWidth (and clearings). Margin band = base + corridor.margin, given only (1) outside the cuts and inside the tile
+// bounds and the corridor's axis clip, and (2) where the nearest base band of the tile's regions belongs to an open region (a closed
+// or not yet open region wins ties). So a margin never reaches into a branch that is closed or not picked yet.
 export class RegionWalk {
- constructor(readonly corridors:Readonly<Record<string,Corridor>>,readonly obstacles:ReadonlyArray<Obstacle>,private openRegions:()=>ReadonlyArray<string>){}
- // <= 0: inside an open corridor (body included). Larger = farther out.
- excess(x:number,y:number,r:number){let best=Infinity;for(const id of this.openRegions()){const c=this.corridors[id];if(c)best=Math.min(best,corridorExcess(c,x,y,r));}return best;}
- obstacleAt(x:number,y:number,r:number){return this.obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<o.radius+r);}
+ private grid:ObstacleGrid;private tileRegions:string[];
+ constructor(readonly corridors:Readonly<Record<string,Corridor>>,readonly obstacles:ReadonlyArray<Obstacle>,private openRegions:()=>ReadonlyArray<string>,
+  private margins?:WalkMarginRules){
+  this.grid=new ObstacleGrid(obstacles);this.tileRegions=margins?Object.keys(corridors).filter(id=>corridors[id].tile===margins.tile):[];}
+ // <= 0: inside an open corridor's base band (body included). The band AUTO walks and the road is painted on.
+ baseExcess(x:number,y:number,r:number){let best=Infinity;for(const id of this.openRegions()){const c=this.corridors[id];if(c)best=Math.min(best,corridorExcess(c,x,y,r));}return best;}
+ // <= 0: walkable (base band or an open region's margin band). Larger = farther out.
+ excess(x:number,y:number,r:number){const base=this.baseExcess(x,y,r);if(base<=1e-9||!this.margins)return base;return Math.min(base,this.marginExcess(x,y,r));}
+ private marginExcess(x:number,y:number,r:number){const m=this.margins!,b=m.bounds;
+  if(b&&(x-r<b.minX||x+r>b.maxX||y-r<b.minY||y+r>b.maxY))return Infinity;
+  for(const k of m.cuts)if(Math.hypot(x-k.x,y-k.y)<=k.radius)return Infinity;
+  const open=this.openRegions();let best=Infinity;
+  for(const id of open){const c=this.corridors[id];if(!c||c.margin<=0||c.tile!==m.tile)continue;let clipped=false;
+   for(const k of c.marginClip)if((k.axis==='x'?x:y)<k.min){clipped=true;break;}
+   if(!clipped)best=Math.min(best,corridorExcess(c,x,y,r)-c.margin);}
+  if(best>1e-9)return best;
+  let own=Infinity,openOwns=false;
+  for(const id of this.tileRegions){const d=corridorExcess(this.corridors[id],x,y,0),isOpen=open.includes(id);
+   if(d<own-1e-9){own=d;openOwns=isOpen;}else if(d<=own+1e-9&&!isOpen)openOwns=false;}
+  return openOwns?best:Infinity;}
+ obstacleAt(x:number,y:number,r:number){return this.grid.hits(x,y,r);}
  // A move to (x, y) is allowed when the body stays walkable, or when it comes back toward the walkable set (a body that is
  // outside, e.g. pushed by separation, may always walk back in). Obstacles always block.
  allows(fx:number,fy:number,x:number,y:number,r:number){if(this.obstacleAt(x,y,r))return false;const e=this.excess(x,y,r);return e<=1e-9||e<this.excess(fx,fy,r)-1e-9;}

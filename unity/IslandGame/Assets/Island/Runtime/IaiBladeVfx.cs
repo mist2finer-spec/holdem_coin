@@ -449,8 +449,10 @@ namespace IslandGame {
    // with the motion's clipMap (ClipAt, the same mapping the hero pose uses).
    int row = 0; float clipFrom = float.MaxValue, clipTo = float.MaxValue; bool shownRow = false;
    if (attacking) {
-    string r = (string)motion["row"]; row = r != null && r.Length == 4 ? Mathf.Clamp(r[3] - '1', 0, 2) : 0;
-    if (!float.IsNaN(ArcClipFrom[row]) && !float.IsNaN(ArcClipTo[row])) { clipFrom = ArcClipFrom[row]; clipTo = ArcClipTo[row]; }
+    string r = (string)motion["row"]; int rowIndex = r != null && r.Length == 4 ? r[3] - '1' : 0; row = Mathf.Clamp(rowIndex, 0, 2);
+    // Rows 4-5 (2026-11-30) have no V2b value here: they take the kernel window below (the fixed modes read the profile window).
+    bool tabled = rowIndex >= 0 && rowIndex < ArcClipFrom.Length;
+    if (tabled && !float.IsNaN(ArcClipFrom[row]) && !float.IsNaN(ArcClipTo[row])) { clipFrom = ArcClipFrom[row]; clipTo = ArcClipTo[row]; }
     else {
      var window = (motion["timeline"]?["active"] as JArray); var w0 = window != null && window.Count > 0 ? window[0] : null;
      float from = NativeCombatPresentation.N(w0?["from"], 1), to = NativeCombatPresentation.N(w0?["to"], 1);

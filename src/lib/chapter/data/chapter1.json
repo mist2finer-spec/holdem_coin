@@ -8,7 +8,13 @@
   "hub": "hub",
   "source": {
     "design": "maintenance/chapter1-design-20261129",
-    "files": ["data.json","level_A_v2/coordinates.json","level_A_v2/packs.json"],
+    "files": [
+      "data.json",
+      "level_A_v2/coordinates.json",
+      "level_A_v2/packs.json",
+      "../chapter1-map-collision-20261130/props_near_roads_A.json",
+      "../chapter1-map-collision-20261130/fences_A.json"
+    ],
     "schema": 1
   },
   "units": {"space":"tile-local XZ m (X east, Z north)","time":"s"},
@@ -41,7 +47,278 @@
         {"id":"P6","xz_m":[87,10]},
         {"id":"X","xz_m":[93,8]}
       ],
-      "props": []
+      "props": [
+        {"id":"csv-3#0","kind":"fence","height_m":1.58,"xz_m":[54.66,26.78],"radius_m":0.15},
+        {"id":"csv-3#1","kind":"fence","height_m":1.58,"xz_m":[54.6548,26.8757],"radius_m":0.15},
+        {"id":"csv-3#2","kind":"fence","height_m":1.58,"xz_m":[54.6496,26.9713],"radius_m":0.15},
+        {"id":"csv-3#3","kind":"fence","height_m":1.58,"xz_m":[54.6443,27.067],"radius_m":0.15},
+        {"id":"csv-3#4","kind":"fence","height_m":1.58,"xz_m":[54.6391,27.1626],"radius_m":0.15},
+        {"id":"csv-3#5","kind":"fence","height_m":1.58,"xz_m":[54.6339,27.2583],"radius_m":0.15},
+        {"id":"csv-3#6","kind":"fence","height_m":1.58,"xz_m":[54.6287,27.3539],"radius_m":0.15},
+        {"id":"csv-3#7","kind":"fence","height_m":1.58,"xz_m":[54.6235,27.4496],"radius_m":0.15},
+        {"id":"csv-3#8","kind":"fence","height_m":1.58,"xz_m":[54.6183,27.5452],"radius_m":0.15},
+        {"id":"csv-3#9","kind":"fence","height_m":1.58,"xz_m":[54.613,27.6409],"radius_m":0.15},
+        {"id":"csv-3#10","kind":"fence","height_m":1.58,"xz_m":[54.6078,27.7365],"radius_m":0.15},
+        {"id":"csv-3#11","kind":"fence","height_m":1.58,"xz_m":[54.6026,27.8322],"radius_m":0.15},
+        {"id":"csv-3#12","kind":"fence","height_m":1.58,"xz_m":[54.5974,27.9278],"radius_m":0.15},
+        {"id":"csv-3#13","kind":"fence","height_m":1.58,"xz_m":[54.5922,28.0235],"radius_m":0.15},
+        {"id":"csv-3#14","kind":"fence","height_m":1.58,"xz_m":[54.587,28.1191],"radius_m":0.15},
+        {"id":"csv-3#15","kind":"fence","height_m":1.58,"xz_m":[54.5817,28.2148],"radius_m":0.15},
+        {"id":"csv-3#16","kind":"fence","height_m":1.58,"xz_m":[54.5765,28.3104],"radius_m":0.15},
+        {"id":"csv-3#17","kind":"fence","height_m":1.58,"xz_m":[54.5713,28.4061],"radius_m":0.15},
+        {"id":"csv-3#18","kind":"fence","height_m":1.58,"xz_m":[54.5661,28.5017],"radius_m":0.15},
+        {"id":"csv-3#19","kind":"fence","height_m":1.58,"xz_m":[54.5609,28.5974],"radius_m":0.15},
+        {"id":"csv-3#20","kind":"fence","height_m":1.58,"xz_m":[54.5557,28.693],"radius_m":0.15},
+        {"id":"csv-3#21","kind":"fence","height_m":1.58,"xz_m":[54.5504,28.7887],"radius_m":0.15},
+        {"id":"csv-3#22","kind":"fence","height_m":1.58,"xz_m":[54.5452,28.8843],"radius_m":0.15},
+        {"id":"csv-3#23","kind":"fence","height_m":1.58,"xz_m":[54.54,28.98],"radius_m":0.15},
+        {"id":"csv-8#0","kind":"fence","height_m":1.58,"xz_m":[54.56,42.24],"radius_m":0.15},
+        {"id":"csv-8#1","kind":"fence","height_m":1.58,"xz_m":[54.5717,42.3352],"radius_m":0.15},
+        {"id":"csv-8#2","kind":"fence","height_m":1.58,"xz_m":[54.5835,42.4304],"radius_m":0.15},
+        {"id":"csv-8#3","kind":"fence","height_m":1.58,"xz_m":[54.5952,42.5257],"radius_m":0.15},
+        {"id":"csv-8#4","kind":"fence","height_m":1.58,"xz_m":[54.607,42.6209],"radius_m":0.15},
+        {"id":"csv-8#5","kind":"fence","height_m":1.58,"xz_m":[54.6187,42.7161],"radius_m":0.15},
+        {"id":"csv-8#6","kind":"fence","height_m":1.58,"xz_m":[54.6304,42.8113],"radius_m":0.15},
+        {"id":"csv-8#7","kind":"fence","height_m":1.58,"xz_m":[54.6422,42.9065],"radius_m":0.15},
+        {"id":"csv-8#8","kind":"fence","height_m":1.58,"xz_m":[54.6539,43.0017],"radius_m":0.15},
+        {"id":"csv-8#9","kind":"fence","height_m":1.58,"xz_m":[54.6657,43.097],"radius_m":0.15},
+        {"id":"csv-8#10","kind":"fence","height_m":1.58,"xz_m":[54.6774,43.1922],"radius_m":0.15},
+        {"id":"csv-8#11","kind":"fence","height_m":1.58,"xz_m":[54.6891,43.2874],"radius_m":0.15},
+        {"id":"csv-8#12","kind":"fence","height_m":1.58,"xz_m":[54.7009,43.3826],"radius_m":0.15},
+        {"id":"csv-8#13","kind":"fence","height_m":1.58,"xz_m":[54.7126,43.4778],"radius_m":0.15},
+        {"id":"csv-8#14","kind":"fence","height_m":1.58,"xz_m":[54.7243,43.573],"radius_m":0.15},
+        {"id":"csv-8#15","kind":"fence","height_m":1.58,"xz_m":[54.7361,43.6683],"radius_m":0.15},
+        {"id":"csv-8#16","kind":"fence","height_m":1.58,"xz_m":[54.7478,43.7635],"radius_m":0.15},
+        {"id":"csv-8#17","kind":"fence","height_m":1.58,"xz_m":[54.7596,43.8587],"radius_m":0.15},
+        {"id":"csv-8#18","kind":"fence","height_m":1.58,"xz_m":[54.7713,43.9539],"radius_m":0.15},
+        {"id":"csv-8#19","kind":"fence","height_m":1.58,"xz_m":[54.783,44.0491],"radius_m":0.15},
+        {"id":"csv-8#20","kind":"fence","height_m":1.58,"xz_m":[54.7948,44.1443],"radius_m":0.15},
+        {"id":"csv-8#21","kind":"fence","height_m":1.58,"xz_m":[54.8065,44.2396],"radius_m":0.15},
+        {"id":"csv-8#22","kind":"fence","height_m":1.58,"xz_m":[54.8183,44.3348],"radius_m":0.15},
+        {"id":"csv-8#23","kind":"fence","height_m":1.58,"xz_m":[54.83,44.43],"radius_m":0.15},
+        {"id":"csv-12#0","kind":"fence","height_m":1.58,"xz_m":[73.47,37.74],"radius_m":0.15},
+        {"id":"csv-12#1","kind":"fence","height_m":1.58,"xz_m":[73.4804,37.6448],"radius_m":0.15},
+        {"id":"csv-12#2","kind":"fence","height_m":1.58,"xz_m":[73.4909,37.5496],"radius_m":0.15},
+        {"id":"csv-12#3","kind":"fence","height_m":1.58,"xz_m":[73.5013,37.4543],"radius_m":0.15},
+        {"id":"csv-12#4","kind":"fence","height_m":1.58,"xz_m":[73.5117,37.3591],"radius_m":0.15},
+        {"id":"csv-12#5","kind":"fence","height_m":1.58,"xz_m":[73.5222,37.2639],"radius_m":0.15},
+        {"id":"csv-12#6","kind":"fence","height_m":1.58,"xz_m":[73.5326,37.1687],"radius_m":0.15},
+        {"id":"csv-12#7","kind":"fence","height_m":1.58,"xz_m":[73.543,37.0735],"radius_m":0.15},
+        {"id":"csv-12#8","kind":"fence","height_m":1.58,"xz_m":[73.5535,36.9783],"radius_m":0.15},
+        {"id":"csv-12#9","kind":"fence","height_m":1.58,"xz_m":[73.5639,36.883],"radius_m":0.15},
+        {"id":"csv-12#10","kind":"fence","height_m":1.58,"xz_m":[73.5743,36.7878],"radius_m":0.15},
+        {"id":"csv-12#11","kind":"fence","height_m":1.58,"xz_m":[73.5848,36.6926],"radius_m":0.15},
+        {"id":"csv-12#12","kind":"fence","height_m":1.58,"xz_m":[73.5952,36.5974],"radius_m":0.15},
+        {"id":"csv-12#13","kind":"fence","height_m":1.58,"xz_m":[73.6057,36.5022],"radius_m":0.15},
+        {"id":"csv-12#14","kind":"fence","height_m":1.58,"xz_m":[73.6161,36.407],"radius_m":0.15},
+        {"id":"csv-12#15","kind":"fence","height_m":1.58,"xz_m":[73.6265,36.3117],"radius_m":0.15},
+        {"id":"csv-12#16","kind":"fence","height_m":1.58,"xz_m":[73.637,36.2165],"radius_m":0.15},
+        {"id":"csv-12#17","kind":"fence","height_m":1.58,"xz_m":[73.6474,36.1213],"radius_m":0.15},
+        {"id":"csv-12#18","kind":"fence","height_m":1.58,"xz_m":[73.6578,36.0261],"radius_m":0.15},
+        {"id":"csv-12#19","kind":"fence","height_m":1.58,"xz_m":[73.6683,35.9309],"radius_m":0.15},
+        {"id":"csv-12#20","kind":"fence","height_m":1.58,"xz_m":[73.6787,35.8357],"radius_m":0.15},
+        {"id":"csv-12#21","kind":"fence","height_m":1.58,"xz_m":[73.6891,35.7404],"radius_m":0.15},
+        {"id":"csv-12#22","kind":"fence","height_m":1.58,"xz_m":[73.6996,35.6452],"radius_m":0.15},
+        {"id":"csv-12#23","kind":"fence","height_m":1.58,"xz_m":[73.71,35.55],"radius_m":0.15},
+        {"id":"csv-13#0","kind":"fence","height_m":1.58,"xz_m":[67.02,26.06],"radius_m":0.15},
+        {"id":"csv-13#1","kind":"fence","height_m":1.58,"xz_m":[66.9205,26.0518],"radius_m":0.15},
+        {"id":"csv-13#2","kind":"fence","height_m":1.58,"xz_m":[66.8209,26.0436],"radius_m":0.15},
+        {"id":"csv-13#3","kind":"fence","height_m":1.58,"xz_m":[66.7214,26.0355],"radius_m":0.15},
+        {"id":"csv-13#4","kind":"fence","height_m":1.58,"xz_m":[66.6218,26.0273],"radius_m":0.15},
+        {"id":"csv-13#5","kind":"fence","height_m":1.58,"xz_m":[66.5223,26.0191],"radius_m":0.15},
+        {"id":"csv-13#6","kind":"fence","height_m":1.58,"xz_m":[66.4227,26.0109],"radius_m":0.15},
+        {"id":"csv-13#7","kind":"fence","height_m":1.58,"xz_m":[66.3232,26.0027],"radius_m":0.15},
+        {"id":"csv-13#8","kind":"fence","height_m":1.58,"xz_m":[66.2236,25.9945],"radius_m":0.15},
+        {"id":"csv-13#9","kind":"fence","height_m":1.58,"xz_m":[66.1241,25.9864],"radius_m":0.15},
+        {"id":"csv-13#10","kind":"fence","height_m":1.58,"xz_m":[66.0245,25.9782],"radius_m":0.15},
+        {"id":"csv-13#11","kind":"fence","height_m":1.58,"xz_m":[65.925,25.97],"radius_m":0.15},
+        {"id":"csv-13#12","kind":"fence","height_m":1.58,"xz_m":[65.8255,25.9618],"radius_m":0.15},
+        {"id":"csv-13#13","kind":"fence","height_m":1.58,"xz_m":[65.7259,25.9536],"radius_m":0.15},
+        {"id":"csv-13#14","kind":"fence","height_m":1.58,"xz_m":[65.6264,25.9455],"radius_m":0.15},
+        {"id":"csv-13#15","kind":"fence","height_m":1.58,"xz_m":[65.5268,25.9373],"radius_m":0.15},
+        {"id":"csv-13#16","kind":"fence","height_m":1.58,"xz_m":[65.4273,25.9291],"radius_m":0.15},
+        {"id":"csv-13#17","kind":"fence","height_m":1.58,"xz_m":[65.3277,25.9209],"radius_m":0.15},
+        {"id":"csv-13#18","kind":"fence","height_m":1.58,"xz_m":[65.2282,25.9127],"radius_m":0.15},
+        {"id":"csv-13#19","kind":"fence","height_m":1.58,"xz_m":[65.1286,25.9045],"radius_m":0.15},
+        {"id":"csv-13#20","kind":"fence","height_m":1.58,"xz_m":[65.0291,25.8964],"radius_m":0.15},
+        {"id":"csv-13#21","kind":"fence","height_m":1.58,"xz_m":[64.9295,25.8882],"radius_m":0.15},
+        {"id":"csv-13#22","kind":"fence","height_m":1.58,"xz_m":[64.83,25.88],"radius_m":0.15},
+        {"id":"csv-16#0","kind":"fence","height_m":1.58,"xz_m":[54.5,34.66],"radius_m":0.15},
+        {"id":"csv-16#1","kind":"fence","height_m":1.58,"xz_m":[54.4,34.66],"radius_m":0.15},
+        {"id":"csv-16#2","kind":"fence","height_m":1.58,"xz_m":[54.3,34.66],"radius_m":0.15},
+        {"id":"csv-16#3","kind":"fence","height_m":1.58,"xz_m":[54.2,34.66],"radius_m":0.15},
+        {"id":"csv-16#4","kind":"fence","height_m":1.58,"xz_m":[54.1,34.66],"radius_m":0.15},
+        {"id":"csv-16#5","kind":"fence","height_m":1.58,"xz_m":[54,34.66],"radius_m":0.15},
+        {"id":"csv-16#6","kind":"fence","height_m":1.58,"xz_m":[53.9,34.66],"radius_m":0.15},
+        {"id":"csv-16#7","kind":"fence","height_m":1.58,"xz_m":[53.8,34.66],"radius_m":0.15},
+        {"id":"csv-16#8","kind":"fence","height_m":1.58,"xz_m":[53.7,34.66],"radius_m":0.15},
+        {"id":"csv-16#9","kind":"fence","height_m":1.58,"xz_m":[53.6,34.66],"radius_m":0.15},
+        {"id":"csv-16#10","kind":"fence","height_m":1.58,"xz_m":[53.5,34.66],"radius_m":0.15},
+        {"id":"csv-16#11","kind":"fence","height_m":1.58,"xz_m":[53.4,34.66],"radius_m":0.15},
+        {"id":"csv-16#12","kind":"fence","height_m":1.58,"xz_m":[53.3,34.66],"radius_m":0.15},
+        {"id":"csv-16#13","kind":"fence","height_m":1.58,"xz_m":[53.2,34.66],"radius_m":0.15},
+        {"id":"csv-16#14","kind":"fence","height_m":1.58,"xz_m":[53.1,34.66],"radius_m":0.15},
+        {"id":"csv-16#15","kind":"fence","height_m":1.58,"xz_m":[53,34.66],"radius_m":0.15},
+        {"id":"csv-16#16","kind":"fence","height_m":1.58,"xz_m":[52.9,34.66],"radius_m":0.15},
+        {"id":"csv-16#17","kind":"fence","height_m":1.58,"xz_m":[52.8,34.66],"radius_m":0.15},
+        {"id":"csv-16#18","kind":"fence","height_m":1.58,"xz_m":[52.7,34.66],"radius_m":0.15},
+        {"id":"csv-16#19","kind":"fence","height_m":1.58,"xz_m":[52.6,34.66],"radius_m":0.15},
+        {"id":"csv-16#20","kind":"fence","height_m":1.58,"xz_m":[52.5,34.66],"radius_m":0.15},
+        {"id":"csv-16#21","kind":"fence","height_m":1.58,"xz_m":[52.4,34.66],"radius_m":0.15},
+        {"id":"csv-16#22","kind":"fence","height_m":1.58,"xz_m":[52.3,34.66],"radius_m":0.15},
+        {"id":"csv-20","kind":"shrub","height_m":1.57,"xz_m":[45.37,40.02],"radius_m":0.9},
+        {"id":"csv-21","kind":"shrub","height_m":1.74,"xz_m":[40.21,19.09],"radius_m":1},
+        {"id":"csv-22","kind":"shrub","height_m":1.51,"xz_m":[41.29,18.07],"radius_m":0.86},
+        {"id":"csv-23","kind":"shrub","height_m":1.76,"xz_m":[45.9,11.2],"radius_m":1.01},
+        {"id":"csv-29","kind":"shrub","height_m":2,"xz_m":[42.5,41.7],"radius_m":0.87},
+        {"id":"csv-30","kind":"rock","height_m":2.62,"xz_m":[41.55,44.67],"radius_m":0.66},
+        {"id":"csv-45","kind":"shrub","height_m":1.63,"xz_m":[60.94,10.18],"radius_m":0.93},
+        {"id":"csv-49","kind":"shrub","height_m":1.77,"xz_m":[75.21,18.4],"radius_m":1.01}
+      ],
+      "walk": {
+        "margin_m": {"ridge":1.5,"a1":1.2,"a2":1.5,"a3":1.3,"joinA":0.8},
+        "clip": [
+          {"region":"ridge","axis":"x","min_m":37}
+        ],
+        "cuts": [
+          {"marker":"F","xz_m":[62,32],"radius_m":6.5}
+        ]
+      },
+      "dressing": {
+        "hide": [
+          {"id":"csv-1","kind":"fence","name":"PT_Medieval_Village_Fence_01 (2)","xz_m":[60.79,25.56]},
+          {"id":"csv-2","kind":"fence","name":"PT_Medieval_Village_Fence_01 (17)","xz_m":[73.72,35.82]},
+          {"id":"csv-4","kind":"fence","name":"PT_Medieval_Village_Fence_02 (21)","xz_m":[74.56,29.9]},
+          {"id":"csv-5","kind":"fence","name":"PT_Medieval_Village_Fence_03","xz_m":[54.44,38.18]},
+          {"id":"csv-6","kind":"fence","name":"PT_Medieval_Village_Fence_02 (4)","xz_m":[62.83,25.71]},
+          {"id":"csv-7","kind":"fence","name":"PT_Medieval_Village_Fence_04 (15)","xz_m":[54.39,40.22]},
+          {"id":"csv-9","kind":"fence","name":"PT_Medieval_Village_Fence_02 (22)","xz_m":[74.17,31.87]},
+          {"id":"csv-10","kind":"fence","name":"PT_Medieval_Village_Fence_04 (4)","xz_m":[64.82,25.87]},
+          {"id":"csv-11","kind":"fence","name":"PT_Medieval_Village_Fence_01 (15)","xz_m":[75,26.96]},
+          {"id":"csv-14","kind":"fence","name":"PT_Medieval_Village_Fence_02 (28)","xz_m":[74.93,26.95]},
+          {"id":"csv-15","kind":"fence","name":"PT_Medieval_Village_Fence_04 (17)","xz_m":[74.01,33.93]},
+          {"id":"csv-17","kind":"fence","name":"PT_Medieval_Village_Fence_02 (11)","xz_m":[73.03,26.7]},
+          {"id":"csv-18","kind":"gate","name":"PT_Medieval_Village_Gate_01","xz_m":[54.35,35.41]},
+          {"id":"csv-19","kind":"fence","name":"PT_Medieval_Village_Fence_04","xz_m":[54.56,29.1]},
+          {"id":"csv-25","kind":"rock","name":"PT_River_Rock_Pile_02","xz_m":[42.8,43.28]},
+          {"id":"csv-28","kind":"shrub","name":"PT_Generic_Shrub_01_green","xz_m":[41.43,49.64]},
+          {"id":"csv-32","kind":"shrub","name":"PT_Generic_Shrub_01_green","xz_m":[39.03,51.58]},
+          {"id":"csv-33","kind":"rock","name":"PT_River_Rock_Pile_02","xz_m":[52.86,33.73]},
+          {"id":"csv-34","kind":"shrub","name":"PT_Generic_Shrub_01_green","xz_m":[47.9,27.6]},
+          {"id":"csv-35","kind":"shrub","name":"PT_Generic_Shrub_01_green","xz_m":[46.7,24.07]},
+          {"id":"csv-38","kind":"shrub","name":"PT_Generic_Shrub_01_green","xz_m":[46.99,12.22]},
+          {"id":"csv-39","kind":"shrub","name":"PT_Generic_Shrub_01_green","xz_m":[57.21,9.18]},
+          {"id":"csv-42","kind":"shrub","name":"PT_Generic_Shrub_01_green","xz_m":[65.31,11.05]},
+          {"id":"csv-43","kind":"shrub","name":"PT_Generic_Shrub_01_green","xz_m":[62.55,14.64]},
+          {"id":"csv-44","kind":"shrub","name":"PT_Generic_Shrub_01_green","xz_m":[62.13,14.72]},
+          {"id":"csv-46","kind":"shrub","name":"PT_Generic_Shrub_01_green","xz_m":[64.87,11.26]},
+          {"id":"csv-48","kind":"shrub","name":"PT_Generic_Shrub_01_green","xz_m":[77.41,20.99]},
+          {"id":"csv-50","kind":"shrub","name":"PT_Generic_Shrub_01_green","xz_m":[79.56,23.27]}
+        ],
+        "move": [
+          {
+            "id": "csv-16",
+            "kind": "fence",
+            "name": "PT_Medieval_Village_Fence_02",
+            "xz_m": [54.4,31.14],
+            "to_xz_m": [54.35,34.66],
+            "yaw_deg": 180
+          },
+          {
+            "id": "csv-23",
+            "kind": "shrub",
+            "name": "PT_Generic_Shrub_01_green",
+            "xz_m": [45.16,11.33],
+            "to_xz_m": [45.9,11.2],
+            "yaw_deg": 85.94
+          },
+          {
+            "id": "csv-24",
+            "kind": "rock",
+            "name": "PT_Generic_Rock_01",
+            "xz_m": [40.96,46.63],
+            "to_xz_m": [41.2,43.92],
+            "yaw_deg": 101.69
+          },
+          {
+            "id": "csv-26",
+            "kind": "rock",
+            "name": "PT_Generic_Rock_01",
+            "xz_m": [41.77,45.38],
+            "to_xz_m": [40.85,44.1],
+            "yaw_deg": 129.07
+          },
+          {
+            "id": "csv-27",
+            "kind": "rock",
+            "name": "PT_Generic_Rock_01",
+            "xz_m": [37.39,48.77],
+            "to_xz_m": [40.63,44.96],
+            "yaw_deg": 91.51
+          },
+          {
+            "id": "csv-29",
+            "kind": "shrub",
+            "name": "PT_Generic_Shrub_01_dead",
+            "xz_m": [43.18,42.44],
+            "to_xz_m": [42.5,41.7],
+            "yaw_deg": -148.89
+          },
+          {
+            "id": "csv-31",
+            "kind": "rock",
+            "name": "PT_Generic_Rock_01",
+            "xz_m": [41.59,46.19],
+            "to_xz_m": [40.68,44.54],
+            "yaw_deg": -24.78
+          }
+        ],
+        "groundDecor": [
+          {"kind":"mushroom","xz_m":[52.8,38.01],"tolerance_m":0.02},
+          {"kind":"mushroom","xz_m":[55.45,37.88],"tolerance_m":0.02},
+          {"kind":"mushroom","xz_m":[55.93,38.11],"tolerance_m":0.02},
+          {"kind":"mushroom","xz_m":[56.16,37.44],"tolerance_m":0.02},
+          {"kind":"mushroom","xz_m":[56.55,37.83],"tolerance_m":0.02}
+        ],
+        "gates": [
+          {
+            "at": "ridge",
+            "a_xz_m": [54.5,34.66],
+            "b_xz_m": [54.56,42.24],
+            "posts": [
+              {"source":"csv-16","end":"a","xz_m":[54.5,34.66]},
+              {"source":"csv-8","end":"a","xz_m":[54.56,42.24]}
+            ]
+          },
+          {
+            "at": "a1",
+            "a_xz_m": [58.81,25.32],
+            "b_xz_m": [64.83,25.88],
+            "posts": [
+              {"source":"fence-6","end":"a","xz_m":[58.81,25.32]},
+              {"source":"csv-13","end":"b","xz_m":[64.83,25.88]}
+            ]
+          },
+          {
+            "at": "a2",
+            "a_xz_m": [54.54,28.98],
+            "b_xz_m": [54.5,34.66],
+            "posts": [
+              {"source":"csv-3","end":"b","xz_m":[54.54,28.98]},
+              {"source":"csv-16","end":"a","xz_m":[54.5,34.66]}
+            ]
+          },
+          {
+            "at": "a3",
+            "a_xz_m": [71.19,26.56],
+            "b_xz_m": [73.71,35.55],
+            "posts": [
+              {"source":"fence-22","end":"a","xz_m":[71.19,26.56]},
+              {"source":"csv-12","end":"b","xz_m":[73.71,35.55]}
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "B",
@@ -154,7 +431,7 @@
       "mobLevel": 3,
       "choice": 2,
       "via": ["F","W0","P3","E","P3b","J"],
-      "halfWidth_m": 1.6,
+      "halfWidth_m": 1.85,
       "clearings": [
         {"marker":"P3","halfWidth_m":2.75},
         {"marker":"P3b","halfWidth_m":2.75}
@@ -174,7 +451,7 @@
       "mobLevel": 5,
       "choice": 3,
       "via": ["F","R0","P5","R1","R2","J"],
-      "halfWidth_m": 1.6,
+      "halfWidth_m": 1.7,
       "clearings": [
         {"marker":"P5","halfWidth_m":2.75}
       ],
@@ -193,7 +470,7 @@
       "mobLevel": 4,
       "choice": null,
       "via": ["J","P6","X"],
-      "halfWidth_m": 1.9,
+      "halfWidth_m": 2.2,
       "clearings": [
         {"marker":"P6","halfWidth_m":2.75}
       ],

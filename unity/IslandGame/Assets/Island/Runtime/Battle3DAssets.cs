@@ -22,6 +22,8 @@ namespace IslandGame {
   // Bone whose height (root space, idle pose) is the model height. Empty = skinned bounds.
   public string heightBone;
   public AnimationClip iai1, iai2, iai3, iaiRecover, iaiRecoverFrom1, iaiRecoverFrom2, skill, avoid, knockback;
+  // Rows 4-5 (pinkglass-combo45, 2026-11-30) and the recover after row 4. Optional: a kit without them shows row 3 / the plain recover.
+  public AnimationClip iai4, iai5, iaiRecoverFrom4;
   // Clips that keep their feet on the ground by the lowest bone (body clips, kernel owns height and travel).
   public AnimationClip[] groundedClips;
   // quarter-run-v1 (2026-11-23): the run of the QuarterView (Planar) display. Side25D keeps run (PG_dash_loop). Empty = run in both views.
@@ -93,11 +95,19 @@ namespace IslandGame {
    if(action.StartsWith("defeat")||action.StartsWith("damage"))return hit;
    return idle;
   }
+  // The recover clip after a row: rows 1, 2 and 4 end in their own pose; rows 3 and 5 end in the plain recover's first pose.
+  AnimationClip KitRecover(string after){
+   if(after=="iai1"&&iaiRecoverFrom1)return iaiRecoverFrom1;
+   if(after=="iai2"&&iaiRecoverFrom2)return iaiRecoverFrom2;
+   if(after=="iai4"&&iaiRecoverFrom4)return iaiRecoverFrom4;
+   return iaiRecover;
+  }
   // Kernel kit action names (KERNEL_KIT_CONTRACT §2). Every clip is baked 1:1 with kernel time.
   AnimationClip KitClip(string action,string after){
    if(string.IsNullOrEmpty(action)||action.StartsWith("stay"))return idle;
    if(action=="iai1")return iai1;if(action=="iai2")return iai2;if(action=="iai3")return iai3;
-   if(action=="iai_recover")return after=="iai1"&&iaiRecoverFrom1?iaiRecoverFrom1:after=="iai2"&&iaiRecoverFrom2?iaiRecoverFrom2:iaiRecover;
+   if(action=="iai4")return iai4?iai4:iai3;if(action=="iai5")return iai5?iai5:iai3;
+   if(action=="iai_recover")return KitRecover(after);
    if(action.StartsWith("run"))return run;
    if(action=="walk")return walk?walk:run;
    if(action=="dash"||action=="rush")return dash?dash:run;

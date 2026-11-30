@@ -14,6 +14,9 @@ const args=process.argv.slice(2),check=args.includes('--check');
 const designDir=path.resolve(repo,args.find(a=>!a.startsWith('--'))??'../../maintenance/chapter1-design-20261129');
 const read=f=>JSON.parse(fs.readFileSync(path.join(designDir,f),'utf8'));
 const design=read('data.json'),coords=read('level_A_v2/coordinates.json'),packsA=read('level_A_v2/packs.json');
+// A prop survey (tech-director 2026-11-30): CSV rows by `no` (csv-N) and the fence pieces in order (fence-N, 1-based).
+const SURVEY='../chapter1-map-collision-20261130/';
+const surveyRows=read(SURVEY+'props_near_roads_A.json'),surveyFences=read(SURVEY+'fences_A.json');
 const fail=m=>{throw new Error('import-chapter-design: '+m);};
 const near=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
 
@@ -22,9 +25,46 @@ const near=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
 // draft waypoints (data.json drafts) so the whole graph has positions, but they have no terrain or packs yet (status 'planned').
 const markerList=obj=>Object.entries(obj).map(([id,xz])=>({id,xz_m:[xz[0],xz[1]]}));
 const aOrigin=coords.terrain.child_prefab_local_xyz_m;
+
+// ---- A props: collision, walk margin and display edits (data.json tile_props.A, map collision plan 2, 2026-11-30) ----
+// Kernel props are circles. A fence segment a->b becomes a chain of circles from a to b (both ends) no farther apart than
+// segment_collision.max_circle_spacing_m. Props lower than MIN_BLOCK_HEIGHT_M are ground decor and never block.
+const MIN_BLOCK_HEIGHT_M=.4;
+const tileProps=design.tile_props?.A??fail('data.json tile_props.A');
+const round4=v=>Math.round(v*1e4)/1e4;
+function propCircles(o){
+ if(o.height_m<MIN_BLOCK_HEIGHT_M)return [];const base={kind:o.kind,height_m:o.height_m};
+ if(o.shape==='circle')return [{id:o.id,...base,xz_m:[o.x,o.z],radius_m:o.r}];
+ if(o.shape!=='segment')fail('obstacle '+o.id+' shape '+o.shape);
+ const seg=tileProps.segment_collision;if(seg.model!=='closed_capsule'||!seg.include_both_ends)fail('segment_collision model');
+ const len=Math.hypot(o.b[0]-o.a[0],o.b[1]-o.a[1]),n=Math.max(1,Math.ceil(len/seg.max_circle_spacing_m-1e-9)),out=[];
+ for(let k=0;k<=n;k++)out.push({id:o.id+'#'+k,...base,xz_m:[round4(o.a[0]+(o.b[0]-o.a[0])*k/n),round4(o.a[1]+(o.b[1]-o.a[1])*k/n)],radius_m:o.r});
+ return out;
+}
+const aProps=tileProps.obstacles.flatMap(propCircles);
+// Walk band (walk_band): an open region is walkable to hw + its margin (clearings 2.75 + margin), never past the tile bounds.
+// walk_margin_clip limits a region's extra margin to one side of an axis; fork_margin_cut sets the margin to 0 near the fork.
+const cut=tileProps.fork_margin_cut,cutAt=coords.markers.find(m=>m.id===cut.fork)??fail('fork_margin_cut marker '+cut.fork);
+if(cut.center_xz_m.join()!==cutAt.xz_m.join()||cut.walk_margin_inside_m!==0||cut.boundary!=='inclusive')fail('fork_margin_cut '+JSON.stringify(cut));
+const aWalk={margin_m:{...tileProps.walk_margin_by_region},
+ clip:tileProps.walk_margin_clip.map(c=>{if(c.affects!=='extra_margin_only')fail('walk_margin_clip affects '+c.affects);return {region:c.region,axis:c.axis,min_m:c.min_inclusive_m};}),
+ cuts:[{marker:cut.fork,xz_m:[...cut.center_xz_m],radius_m:cut.radius_m}]};
+// Display edits for Unity (hide / move / ground decor / gates): each names the scene prop by its source name and tile pivot.
+const csvRow=id=>{const no=+/^csv-(\d+)$/.exec(id)?.[1];return surveyRows.find(r=>r.no===no)??fail('survey row '+id);};
+const fenceEnd=(id,end)=>{const m=/^fence-(\d+)$/.exec(id);if(m)return (surveyFences.fences[+m[1]-1]??fail('fence '+id))[end];
+ const o=tileProps.obstacles.find(x=>x.id===id);if(o?.shape==='segment')return o[end];const r=csvRow(id);return r[end==='a'?'fence_from':'fence_to'];};
+const piece=id=>{const r=csvRow(id);return {id,kind:r.kind,name:r.name,xz_m:[r.x,r.z]};};
+const aDressing={
+ hide:tileProps.hide.map(piece),
+ move:tileProps.move.map(m=>({...piece(m.id),to_xz_m:[...m.to],yaw_deg:m.yaw_deg})),
+ groundDecor:tileProps.hide_ground_decor.map(g=>({kind:g.kind,xz_m:[...g.position_xz_m],tolerance_m:tileProps.ground_decor_match_tolerance_m})),
+ gates:tileProps.gates.map(g=>({at:g.at,a_xz_m:[...g.a],b_xz_m:[...g.b],posts:g.post_sources.map(p=>({source:p.id,end:p.end,xz_m:[...fenceEnd(p.id,p.end)]}))})),
+};
+for(const g of aDressing.gates)for(const [i,p] of g.posts.entries()){const want=i===0?g.a_xz_m:g.b_xz_m;
+ if(Math.hypot(p.xz_m[0]-want[0],p.xz_m[1]-want[1])>.011)fail('gate '+g.at+' post '+p.source+'.'+p.end+' '+p.xz_m+' vs '+want);}
 const tiles=[
  {id:'A',status:'built',source:'nature-central-v1',origin_m:[aOrigin[0],aOrigin[2]],extent_m:[...coords.terrain.extent_xz_m],
-  camera:{mode:'QuarterView',fixed:true},markers:coords.markers.map(m=>({id:m.id,xz_m:[...m.xz_m]})),props:[]},
+  camera:{mode:'QuarterView',fixed:true},markers:coords.markers.map(m=>({id:m.id,xz_m:[...m.xz_m]})),props:aProps,walk:aWalk,dressing:aDressing},
  {id:'B',status:'planned',source:null,origin_m:null,extent_m:[100,100],camera:{mode:'QuarterView',fixed:true},markers:markerList(design.drafts.B_waypoints_xz_m),props:[]},
  {id:'C',status:'planned',source:null,origin_m:null,extent_m:[100,100],camera:{mode:'Side25D',fixed:true},markers:markerList(design.drafts.C_waypoints_xz_m),props:[]},
  {id:'hub',status:'planned',source:null,origin_m:null,extent_m:[0,0],camera:{mode:'QuarterView',fixed:true},markers:[],props:[]},
@@ -99,7 +139,8 @@ const regions=design.regions.map(r=>{
   reward={fromBranch:fork.id};}
  else reward={xp:r.reward.xp,gold:r.reward.gold,rolls:r.reward.rolls,itemP:r.reward.item_p,rareP:r.reward.rare_given_item_p};
  return {id:r.id,name:r.name,tile:tileOf(r.layout),role,shape:r.shape,mobLevel:r.mob_level,choice:r.choice??null,via:via[r.id]??fail('via of '+r.id),
-  halfWidth_m:(role==='branch'?width.branch_m:width.common_m)/2,
+  // walk_band.road_half_width_source: a region's own hw (data.json regions[].hw) overrides the coordinates width.
+ halfWidth_m:r.hw??(role==='branch'?width.branch_m:width.common_m)/2,
   clearings:regionPacks.map(id=>({marker:packs.find(p=>p.id===id).center,halfWidth_m:width.clearing_m/2})),
   packs:regionPacks,event:ev,exit:exitOf(r),reward,alignmentSlot:null};
 });
@@ -107,7 +148,8 @@ const regions=design.regions.map(r=>{
 const chapter={
  id:design.chapter.id,revision:1,name:design.chapter.name,number:design.chapter.number,
  entry:design.chapter.entry,boss:design.chapter.boss,hub:design.chapter.terminal,
- source:{design:'maintenance/chapter1-design-20261129',files:['data.json','level_A_v2/coordinates.json','level_A_v2/packs.json'],schema:design.schema_version},
+ source:{design:'maintenance/chapter1-design-20261129',files:['data.json','level_A_v2/coordinates.json','level_A_v2/packs.json',
+  SURVEY+'props_near_roads_A.json',SURVEY+'fences_A.json'],schema:design.schema_version},
  units:{space:'tile-local XZ m (X east, Z north)',time:'s'},
  heroRadius_m:.2,
  // Mob ground-plane collision radii (data.json mob_body_sizes, 2026-11-30): small 0.29 m, large / elite 0.43 m diameter.

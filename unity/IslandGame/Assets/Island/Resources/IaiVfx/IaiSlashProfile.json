@@ -273,6 +273,106 @@
     "floorDistance": "auto"
    }
   },
+  "iai4": {
+   "note": "4타 올려베기 (2026-11-30 기본값: 2타 세로 베기를 반대 방향으로). window = 칼끝이 몸 앞 40 cm 넘게 지나가는 클립 구간 F13~F17",
+   "clip": null,
+   "window": [
+    0.2167,
+    0.2833
+   ],
+   "C": {
+    "arc": 2,
+    "posH": [
+     0,
+     0,
+     0
+    ],
+    "rotDeg": [
+     -90,
+     180,
+     0
+    ],
+    "rollDeg": 0,
+    "scale": 1.0,
+    "mirror": false
+   },
+   "ember": {
+    "pivotH": [
+     0.45,
+     0.9,
+     0
+    ],
+    "rotDeg": [
+     -90,
+     0,
+     0
+    ],
+    "rollDeg": 0,
+    "mirror": false,
+    "size": 0.6,
+    "duration": 0.6,
+    "sweep": 0.25,
+    "persistence": 0.5,
+    "intensity": 1.0,
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "groundGlow": 1.0,
+    "floorDistance": "auto"
+   }
+  },
+  "iai5": {
+   "note": "5타 큰 내려베기 마무리 (2026-11-30 기본값: 2타 세로 베기 + 3타 마무리 크기·길이). window = F12~F16",
+   "clip": null,
+   "window": [
+    0.2,
+    0.2667
+   ],
+   "C": {
+    "arc": 2,
+    "posH": [
+     0,
+     0,
+     0
+    ],
+    "rotDeg": [
+     -90,
+     180,
+     0
+    ],
+    "rollDeg": 0,
+    "scale": 1.0,
+    "mirror": false
+   },
+   "ember": {
+    "pivotH": [
+     0.45,
+     0.9,
+     0
+    ],
+    "rotDeg": [
+     -90,
+     0,
+     0
+    ],
+    "rollDeg": 0,
+    "mirror": true,
+    "size": 0.7,
+    "duration": 0.65,
+    "sweep": 0.25,
+    "persistence": 0.5,
+    "intensity": 1.0,
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "groundGlow": 1.0,
+    "floorDistance": "auto"
+   }
+  },
   "skill": {
    "note": "스킬 6칸 공통 PG_mist_finer: 0.40 -> 0.42 s 한 프레임에 칼이 뽑혀 지나가고(발도) 히트스톱. 보이는 칼 궤적이 거의 없어 1타(발도) 호를 그 순간 띄움",
    "clip": "mist_finer",

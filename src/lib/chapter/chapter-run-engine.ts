@@ -94,7 +94,10 @@ export class ChapterRunEngine {
  private buildMap(){const tile=this.chapter.tiles[this.route.tile],def=this.chapter.def.tiles.find(t=>t.id===tile.id)!,ground=(x:number,y:number)=>this.field.groundAt(x,y);
   return {chapterTile:tile.id,tileSource:tile.source,chapter:{id:this.chapter.def.id,revision:this.chapter.def.revision},unityBossMode:true,environment:'chapter-tile-v1',laneY:this.chapter.laneY,
    terrain:tile.terrain,bridge:tile.bridge,obstacles:tile.obstacles,
-   corridors:this.chapter.def.regions.filter(r=>r.tile===tile.id).map(r=>{const c=this.chapter.corridors[r.id];return {region:r.id,points:c.points.map(p=>({...p,elevation:ground(p.x,p.y)})),halfWidth:c.halfWidth,clearings:c.clearings.map(k=>({...k}))};}),
+   corridors:this.chapter.def.regions.filter(r=>r.tile===tile.id).map(r=>{const c=this.chapter.corridors[r.id];return {region:r.id,points:c.points.map(p=>({...p,elevation:ground(p.x,p.y)})),halfWidth:c.halfWidth,clearings:c.clearings.map(k=>({...k})),
+    margin:c.margin,marginClip:c.marginClip.map(k=>({...k}))};}),
+   // map collision plan 2: no-margin circles (fork cut) and the scenery edits Unity applies on this tile (display only)
+   marginCuts:tile.marginCuts.map(k=>({...k})),...(tile.dressing?{dressing:JSON.parse(JSON.stringify(tile.dressing))}:{}),
    markers:def.markers.map(m=>({id:m.id,...tile.markers[m.id],elevation:ground(tile.markers[m.id].x,tile.markers[m.id].y)})),
    regionGates:this.chapter.def.regions.filter(r=>r.tile===tile.id).flatMap((r):any[]=>{const e=this.chapter.exits[r.id];if(e?.kind==='fork'){const f=this.chapter.forks[e.fork];return f?[{region:r.id,kind:'fork',fork:f.id,marker:f.marker,...f.at,radius:f.radius}]:[];}
     if(e&&(e.kind==='region'||e.kind==='tile'||e.kind==='boss'))return [{region:r.id,kind:e.kind,to:e.to,marker:e.marker,...e.at,radius:e.radius}];return [];}),

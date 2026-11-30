@@ -57,7 +57,8 @@ test('3. timing per stage: hit, next-row start and sheathe end move by the table
   // contacts first, on a standing slime (each row's own start; the hitstop then delays the hand-over, so times are taken below)
   {const h=make(s),sl=slime(h,60);h.command({...idle,x:1,attack:true});const starts:any={},got=new Map<number,any>();
    for(let i=0;i<300&&h.hero.action!=='iai_recover';i++){const m=h.hero.motion;starts[m.attackId]??={row:m.row,start:m.start};h.step(.02,idle);damage(h,got);h.command({...idle,attack:true});}
-   const hits=damage(h,got);assert.equal(hits.length,3);assert.equal(sl.hp,100000-60-60-105,'all three rows landed');
+   // pinkglass-combo45 (2026-11-30): five rows (was three: 60+60+105)
+   const hits=damage(h,got);assert.equal(hits.length,5);assert.equal(sl.hp,100000-60-60-105-60-105,'all five rows landed');
    for(const f of hits){const st=starts[f.attackId],r=R[st.row as 'iai1'],at=f.contactAt-st.start;
     assert.ok(at>=rowAge(st.row,s,r.activeFrom)-1e-9&&at<=rowAge(st.row,s,r.activeTo)+1e-9,st.row+' contact in the window '+at);row[st.row+'Contact']=+at.toFixed(3);}}
   const g=make(s);g.command({...idle,x:1,attack:true});const m1=g.hero.motion,e1=g.elapsed;
@@ -71,19 +72,29 @@ test('3. timing per stage: hit, next-row start and sheathe end move by the table
   assert.equal(g.hero.action,'iai3');const m3=g.hero.motion,e3=m3.start,cut2=e3-e2;
   assert.ok(cut2>=rowAge('iai2',s,R.iai2.cancelAt!)-1e-9&&cut2<=rowAge('iai2',s,R.iai2.cancelAt!)+.02+1e-9,'iai3 at the iai2 cancel point '+cut2);
   near(m3.hitAt,rowAge('iai3',s,R.iai3.activeFrom),1e-9);near(m3.duration,rowAge('iai3',s,R.iai3.duration),1e-9);
+  // pinkglass-combo45: iai3 hands over to iai4 at its F(40), iai4 to iai5 at its F(25); iai5 ends the chain (was: iai3 -> recover)
+  for(let i=0;i<200&&g.hero.action==='iai3';i++){g.step(.02,idle);g.command({...idle,attack:true});}
+  assert.equal(g.hero.action,'iai4');const m4=g.hero.motion,e4=m4.start,cut3=e4-e3;
+  assert.ok(cut3>=rowAge('iai3',s,R.iai3.cancelAt!)-1e-9&&cut3<=rowAge('iai3',s,R.iai3.cancelAt!)+.02+1e-9,'iai4 at the iai3 cancel point '+cut3);
+  near(m4.hitAt,rowAge('iai4',s,R.iai4.activeFrom),1e-9);near(m4.duration,rowAge('iai4',s,R.iai4.duration),1e-9);
+  for(let i=0;i<200&&g.hero.action==='iai4';i++){g.step(.02,idle);g.command({...idle,attack:true});}
+  assert.equal(g.hero.action,'iai5');const m5=g.hero.motion,e5=m5.start,cut4=e5-e4;
+  assert.ok(cut4>=rowAge('iai4',s,R.iai4.cancelAt!)-1e-9&&cut4<=rowAge('iai4',s,R.iai4.cancelAt!)+.02+1e-9,'iai5 at the iai4 cancel point '+cut4);
+  near(m5.hitAt,rowAge('iai5',s,R.iai5.activeFrom),1e-9);near(m5.duration,rowAge('iai5',s,R.iai5.duration),1e-9);
   until(g,()=>g.hero.action==='iai_recover');
   const rec=g.hero.motion,r0=g.elapsed;near(rec.sheatheAt,recAge(s,K.sheathe),1e-9);near(rec.duration,recAge(s,K.duration),1e-9);
-  near(rec.moveReleaseAt,recAge(s,K.moveReleaseAt),1e-9);near(rec.grace,0,0,'iai3 has no grace');
+  near(rec.moveReleaseAt,recAge(s,K.moveReleaseAt),1e-9);near(rec.grace,0,0,'iai5 has no grace');
   // a press during the sheathe starts iai1 on the first tick past the (faster) sheathe end
   g.command({...idle,attack:true});until(g,()=>g.hero.action==='iai1');const sheathed=g.elapsed;
   assert.ok(sheathed-r0>=rec.sheatheAt-1e-9&&sheathed-r0<=rec.sheatheAt+.02+1e-9,'iai1 at the sheathe end '+(sheathed-r0));
   row.iai1PressToHit=+m1.hitAt.toFixed(3);row.iai2StartToHit=+m2.hitAt.toFixed(3);row.iai3StartToHit=+m3.hitAt.toFixed(3);
-  row.row1ToRow2=+cut1.toFixed(3);row.row2ToRow3=+cut2.toFixed(3);row.iai3Length=+m3.duration.toFixed(3);row.sheathe=+rec.sheatheAt.toFixed(3);
-  row.threeCutsToSheathed=+(sheathed-e1).toFixed(3);row.iai3EndToRecoverStart=+(r0-e3).toFixed(3);table['stage'+s]=row;}
+  row.iai4StartToHit=+m4.hitAt.toFixed(3);row.iai5StartToHit=+m5.hitAt.toFixed(3);
+  row.row1ToRow2=+cut1.toFixed(3);row.row2ToRow3=+cut2.toFixed(3);row.row3ToRow4=+cut3.toFixed(3);row.row4ToRow5=+cut4.toFixed(3);row.iai5Length=+m5.duration.toFixed(3);row.sheathe=+rec.sheatheAt.toFixed(3);
+  row.fiveCutsToSheathed=+(sheathed-e1).toFixed(3);row.iai5EndToRecoverStart=+(r0-e5).toFixed(3);table['stage'+s]=row;}
  console.log(JSON.stringify({K6timing:table}));
  // stage 0 is the trial timing (REPORT_K5 / hero-iai): iai2 at 0.52, iai3 at 0.40 after it
  near(table.stage0.row1ToRow2,.52,1e-6);near(table.stage0.row2ToRow3,.40,1e-6);
- assert.ok(table.stage1.threeCutsToSheathed<table.stage0.threeCutsToSheathed&&table.stage2.threeCutsToSheathed<table.stage1.threeCutsToSheathed);
+ assert.ok(table.stage1.fiveCutsToSheathed<table.stage0.fiveCutsToSheathed&&table.stage2.fiveCutsToSheathed<table.stage1.fiveCutsToSheathed);
 });
 
 test('4. the advance distance does not depend on the stage (whole rows and the sheathe step exactly; a chain within one tick of clip)',()=>{
@@ -101,7 +112,7 @@ test('4. the advance distance does not depend on the stage (whole rows and the s
  for(const s of [1,2])near(out['stage'+s].chainForwardCm,out.stage0.chainForwardCm,1.5,'chain travel stage '+s);
 });
 
-test('5. contact is not lost: AUTO reach agrees with a real press at every stage; a standing slime takes all three rows',()=>{
+test('5. contact is not lost: AUTO reach agrees with a real press at every stage; a standing slime takes all five rows',()=>{
  for(const s of [1,2] as Stage[]){let lastTrue=-1;
   for(let dx=30;dx<=260;dx+=5){const probe=make(s),sp=slime(probe,dx),reach=iaiCanReach(probe.kitHost(),PINK_IAI,sp);
    const g=make(s),t:any=slime(g,dx);t.frozenUntil=1e9;g.command({...idle,x:1,attack:true});until(g,()=>g.hero.action!=='iai1');
@@ -112,13 +123,13 @@ test('5. contact is not lost: AUTO reach agrees with a real press at every stage
  for(const dx of [40,45,60,90,110])for(const s of STAGES){const g=make(s),sl:any=slime(g,dx);sl.frozenUntil=1e9;g.command({...idle,x:1,attack:true});const got=new Map<number,any>();
   for(let i=0;i<300&&g.hero.action!=='iai_recover';i++){g.step(.02,idle);damage(g,got);g.command({...idle,attack:true});}
   const rows=damage(g,got).map((f:any)=>f.definitionId.slice(9));seen[dx+' stage'+s]=rows.join('+');
-  assert.deepEqual(rows,['iai1','iai2','iai3'],'stage '+s+' dx '+dx);}
+  assert.deepEqual(rows,['iai1','iai2','iai3','iai4','iai5'],'stage '+s+' dx '+dx);}
  console.log(JSON.stringify({K6contact:seen}));
 });
 
 test('6. display map: monotonic, ends on the clip end; the timeline and hitAt sit on the same map; the clip never runs back',()=>{
  for(const s of [1,2] as Stage[]){
-  for(const row of ['iai1','iai2','iai3'] as const){const map=rowClipMap(R[row],T(s))!;const r=R[row];
+  for(const row of ['iai1','iai2','iai3','iai4','iai5'] as const){const map=rowClipMap(R[row],T(s))!;const r=R[row];
    assert.deepEqual(map[0],[0,0]);for(let i=1;i<map.length;i++){assert.ok(map[i][0]>map[i-1][0]&&map[i][1]>map[i-1][1],'monotonic');}
    near(map.at(-1)![0],rowAge(row,s,r.duration),1e-12);near(map.at(-1)![1],r.duration,1e-12);
    for(const c of [0,.05,r.activeFrom,(r.activeFrom+r.activeTo)/2,r.activeTo,r.duration])near(clipAt(map,ageAt(map,c)),c,1e-12,'round trip');}
@@ -130,7 +141,7 @@ test('6. display map: monotonic, ends on the clip end; the timeline and hitAt si
    const c=clipAt(m.clipMap,g.elapsed-m.start);assert.ok(c>=last-1e-9,'clip runs back');last=c;
    if(m.kind==='attack'){const tl=m.timeline.active[0];near(clipAt(m.clipMap,tl.from*m.duration),R[m.row as 'iai1'].activeFrom,1e-9,'timeline.from');near(clipAt(m.clipMap,tl.to*m.duration),R[m.row as 'iai1'].activeTo,1e-9,'timeline.to');
     near(clipAt(m.clipMap,m.hitAt),R[m.row as 'iai1'].activeFrom,1e-9,'hitAt');if(m.timeline.cancelFrom<1)near(clipAt(m.clipMap,m.timeline.cancelFrom*m.duration),R[m.row as 'iai1'].cancelAt!,1e-9,'cancelFrom');}}
-  assert.equal(damage(g,got).length,3,'three row hits');}
+  assert.equal(damage(g,got).length,5,'five row hits');}
 });
 
 test('6b. the combo grace after rows 1-2 is on the recover clock: a press just inside it chains, just after it waits for the sheathe',()=>{

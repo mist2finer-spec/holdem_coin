@@ -11,11 +11,11 @@ const F=(n:number)=>n/60;// one 60 fps frame of the trial clip
 const ENTRY=.12;// trial readyIn: relaxed idle -> hand on the hilt, then row 1
 
 export type IaiContactSpec={reach:[number,number];height:[number,number];sweep:[number,number];width:number};
-// ease: out = u(2-u) (decelerating, the default), linear = u, smooth = u*u*(3-2u).
-export type IaiAdvance={from:number;to:number;cm:number;ease?:'out'|'linear'|'smooth'};
+// ease: out = u(2-u) (decelerating, the default), linear = u, smooth = u*u*(3-2u), in = u*u (accelerating, row 4).
+export type IaiAdvance={from:number;to:number;cm:number;ease?:'out'|'linear'|'smooth'|'in'};
 // K6: speed of each part of a row / the recover (1 = the trial clip clock, 1.5 = that part takes 1/1.5 of the time).
 export type IaiTempo={windup:number;active:number;recovery:number;sheathe:number};
-type RowName='iai1'|'iai2'|'iai3';
+type RowName='iai1'|'iai2'|'iai3'|'iai4'|'iai5';
 // Deep-freezes the module-level tables so a stray write cannot leak into the next run of the same bundle.
 function deepFreeze<T>(o:T):T{if(o&&typeof o==='object'&&!Object.isFrozen(o)){for(const v of Object.values(o as any))deepFreeze(v);Object.freeze(o);}return o;}
 
@@ -52,9 +52,24 @@ export const IAI_MEASURED=deepFreeze({
  },
  recover:{advance:[{from:0,to:F(56),cm:-5.17,ease:'smooth'}] as IaiAdvance[]},
 });
+// Rows 4-5 (pinkglass-combo45, 2026-11-30; user: "핑크 글라스 기본은 괜찮은 것 같아", v2b). The clips are built in Blender from the
+// game clips (maintenance/pinkglass-combo45-20261130), not baked from the trial, so they have no bake record:
+//  advance = the clip build's root travel (out/unity/kernel_suggestion.json), iai4 10 + 2 cm, iai5 32.8 + 5.8 cm.
+//  contact = the same rule as rows 1-3, sampled on the clips in the Editor (work-game/tools/ClipMeasure45.cs, which gives the
+//            measured rows 1-3 back exactly over their trial windows). The window is the cutting swing into the kernel window
+//            (iai4 F(12) blade lowest -> F(17), iai5 F(10) blade overhead -> F(16)); the iai4 drop before F(12) is not a cut.
+export const IAI_MEASURED_45=deepFreeze({
+ source:'pinkglass-combo45 v2b clips 2026-11-30 (Blender build travel + Editor clip sampling)',
+ rows:{
+  iai4:{advance:[{from:F(11),to:F(18),cm:10,ease:'in'},{from:F(18),to:F(24),cm:2}] as IaiAdvance[],
+   contact:{reach:[20,112.7] as [number,number],height:[14.2,183.3] as [number,number]}},
+  iai5:{advance:[{from:F(3),to:F(11),cm:32.8,ease:'linear'},{from:F(11),to:F(18),cm:5.8}] as IaiAdvance[],
+   contact:{reach:[20,110.7] as [number,number],height:[23.9,161.6] as [number,number]}},
+ },
+});
 // -------------------------------------------------------------------------------------------------------------------
 
-type Row={step:1|2|3;duration:number;activeFrom:number;activeTo:number;inputFrom:number|null;cancelAt:number|null;grace:number;next:RowName|null;hitstop:number;damage:number;advance:IaiAdvance[];contact:IaiContactSpec};
+type Row={step:1|2|3|4|5;duration:number;activeFrom:number;activeTo:number;inputFrom:number|null;cancelAt:number|null;grace:number;next:RowName|null;hitstop:number;damage:number;advance:IaiAdvance[];contact:IaiContactSpec};
 // REV2-PORT-HOOK(READY-HOLD): iai1 carries the 0.12 s ready entry; recover = flick+sheathe, ready hold, release (trial StartReady/StepHold/StartRelease).
 // Row clock = seconds from the start of the row's clip. iai1's clip begins with the ready entry.
 // Trial rows (60 fps frames of the source clip): 1 = 8-40 hit 18-29 input 10 cancel 31, 2 = 31-64 hit 42-51 input 33 cancel 54,
@@ -69,13 +84,21 @@ type Row={step:1|2|3;duration:number;activeFrom:number;activeTo:number;inputFrom
 // activeTo, inputFrom, cancelAt, damage and hitstop are the trial's as before. Only the start of the window moved.
 // sweep/width below are DESIGN values (not measured): the ground-plane fan of the game crescent (packSwordContact)
 // generalised per row, and the half thickness of the edge. Tune them against the screen blade in 3c.
-const M=IAI_MEASURED.rows;
+// Rows 4-5 (2026-11-30): row 3 now saves a press from F(2) and hands over at F(40), where its pose is row 4's first frame
+// (the 3rd's cut ends F(36) and it nearly stands still from F(38)). Row 4 = rising cut (hit F(14)-F(17), hand-over F(25), its
+// pose holds from F(24) and is row 5's first frame), row 5 = big lunging down cut that closes the chain (hit F(13)-F(16)).
+// Damage and hitstop follow rows 1-3: a light cut 60 / 0.08 s (rows 1, 2, 4), a heavy cut 105 (rows 3, 5); the closing cut takes
+// 0.15 s (kernel_suggestion 0.14-0.16). sweep: rows 4 and 5 are vertical cuts like row 2 (+-45, row 4 rising = the other way).
+// All of these are DEFAULTS for play (user: details after playing); the design side tunes them here.
+const M=IAI_MEASURED.rows,M45=IAI_MEASURED_45.rows;
 export const PINK_IAI=deepFreeze({
  id:'pink-iai',revision:'pink-iai-v1',entry:ENTRY,
  rows:{
   iai1:{step:1,duration:ENTRY+F(32),activeFrom:ENTRY+F(18),activeTo:ENTRY+F(21),inputFrom:ENTRY+F(2),cancelAt:ENTRY+F(23),grace:.25,next:'iai2',hitstop:.08,damage:60,advance:M.iai1.advance,contact:{...M.iai1.contact,sweep:[-60,60],width:9}},
   iai2:{step:2,duration:F(33),activeFrom:F(18),activeTo:F(20),inputFrom:F(2),cancelAt:F(23),grace:.25,next:'iai3',hitstop:.08,damage:60,advance:M.iai2.advance,contact:{...M.iai2.contact,sweep:[45,-45],width:9}},
-  iai3:{step:3,duration:F(54),activeFrom:F(32),activeTo:F(36),inputFrom:null,cancelAt:null,grace:0,next:null,hitstop:.14,damage:105,advance:M.iai3.advance,contact:{...M.iai3.contact,sweep:[100,-100],width:9}},
+  iai3:{step:3,duration:F(54),activeFrom:F(32),activeTo:F(36),inputFrom:F(2),cancelAt:F(40),grace:.25,next:'iai4',hitstop:.14,damage:105,advance:M.iai3.advance,contact:{...M.iai3.contact,sweep:[100,-100],width:9}},
+  iai4:{step:4,duration:F(40),activeFrom:F(14),activeTo:F(17),inputFrom:F(2),cancelAt:F(25),grace:.25,next:'iai5',hitstop:.08,damage:60,advance:M45.iai4.advance,contact:{...M45.iai4.contact,sweep:[-45,45],width:9}},
+  iai5:{step:5,duration:F(64),activeFrom:F(13),activeTo:F(16),inputFrom:null,cancelAt:null,grace:0,next:null,hitstop:.15,damage:105,advance:M45.iai5.advance,contact:{...M45.iai5.contact,sweep:[45,-45],width:9}},
  } as Record<RowName,Row>,
  // moveReleaseAt: the stick ends the hold only after the trial idleBlend (0.22 s) of it; during the sheathe it is ignored.
  // advance: the measured flick+sheathe step back (IAI_MEASURED.recover).
@@ -121,7 +144,7 @@ export interface IaiHost{hero:any;mobs:any[];elapsed:number;planar:boolean;heroR
  autoSkill?():number}
 
 const clamp01=(v:number)=>Math.max(0,Math.min(1,v));
-const EASE={out:(u:number)=>u*(2-u),linear:(u:number)=>u,smooth:(u:number)=>u*u*(3-2*u)};
+const EASE={out:(u:number)=>u*(2-u),linear:(u:number)=>u,smooth:(u:number)=>u*u*(3-2*u),in:(u:number)=>u*u};
 // Advance (cm, along the row's facing) reached at time t of the row clock.
 function advanceAt(list:ReadonlyArray<IaiAdvance>,t:number){let s=0;for(const a of list){const u=a.to>a.from?clamp01((t-a.from)/(a.to-a.from)):t>=a.from?1:0;s+=a.cm*EASE[a.ease??'out'](u);}return s;}
 

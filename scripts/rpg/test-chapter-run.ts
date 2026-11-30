@@ -3,8 +3,8 @@
 // Old modes are not touched by this file; their goldens stay in the existing tests.
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {createHash} from 'node:crypto';import {createRequire} from 'node:module';
 import {ChapterRunEngine,CHAPTER_PROTOCOL} from '../../src/lib/chapter/chapter-run-engine';
-import {chapterOne,CHAPTER1_DEF} from '../../src/lib/chapter/chapter-data';
-import {corridorExcess} from '../../src/lib/chapter/region-walk';
+import {chapterOne,CHAPTER1_DEF,compileChapter} from '../../src/lib/chapter/chapter-data';
+import {corridorExcess,segmentDistance,project} from '../../src/lib/chapter/region-walk';
 import {regionReward,rareAtLeastOne,runRareAtLeastOne,expectedItems,expectedRares} from '../../src/lib/chapter/chapter-rewards';
 import {forkRandom,forkSeedState} from '../../src/lib/rpg-mount-forks';
 import {SOURCE_TRAVERSAL} from '../../src/lib/rpg-traversal-profile';
@@ -68,11 +68,13 @@ test('1b-3: no backtrack: past F the ridge closes, past J the branch closes, and
   // ridge closes after the hero leaves the F circle inside the branch
   let g=autoUntil(SEED[choice],g=>g.route.closed.includes('ridge'));assert.equal(g.route.region,branch);
   assert.deepEqual([...g.route.closed].sort(),[...['a1','a2','a3'].filter(x=>x!==branch),'ridge'].sort());
-  const S=c.tiles.A.markers.S;let worst=-Infinity;for(let i=0;i<250;i++){tick(g,toward(g,S));worst=Math.max(worst,corridorExcess(c.corridors[branch],g.hero.x,g.hero.y,20));}
+  // (map collision plan 2) the branch corridor = its base band + its walk margin
+  const band=(r:string)=>corridorExcess(c.corridors[r],g.hero.x,g.hero.y,20)-c.corridors[r].margin;
+  const S=c.tiles.A.markers.S;let worst=-Infinity;for(let i=0;i<250;i++){tick(g,toward(g,S));worst=Math.max(worst,band(branch),g.field.walk.excess(g.hero.x,g.hero.y,20));}
   assert(worst<=1e-6,'pushing back toward S left the branch corridor by '+worst);assert.deepEqual(g.route.openRegions(),[branch]);
   // the branch closes after J; pushing back toward the branch stays in joinA
   g=autoUntil(SEED[choice],g=>g.route.region==='joinA'&&g.route.closed.includes(branch));const back=c.corridors[branch].points[c.corridors[branch].points.length-2];
-  worst=-Infinity;for(let i=0;i<250;i++){tick(g,toward(g,back));worst=Math.max(worst,corridorExcess(c.corridors.joinA,g.hero.x,g.hero.y,20));}
+  worst=-Infinity;for(let i=0;i<250;i++){tick(g,toward(g,back));worst=Math.max(worst,corridorExcess(c.corridors.joinA,g.hero.x,g.hero.y,20)-c.corridors.joinA.margin);}
   assert(worst<=1e-6,'pushing back toward the branch left joinA by '+worst);
   assert.deepEqual(g.route.openRegions(),['joinA']);}
 });
@@ -233,4 +235,78 @@ test('1b: chapter 1 event clock is "started" (design 2026-11-30): it keeps count
  tick(g,AUTO);assert(st.activeTime>prev,'still counting inside');
  let k=0;while(st.state==='running'&&k++<2000)tick(g,AUTO);assert.equal(st.state,'done');assert.equal(g.route.flaskBonus,4);
  for(let k=0;k<20000&&g.status==='playing';k++)tick(g,AUTO);assert.equal(g.status,'won');assert(Math.abs(st.doneAt!-st.startedAt!-11.98)<.02+1e-9);
+});
+
+// ---- map collision plan 2 (maintenance/chapter1-map-collision-20261130): walk band = dirt + margin, props block ----
+const K=(x:number,z:number)=>{const o=CHAPTER1_DEF.tiles[0].origin_m!;return {x:(o[0]+x)*100,y:5000+(o[1]+z)*100};};
+test('2안: manual play walks past the dirt into the margin (ridge 1.9 + 1.5 m); AUTO keeps the dirt centerline',()=>{
+ const c=chapterOne(),S=c.tiles.A.markers.S,P1=c.tiles.A.markers.P1,dx=P1.x-S.x,dy=P1.y-S.y,l=Math.hypot(dx,dy);
+ const g=new ChapterRunEngine(111,SEED[1]);tick(g,{x:0,y:0,auto:false,readyTile:'A'});
+ for(let i=0;i<200;i++){tick(g,{x:-dy/l,y:dx/l,auto:false,readyTile:'A'});assert(g.field.walk.excess(g.hero.x,g.hero.y,20)<=1e-6);}
+ const off=segmentDistance(g.hero,S,P1);assert(off>c.corridors.ridge.halfWidth-20+100,'past the dirt edge: '+off);
+ assert(off<=c.corridors.ridge.halfWidth+c.corridors.ridge.margin-20+1e-6,'not past the margin: '+off);
+ assert(off>=c.corridors.ridge.halfWidth+c.corridors.ridge.margin-20-8,'reaches the margin edge: '+off);
+ // the ridge margin is clipped to tile X >= 37 (dry east bank at S): the other side stops at X 37
+ const g2=new ChapterRunEngine(111,SEED[1]);tick(g2,{x:0,y:0,auto:false,readyTile:'A'});for(let i=0;i<200;i++)tick(g2,{x:dy/l,y:-dx/l,auto:false,readyTile:'A'});
+ assert(g2.hero.x>=K(37,0).x-1e-6&&g2.hero.x<K(37,0).x+8,'stops at the X 37 clip: '+g2.hero.x);
+});
+
+test('2안: a prop in the margin blocks the body (shrub csv-20 by P1, fence rail csv-3 by W0)',()=>{
+ const sh=K(45.37,40.02);let g=autoUntil(SEED[1],g=>g.route.packs.P1==='cleared'&&!g.hero.motion);let min=Infinity;
+ for(let i=0;i<300;i++){tick(g,toward(g,sh));min=Math.min(min,dist(g.hero,sh));assert(g.field.walk.excess(g.hero.x,g.hero.y,20)<=1e-6);}
+ assert(min>=90+20-1e-6&&min<90+20+8,'stops at the shrub (0.9 m + body 0.2 m): '+min);
+ // a2: past W0's north side the hero walks in the margin south into the csv-3 rail (circle chain r 0.15 m)
+ g=autoUntil(SEED[2],g=>g.route.region==='a2'&&g.route.closed.includes('ridge')&&!g.hero.motion);const W=K(55,31);for(let i=0;i<200;i++)tick(g,toward(g,W));
+ const a=K(54.66,26.78),b=K(54.54,28.98),c=chapterOne();min=Infinity;let marginTicks=0;
+ for(let i=0;i<300;i++){tick(g,toward(g,K(54.6,27.9)));min=Math.min(min,segmentDistance(g.hero,a,b));if(corridorExcess(c.corridors.a2,g.hero.x,g.hero.y,20)>0)marginTicks++;}
+ assert(min>=15+20-1e-6&&min<15+20+8,'stops at the rail: '+min);assert(marginTicks>0,'reached the rail through the margin');
+});
+
+test('2안: no margin within 6.5 m of F (inclusive): the dirt is the edge there, the margin starts past the cut',()=>{
+ const c=chapterOne(),F=c.tiles.A.markers.F,P2=c.tiles.A.markers.P2,g=new ChapterRunEngine(111,SEED[1]),w=g.field.walk;
+ const dx=P2.x-F.x,dy=P2.y-F.y,l=Math.hypot(dx,dy),n={x:-dy/l,y:dx/l};
+ // a point 0.5 m past the ridge dirt (body included): outside the walk band at 5 m from F, inside at 8 m
+ const at=(s:number,off:number)=>({x:F.x+dx/l*s+n.x*off,y:F.y+dy/l*s+n.y*off}),edge=c.corridors.ridge.halfWidth-20+50;
+ for(const sgn of [1,-1]){const p5=at(500,sgn*edge),p8=at(800,sgn*edge);
+  assert(w.excess(p5.x,p5.y,20)>0,'5 m from F: no margin ('+sgn+')');assert(w.baseExcess(p5.x,p5.y,20)>0);
+  assert(w.excess(p8.x,p8.y,20)<=0,'8 m from F: margin ('+sgn+')');}
+ // the cut is inclusive: a point exactly 6.5 m from F has no margin
+ const q=at(Math.sqrt(650*650-edge*edge),edge);assert(Math.abs(dist(q,F)-650)<1e-6);assert(w.excess(q.x,q.y,20)>0);
+ // by hand near F: the stick pushed sideways stays on the dirt inside the cut
+ const h=autoUntil(SEED[1],g=>g.route.packs.P2==='cleared'&&dist(g.hero,F)<300&&!g.hero.motion);
+ for(let i=0;i<150;i++){tick(h,{x:n.x,y:n.y,auto:false,readyTile:'A'});if(h.phase==='fork')break;if(dist(h.hero,F)<600)assert(corridorExcess(c.corridors.ridge,h.hero.x,h.hero.y,20)<=1e-6);}
+});
+
+test('2안: the margin never leads into a closed (or not yet picked) branch: every margin-only point belongs to an open region',()=>{
+ const c=chapterOne(),tileRegions=['ridge','a1','a2','a3','joinA'],b=c.tiles.A.bounds!;
+ const check=(g:ChapterRunEngine,what:string)=>{const w=g.field.walk,open=g.route.openRegions();let marginOnly=0;
+  for(let x=b.minX;x<=b.maxX;x+=25)for(let y=b.minY;y<=b.maxY;y+=25){if(w.excess(x,y,20)>0||w.baseExcess(x,y,20)<=0)continue;marginOnly++;
+   // a margin point may touch a closed band only where an open band is at least as deep (the base bands meet at F and J)
+   const deepest=Math.min(...open.map(r=>corridorExcess(c.corridors[r],x,y,0)));
+   for(const r of tileRegions)if(!open.includes(r))assert(corridorExcess(c.corridors[r],x,y,0)>deepest,what+': margin point in the base band of '+r);
+   const own=tileRegions.reduce((a,r)=>corridorExcess(c.corridors[r],x,y,0)<corridorExcess(c.corridors[a],x,y,0)?r:a);assert(open.includes(own),what+': owner '+own);}
+  return marginOnly;};
+ // before the pick (ridge only), right after the pick (ridge kept until past F), after the ridge closed
+ const n0=check(new ChapterRunEngine(111,SEED[1]),'ridge only');assert(n0>1000,'margin points '+n0);
+ for(const choice of [1,2,3] as const){const branch=['a1','a2','a3'][choice-1];
+  check(autoUntil(SEED[choice],g=>g.route.region===branch),branch+' picked');check(autoUntil(SEED[choice],g=>g.route.closed.includes('ridge')),branch+' ridge closed');}
+ // dynamic: after the pick, pushing into each closed branch reaches no farther than with the margins off (base bands only)
+ const noMargin=JSON.parse(JSON.stringify(CHAPTER1_DEF));for(const k of Object.keys(noMargin.tiles[0].walk.margin_m))noMargin.tiles[0].walk.margin_m[k]=0;
+ const flat=compileChapter(noMargin);
+ const reach=(chapter:any,choice:number,other:string)=>{const g=new ChapterRunEngine(111,SEED[choice],chapter),branch=['a1','a2','a3'][choice-1];
+  for(let t=0;t<20000&&!(g.route.region===branch&&g.route.closed.includes('ridge')&&!g.hero.motion);t++)tick(g,AUTO);
+  const pts=chapter.corridors[other].points,tgt=pts[1];let far=0;
+  for(let i=0;i<600;i++){tick(g,toward(g,tgt));if(corridorExcess(chapter.corridors[other],g.hero.x,g.hero.y,0)<=0)far=Math.max(far,project(pts,g.hero).s);}return far;};
+ const rows:any[]=[];
+ for(const choice of [1,2,3]){for(const other of ['a1','a2','a3'].filter((_,i)=>i!==choice-1)){const m=reach(c,choice,other),f=reach(flat,choice,other);rows.push({choice,into:other,margin_m:m/100,base_m:f/100});
+  assert(m<=f+8,`choice ${choice} into ${other}: ${m} with margins vs ${f} without`);assert(m<=c.forks.A.radius+c.corridors[other].halfWidth,`choice ${choice} into ${other}: ${m}`);}}
+ console.log(JSON.stringify({closedBranchReach:rows}));
+});
+
+test('2안: the tile map carries the walk margins, the fork cut and the scenery edits for Unity (sent once per tile)',()=>{
+ const g=new ChapterRunEngine(111,SEED[1]),map:any=g.map,c=chapterOne();
+ assert.deepEqual(map.corridors.map((k:any)=>[k.region,k.halfWidth,k.margin]),[['ridge',190,150],['a1',160,120],['a2',185,150],['a3',170,130],['joinA',220,80]]);
+ assert.deepEqual(map.marginCuts,[{...c.tiles.A.markers.F,radius:650}]);
+ assert.deepEqual([map.dressing.hide.length,map.dressing.move.length,map.dressing.groundDecor.length,map.dressing.gates.length],[28,7,5,4]);
+ assert.equal(map.obstacles.length,c.tiles.A.obstacles.length);assert.equal(map.obstacles.filter((o:any)=>o.height!==undefined).length,c.def.tiles[0].props.length);
 });
