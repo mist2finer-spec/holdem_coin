@@ -64,7 +64,11 @@ function mountBossDigest(setup:(g:any)=>void=()=>{}){
 // none of these runs. First sampled difference: tick 330 (the key); behaviour from tick 340 arena / 350 mount zone 10 / 360 kit boss /
 // 300 wide (drops that bounced off boulders or zone-9 trees now end there). two rooms: key only.
 // arena 788414fb -> bc58a1bc, two rooms e6cd1c00 -> d6911147, mount zone 10 (and legacy) f554ff26 -> 17ca8691.
-const GOLDEN={arena:'bc58a1bc092c8818ef2e20f4e424c66db2262d567aed1a0e078ed821a13cef67',rooms:'d69111476e96744cb886afc6e2ca7f55ed443e48f01049dad9fb2b1428b1cc6a',mount9:'17ca86914cb49250a7d20b6237cccdc27ff5a250ad5d55d8469c4ba3ff4b225a'};
+// hp-beam (2026-11-30, maintenance/phone-feedback-20261130/work-hp-beam: record.mts head|oldhp|tree + cmp.cjs + behave.cjs): the hero HP
+// went down (rpg-hero-vitals: practice 10,000, standalone boss 10,000) and the boss hits with it (blast 1,000, beam tick 200, hook 100),
+// and the views add the beam cut key. The tree with only the old HP / hit values (oldhp) prints every HEAD value here except the kit
+// boss; the tree and oldhp have the same positions, actions, mob HP and kills at every sample (only HP numbers differ).
+const GOLDEN={arena:'c265b5d7ad6a80934e67b2c8d3202ac5861e39d26a237727dec142f84b5dcd2f',rooms:'2b0b24f947b86c187a585a5b5588fc41a18f51f42aebe94d911e50486e634915',mount9:'6d27fff8fc8218e628e6ca817db4afa719327fc1f8af029e025df36877857a59'};
 test('1. no kit: the boss engine is tick-for-tick the 1b5675f0 engine (arena, two rooms, mount zone 10)',()=>{
  const a=bossDigest(true),r=bossDigest(false),m=mountBossDigest();
  assert.equal(a.digest,GOLDEN.arena,'arena');assert.equal(r.digest,GOLDEN.rooms,'two rooms');assert.equal(m.digest,GOLDEN.mount9,'mount zone 10');
@@ -226,8 +230,14 @@ test('15. kit boss spacing: the boss keeps walking in until 190 cm x scale (it w
 // rows 4-5 (iai3 saves a press and hands over to iai4 at F(40), iai4 to iai5). A `git archive c31a7635 src` copy prints the old
 // value, the tree prints the new one. ec158bd3 -> 1a113d44 (still won); first difference tick 4133, an iai3 on the boss.
 // projectile-obstacles (2026-11-30, same tools as GOLDEN above): 1a113d44 -> 88a24c5d (still won); first behaviour difference tick 360.
+// hp-beam (2026-11-30, maintenance/phone-feedback-20261130/work-hp-beam: record.mts head|oldhp|tree + cmp.cjs + behave.cjs): the hero HP
+// went down (rpg-hero-vitals: practice 10,000, standalone boss 10,000) and the boss hits with it (blast 1,000, beam tick 200, hook 100),
+// and the views add the beam cut key. The tree with only the old HP / hit values (oldhp) prints every HEAD value here except the kit
+// boss; the tree and oldhp have the same positions, actions, mob HP and kills at every sample (only HP numbers differ).
+// kit boss: oldhp 88a24c5d -> 9c9f768e from the beam cut alone (first difference tick 750: the line beam, cut at 660 cm by the
+// boulder ring, reaches the hero 333 cm out .02 s later while its front grows, one 2,000 tick less); tree 85846ea9 (same play as oldhp).
 test('16. kit zone-10 boss golden (3.2 m hitbox, rune beams)',()=>{
- const r=mountBossDigest(g=>{g.heroKit=PINK_IAI;});assert.equal(r.status,'won');assert.equal(r.digest,'88a24c5d148934ec825159009d9abcaeb859316bded7860c5219731c36edac7c');
+ const r=mountBossDigest(g=>{g.heroKit=PINK_IAI;});assert.equal(r.status,'won');assert.equal(r.digest,'85846ea92721fde9cf81b94b360acab5babb8510fd758d680e642eb0520b636e');
 });
 // Brief 4 (2026-11-22, user: "make the boss's movement range smaller"; boss-beam-camera-20261122/v4): the kit boss walks only inside a
 // small circle around the arena centre (KIT_BOSS_LEASH). A hero beyond it: the boss stops at the edge and waits facing the hero; the

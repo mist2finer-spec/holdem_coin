@@ -62,16 +62,30 @@ namespace IslandGame.Tests {
    Assert.IsTrue(a.occluderFade.isSupported);Assert.IsTrue(a.dust.isSupported);
    var cel=Shader.Find("LocalRev2/Cel");Assert.IsNotNull(cel);var m=new Material(cel);
    try{Assert.GreaterOrEqual(m.FindPass("ShadowCaster"),0,"the hero casts a shadow");}finally{Object.DestroyImmediate(m);}
-   var lm=new Material(Shader.Find("Island/Source/Leaf"));
-   try{Assert.IsTrue(lm.HasProperty(OccluderFadeMaterials.FadeId));}finally{Object.DestroyImmediate(lm);}
+   foreach(var twin in new[]{a.occluderFade,a.occluderLeaf}){
+    Assert.IsNotNull(twin);Assert.IsTrue(twin.isSupported,twin.name);var t=new Material(twin);
+    try{
+     Assert.AreEqual((int)RenderQueue.Transparent,t.renderQueue,"translucent while faded");
+     Assert.GreaterOrEqual(t.FindPass("OccluderDepth"),0,"depth pre-pass keeps inner leaves from stacking");
+     Assert.GreaterOrEqual(t.FindPass("ShadowCaster"),0,"the faded prop keeps its shadow");
+     Assert.IsTrue(t.HasProperty(OccluderFadeMaterials.FadeId)&&t.HasProperty(OccluderFadeMaterials.AlphaId));
+    }finally{Object.DestroyImmediate(t);}
+   }
+   Assert.AreEqual(Shader.Find("Island/Source/Leaf"),a.leaf);
   }
-  [Test] public void Lit_prop_gets_a_cached_fade_copy_and_fadeable_shaders_are_kept(){
-   var fade=new OccluderFadeMaterials(FieldFeelAssets.Load().occluderFade);var lit=new Material(Shader.Find("Universal Render Pipeline/Lit"));
-   lit.EnableKeyword("_ALPHATEST_ON");lit.SetFloat("_Cutoff",.4f);var leaf=new Material(Shader.Find("Island/Source/Leaf"));
+  // FIX (user 2026-11-30): faded props swap to translucent copies (no dither); a leaf keeps all its values on the twin shader.
+  [Test] public void Faded_props_get_cached_translucent_copies(){
+   var a=FieldFeelAssets.Load();var fade=new OccluderFadeMaterials(a.occluderFade,a.leaf,a.occluderLeaf);
+   var lit=new Material(Shader.Find("Universal Render Pipeline/Lit"));lit.EnableKeyword("_ALPHATEST_ON");lit.SetFloat("_Cutoff",.4f);
+   var leaf=new Material(a.leaf);var green=new Color(.2f,.5f,.1f,1);leaf.SetColor("_LeafColor",green);leaf.SetFloat("_CutOff",.27f);
    try{
     var copy=fade.Faded(lit);Assert.AreNotSame(lit,copy);Assert.AreSame(copy,fade.Faded(lit));
     Assert.AreEqual(1,copy.GetFloat("_AlphaClip"));Assert.AreEqual(.4f,copy.GetFloat("_Cutoff"),1e-5f);
-    Assert.AreSame(leaf,fade.Faded(leaf));Assert.AreEqual(1,fade.Copies);
+    Assert.AreEqual(OccluderFadeTiming.Alpha,copy.GetFloat(OccluderFadeMaterials.AlphaId),1e-5f);
+    var twin=fade.Faded(leaf);Assert.AreSame(a.occluderLeaf,twin.shader);Assert.AreEqual((int)RenderQueue.Transparent,twin.renderQueue);
+    Assert.AreEqual(green,twin.GetColor("_LeafColor"));Assert.AreEqual(.27f,twin.GetFloat("_CutOff"),1e-5f);
+    Assert.AreEqual(OccluderFadeTiming.Alpha,twin.GetFloat(OccluderFadeMaterials.AlphaId),1e-5f);
+    Assert.AreSame(a.leaf,leaf.shader,"the source leaf stays solid");Assert.AreEqual(2,fade.Copies);
    }finally{foreach(var m in new[]{lit,leaf})Object.DestroyImmediate(m);fade.Dispose();}
   }
   // FIX (TD review 2026-11-30): the fade keeps another system's block and only clears a block it started.

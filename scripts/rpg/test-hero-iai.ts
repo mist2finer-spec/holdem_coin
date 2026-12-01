@@ -70,8 +70,12 @@ function noKitWide(){
 // prints the same digests as the tree, so the other parts (heights ignored, ball wall cut at launch, box pre-test, aim in sight) change
 // none of these runs. First sampled difference: tick 330 (the key); behaviour from tick 340 arena / 350 mount zone 10 / 360 kit boss /
 // 300 wide (drops that bounced off boulders or zone-9 trees now end there). two rooms: key only. wide acb45061 -> 7c20f128.
-const GOLDEN={plain:'e3c9031d5608cc98809cb75f14c1862e5615800a4f0e78970373a257ab03a003',source:'7c47f953c1297897ffbd0f1c67eb990d202e8d01d3b548f6675ce7e4eaf0db18',
- wide:'7c20f1283d5e24eb66338a699c7e6781a79b7161dd13aa90db2bc8b2b20ceae6'};
+// hp-beam (2026-11-30, maintenance/phone-feedback-20261130/work-hp-beam: record.mts head|oldhp|tree + cmp.cjs + behave.cjs): the hero HP
+// went down (rpg-hero-vitals: practice 10,000, standalone boss 10,000) and the boss hits with it (blast 1,000, beam tick 200, hook 100),
+// and the views add the beam cut key. The tree with only the old HP / hit values (oldhp) prints every HEAD value here except the kit
+// boss; the tree and oldhp have the same positions, actions, mob HP and kills at every sample (only HP numbers differ).
+const GOLDEN={plain:'9c614c72c6c5bbf8f6de09f4bee265c027d3d136da6c572325ae4b0bbe7a0d61',source:'5e0e49c8a5aeac98b4d7f4cada0888c7417f7c58d025256edb46fb67ad93763c',
+ wide:'e86a0a9201c4bc07879925df125d2aeb165d5635b4178da5f2b4299d91843aff'};
 test('no kit: the engine is tick-for-tick the pre-kit engine (golden digest of 6000 ticks)',()=>{
  assert.equal(noKitDigest(),GOLDEN.plain,'default traversal');assert.equal(noKitDigest(p),GOLDEN.source,'source-run-v2');
  const g:any=new MountSundayEngine(111,p);assert.equal(g.heroKit,undefined);assert.equal('heroKit' in g.view(),false);
@@ -113,7 +117,11 @@ function kitNoSkillDigest(){
 // rows 4-5 (iai3 saves a press and hands over to iai4 at F(40), iai4 to iai5). A `git archive c31a7635 src` copy prints the old
 // value, the tree prints the new one. a7539bd3 (room 3, kills 90) -> e782bafa (room 2, kills 90); first difference tick 208,
 // an iai3 that now saves the 41-tick press (the longer chain spends the 6000 ticks in fewer rooms).
-const KIT_GOLDEN={noSkills:'e782bafaa8f0b83a373145a0da2291a6e7e25a4a36baa1fcc69b66e10a287740'};
+// hp-beam (2026-11-30, maintenance/phone-feedback-20261130/work-hp-beam: record.mts head|oldhp|tree + cmp.cjs + behave.cjs): the hero HP
+// went down (rpg-hero-vitals: practice 10,000, standalone boss 10,000) and the boss hits with it (blast 1,000, beam tick 200, hook 100),
+// and the views add the beam cut key. The tree with only the old HP / hit values (oldhp) prints every HEAD value here except the kit
+// boss; the tree and oldhp have the same positions, actions, mob HP and kills at every sample (only HP numbers differ).
+const KIT_GOLDEN={noSkills:'b920a13fd4fdeeb181bae65d2dc2df8a99f72ae9adc27a9852c95989c96ca80e'};
 test('kit on, no skill presses: the kit path is the recorded one (kit golden digest of 6000 ticks)',()=>{
  const k=kitNoSkillDigest();assert.equal(k.room,2);assert.equal(k.kills,90);assert.equal(k.digest,KIT_GOLDEN.noSkills);
 });

@@ -16,9 +16,12 @@ function tick(g:ChapterRunEngine,input:Input,commands:any[]=[]){g.acceptClientHi
 const firstChoice=(seed:number)=>Math.min(2,Math.floor(forkRandom(forkSeedState(seed)).value*3))+1;
 const SEED:Record<number,number>={};for(let s=1;Object.keys(SEED).length<3;s++)SEED[firstChoice(s)]??=s;
 const dist=(a:{x:number;y:number},b:{x:number;y:number})=>Math.hypot(a.x-b.x,a.y-b.y);
+// The route tests drive AUTO without skills (the Unity boot turns AUTO skills on), which loses 910-1155 HP over the trial: more than
+// the trial hero has (HERO_VITALS.chapterHP, set for the skill AUTO run). They test the route, not survival, so the hero gets 100,000.
+function chapterRun(seed:number,forkSeed?:number,chapter?:any){const g=forkSeed===undefined?new ChapterRunEngine(seed):new ChapterRunEngine(seed,forkSeed,chapter);g.hero.hp=g.hero.maxHP=100000;return g;}
 // AUTO from boot to the end, checking the walkable invariant every tick.
 function autoRun(seed:number,traversal=false,watch?:(g:ChapterRunEngine,t:number)=>void){
- const g=new ChapterRunEngine(111,seed);if(traversal)g.traversal=SOURCE_TRAVERSAL;let t=0,heroOut=0,mobOut=0;
+ const g=chapterRun(111,seed);if(traversal)g.traversal=SOURCE_TRAVERSAL;let t=0,heroOut=0,mobOut=0;
  for(;t<20000&&g.status==='playing';t++){tick(g,AUTO);if(g.field.walk.excess(g.hero.x,g.hero.y,20)>1e-6)heroOut++;
   for(const m of g.field.mobs)if(!m.dormant&&m.hp>0&&g.field.walk.excess(m.x,m.y,m.radius)>1e-6)mobOut++;watch?.(g,t);}
  return {g,t,heroOut,mobOut};
@@ -39,7 +42,7 @@ test('1b-1: AUTO finishes the A trial on all three branches (fork seeds give 1, 
 });
 
 // Runs AUTO until `until` holds, then returns the engine (for the manual tests).
-function autoUntil(seed:number,until:(g:ChapterRunEngine)=>boolean,limit=20000){const g=new ChapterRunEngine(111,seed);for(let t=0;t<limit&&g.status==='playing'&&!until(g);t++)tick(g,AUTO);assert(until(g),'condition not reached');return g;}
+function autoUntil(seed:number,until:(g:ChapterRunEngine)=>boolean,limit=20000){const g=chapterRun(111,seed);for(let t=0;t<limit&&g.status==='playing'&&!until(g);t++)tick(g,AUTO);assert(until(g),'condition not reached');return g;}
 const toward=(g:ChapterRunEngine,p:{x:number;y:number}):Input=>{const d=dist(g.hero,p)||1;return {x:(p.x-g.hero.x)/d,y:(p.y-g.hero.y)/d,auto:false,readyTile:'A'};};
 
 test('1b-2: manual {fork:n} picks the branch; the hold refuses other input; no random drawn; old ids and bad numbers refused',()=>{
@@ -90,7 +93,7 @@ test('1b-4: the packs of the branches not taken stay dormant to the end and neve
 test('1b-5: the "inside" event clock (data option): 12 s of active time, pause and stepping out do not count, AUTO stands on the mark',async()=>{
  const {compileChapter}=await import('../../src/lib/chapter/chapter-data');const d=JSON.parse(JSON.stringify(CHAPTER1_DEF));d.events[0].clock='inside';
  const c=compileChapter(d),E=c.events['a2-brace'];
- const g=new ChapterRunEngine(111,SEED[2],c);for(let t=0;t<20000&&g.route.events['a2-brace'].state!=='running';t++)tick(g,AUTO);const st=g.route.events['a2-brace'];
+ const g=chapterRun(111,SEED[2],c);for(let t=0;t<20000&&g.route.events['a2-brace'].state!=='running';t++)tick(g,AUTO);const st=g.route.events['a2-brace'];
  assert.equal(g.phase,'event');assert.equal((g.view() as any).objective.kind,'event');assert(st.activeTime>0&&st.activeTime<=.02+1e-9);
  // 100 paused ticks: no time
  const t0=g.field.elapsed,a0=st.activeTime;for(let i=0;i<100;i++)tick(g,{...AUTO,paused:true},[{attack:true}]);assert.equal(g.field.elapsed,t0);assert.equal(st.activeTime,a0);
@@ -104,13 +107,13 @@ test('1b-5: the "inside" event clock (data option): 12 s of active time, pause a
  for(let k=0;k<20000&&g.status==='playing';k++)tick(g,AUTO);assert.equal(g.status,'won');assert.equal(g.route.packs.P3b,'cleared');
 });
 
-const digest=(seed:number,traversal=false)=>{const h=createHash('sha256');const g=new ChapterRunEngine(111,seed);if(traversal)g.traversal=SOURCE_TRAVERSAL;
+const digest=(seed:number,traversal=false)=>{const h=createHash('sha256');const g=chapterRun(111,seed);if(traversal)g.traversal=SOURCE_TRAVERSAL;
  for(let t=0;t<20000&&g.status==='playing';t++){tick(g,AUTO,t%97===13?[{dash:true}]:t%61===7?[{attack:true}]:[]);h.update(JSON.stringify(g.view()));}return h.digest('hex');};
 test('1b-6: same seed -> same snapshot digest; another fork seed -> another route',()=>{
  for(const choice of [1,2,3]){assert.equal(digest(SEED[choice]),digest(SEED[choice]));}
  assert.notEqual(digest(SEED[1]),digest(SEED[2]));
  // no Math.random / Date in the chapter modules
- const g1=new ChapterRunEngine(111,SEED[1]),orig=Math.random;let used=false;Math.random=()=>{used=true;return orig();};
+ const g1=chapterRun(111,SEED[1]),orig=Math.random;let used=false;Math.random=()=>{used=true;return orig();};
  try{for(let t=0;t<3000&&g1.status==='playing';t++)tick(g1,AUTO);}finally{Math.random=orig;}assert.equal(used,false);
 });
 
@@ -163,7 +166,7 @@ test('1b-9: dash and the instant cut work on the plane (both axes), with their o
 });
 
 test('1b: loading waits for readyTile, the snapshot carries the chapter keys and no 10-zone keys',()=>{
- const g=new ChapterRunEngine(111,SEED[1]);let v:any=g.view();assert.equal(v.phase,'loading');
+ const g=chapterRun(111,SEED[1]);let v:any=g.view();assert.equal(v.phase,'loading');
  for(let i=0;i<20;i++)tick(g,{x:0,y:0,auto:true,readyTile:'B'} as any);assert.equal(g.phase,'loading');assert.equal(g.elapsed,0);
  assert.deepEqual(tick(g,{x:0,y:0,auto:true} as any,[{attack:true}]),[false]);
  tick(g,AUTO);v=g.view();assert.equal(v.phase,'combat');assert.equal(v.protocol,CHAPTER_PROTOCOL);assert.equal(v.chapterRun,true);
@@ -180,9 +183,12 @@ test('1b: loading waits for readyTile, the snapshot carries the chapter keys and
 const esbuild=createRequire(process.cwd()+'/mini-services/poker-server/package.json')('esbuild');
 const bundle=esbuild.buildSync({entryPoints:['src/lib/training-client-kernel.ts'],bundle:true,write:false,platform:'browser',format:'iife',target:'es2020',minify:true}).outputFiles[0].text;
 test('1b: training kernel mode:"chapter" runs the same engine (snapshot = engine view), map once, other modes still boot',()=>{
- const c:any=vm.createContext({});vm.runInContext(bundle,c);const boot={mode:'chapter',seed:111,forkSeed:SEED[2],traversalProfile:'source-run-v2',kitTempo:1};
+ // AUTO with skills, as the Unity boot (the trial hero's HP is set for that run, HERO_VITALS.chapterHP): the same practice skills
+ // on both sides (kernel profile = the engine fields below).
+ const ids=['spark','frostshot','lightningball','arcdischarge','',''],skills=ids.map(a=>({activeId:a,enabled:!!a,supportIds:[]}));
+ const c:any=vm.createContext({});vm.runInContext(bundle,c);const boot={mode:'chapter',seed:111,forkSeed:SEED[2],traversalProfile:'source-run-v2',kitTempo:1,autoSkills:true,build:{skills}};
  const first=JSON.parse(c.stageInitialize(JSON.stringify(boot)));assert.equal(first.protocol,CHAPTER_PROTOCOL);assert(first.map&&first.map.chapterTile==='A');assert.equal(first.traversalProfile,'source-run-v2');
- const g=new ChapterRunEngine(111,SEED[2]);g.traversal=SOURCE_TRAVERSAL;g.setKitTempo(1);let maps=0;
+ const g=new ChapterRunEngine(111,SEED[2]);g.traversal=SOURCE_TRAVERSAL;g.setKitTempo(1);g.autoSkills=true;g.skillIds=ids;g.skillEnabled=ids.map(a=>!!a);g.skillSupportCounts=ids.map(()=>0);let maps=0;
  for(let t=0;t<20000&&g.status==='playing';t++){const commands=t%89===3?[{dash:true}]:[];tick(g,AUTO,commands);const s=JSON.parse(c.stageAdvance(JSON.stringify({steps:1,input:AUTO,commands,snapshot:true})));if(s.map)maps++;
   if(t%50===0||g.status!=='playing'){const v=JSON.parse(JSON.stringify(g.view()));for(const k of Object.keys(v))assert.deepEqual(s[k],v[k],k+' @'+t);}}
  assert.equal(g.status,'won');assert.equal(maps,0);
@@ -206,7 +212,7 @@ test('1b-5b: a pack activates only after its `after` steps (P2 after P1, P3b aft
 
 // ---- TD review 1a/1b (TD_REVIEW_1AB_KO.md M1, M2, event clock field) ----
 test('1b (M1): one hero radius: chapter heroRadius_m = the field hero = MOUNT_RULES.heroRadius (kit and dash tuning)',async()=>{
- const {MOUNT_RULES}=await import('../../src/lib/rpg-mount-sunday-engine');const c=chapterOne(),g=new ChapterRunEngine(111,1);
+ const {MOUNT_RULES}=await import('../../src/lib/rpg-mount-sunday-engine');const c=chapterOne(),g=chapterRun(111,1);
  assert.equal(c.heroRadius,CHAPTER1_DEF.heroRadius_m*100);assert.equal(c.heroRadius,MOUNT_RULES.heroRadius);assert.equal(g.field.heroRadius,c.heroRadius);
  // mob bodies are data too (design mob_body_sizes 2026-11-30): small 0.29 m, large / elite 0.43 m diameter
  assert.deepEqual(c.mobRadius,{small:14.5,large:21.5,elite:21.5});assert.deepEqual(CHAPTER1_DEF.mobRadius_m,{small:.145,large:.215,elite:.215});
@@ -222,7 +228,7 @@ test('1b (M2): every ticket pays whole xp and gold (rounded once in regionReward
 
 test('1b: chapter 1 event clock is "started" (design 2026-11-30): it keeps counting outside the circle, pause excluded (1b-5)',()=>{
  const c=chapterOne(),E=c.events['a2-brace'];assert.equal(E.clock,'started');
- const g=new ChapterRunEngine(111,SEED[2],c);for(let t=0;t<20000&&g.route.events['a2-brace'].state!=='running';t++)tick(g,AUTO);
+ const g=chapterRun(111,SEED[2],c);for(let t=0;t<20000&&g.route.events['a2-brace'].state!=='running';t++)tick(g,AUTO);
  const st=g.route.events['a2-brace'];assert.equal(st.state,'running');const out={x:E.at.x-1000,y:E.at.y};
  assert.equal(g.phase,'event');assert.equal((g.view() as any).objective.kind,'event');
  let i=0;while(dist(g.hero,E.at)<=E.radius+1&&i++<200)tick(g,toward(g,out));const a1=st.activeTime;for(let k=0;k<50;k++)tick(g,toward(g,out));
@@ -241,13 +247,13 @@ test('1b: chapter 1 event clock is "started" (design 2026-11-30): it keeps count
 const K=(x:number,z:number)=>{const o=CHAPTER1_DEF.tiles[0].origin_m!;return {x:(o[0]+x)*100,y:5000+(o[1]+z)*100};};
 test('2안: manual play walks past the dirt into the margin (ridge 1.9 + 1.5 m); AUTO keeps the dirt centerline',()=>{
  const c=chapterOne(),S=c.tiles.A.markers.S,P1=c.tiles.A.markers.P1,dx=P1.x-S.x,dy=P1.y-S.y,l=Math.hypot(dx,dy);
- const g=new ChapterRunEngine(111,SEED[1]);tick(g,{x:0,y:0,auto:false,readyTile:'A'});
+ const g=chapterRun(111,SEED[1]);tick(g,{x:0,y:0,auto:false,readyTile:'A'});
  for(let i=0;i<200;i++){tick(g,{x:-dy/l,y:dx/l,auto:false,readyTile:'A'});assert(g.field.walk.excess(g.hero.x,g.hero.y,20)<=1e-6);}
  const off=segmentDistance(g.hero,S,P1);assert(off>c.corridors.ridge.halfWidth-20+100,'past the dirt edge: '+off);
  assert(off<=c.corridors.ridge.halfWidth+c.corridors.ridge.margin-20+1e-6,'not past the margin: '+off);
  assert(off>=c.corridors.ridge.halfWidth+c.corridors.ridge.margin-20-8,'reaches the margin edge: '+off);
  // the ridge margin is clipped to tile X >= 37 (dry east bank at S): the other side stops at X 37
- const g2=new ChapterRunEngine(111,SEED[1]);tick(g2,{x:0,y:0,auto:false,readyTile:'A'});for(let i=0;i<200;i++)tick(g2,{x:dy/l,y:-dx/l,auto:false,readyTile:'A'});
+ const g2=chapterRun(111,SEED[1]);tick(g2,{x:0,y:0,auto:false,readyTile:'A'});for(let i=0;i<200;i++)tick(g2,{x:dy/l,y:-dx/l,auto:false,readyTile:'A'});
  assert(g2.hero.x>=K(37,0).x-1e-6&&g2.hero.x<K(37,0).x+8,'stops at the X 37 clip: '+g2.hero.x);
 });
 
@@ -263,7 +269,7 @@ test('2안: a prop in the margin blocks the body (shrub csv-20 by P1, fence rail
 });
 
 test('2안: no margin within 6.5 m of F (inclusive): the dirt is the edge there, the margin starts past the cut',()=>{
- const c=chapterOne(),F=c.tiles.A.markers.F,P2=c.tiles.A.markers.P2,g=new ChapterRunEngine(111,SEED[1]),w=g.field.walk;
+ const c=chapterOne(),F=c.tiles.A.markers.F,P2=c.tiles.A.markers.P2,g=chapterRun(111,SEED[1]),w=g.field.walk;
  const dx=P2.x-F.x,dy=P2.y-F.y,l=Math.hypot(dx,dy),n={x:-dy/l,y:dx/l};
  // a point 0.5 m past the ridge dirt (body included): outside the walk band at 5 m from F, inside at 8 m
  const at=(s:number,off:number)=>({x:F.x+dx/l*s+n.x*off,y:F.y+dy/l*s+n.y*off}),edge=c.corridors.ridge.halfWidth-20+50;
@@ -287,13 +293,13 @@ test('2안: the margin never leads into a closed (or not yet picked) branch: eve
    const own=tileRegions.reduce((a,r)=>corridorExcess(c.corridors[r],x,y,0)<corridorExcess(c.corridors[a],x,y,0)?r:a);assert(open.includes(own),what+': owner '+own);}
   return marginOnly;};
  // before the pick (ridge only), right after the pick (ridge kept until past F), after the ridge closed
- const n0=check(new ChapterRunEngine(111,SEED[1]),'ridge only');assert(n0>1000,'margin points '+n0);
+ const n0=check(chapterRun(111,SEED[1]),'ridge only');assert(n0>1000,'margin points '+n0);
  for(const choice of [1,2,3] as const){const branch=['a1','a2','a3'][choice-1];
   check(autoUntil(SEED[choice],g=>g.route.region===branch),branch+' picked');check(autoUntil(SEED[choice],g=>g.route.closed.includes('ridge')),branch+' ridge closed');}
  // dynamic: after the pick, pushing into each closed branch reaches no farther than with the margins off (base bands only)
  const noMargin=JSON.parse(JSON.stringify(CHAPTER1_DEF));for(const k of Object.keys(noMargin.tiles[0].walk.margin_m))noMargin.tiles[0].walk.margin_m[k]=0;
  const flat=compileChapter(noMargin);
- const reach=(chapter:any,choice:number,other:string)=>{const g=new ChapterRunEngine(111,SEED[choice],chapter),branch=['a1','a2','a3'][choice-1];
+ const reach=(chapter:any,choice:number,other:string)=>{const g=chapterRun(111,SEED[choice],chapter),branch=['a1','a2','a3'][choice-1];
   for(let t=0;t<20000&&!(g.route.region===branch&&g.route.closed.includes('ridge')&&!g.hero.motion);t++)tick(g,AUTO);
   const pts=chapter.corridors[other].points,tgt=pts[1];let far=0;
   for(let i=0;i<600;i++){tick(g,toward(g,tgt));if(corridorExcess(chapter.corridors[other],g.hero.x,g.hero.y,0)<=0)far=Math.max(far,project(pts,g.hero).s);}return far;};
@@ -304,7 +310,7 @@ test('2안: the margin never leads into a closed (or not yet picked) branch: eve
 });
 
 test('2안: the tile map carries the walk margins, the fork cut and the scenery edits for Unity (sent once per tile)',()=>{
- const g=new ChapterRunEngine(111,SEED[1]),map:any=g.map,c=chapterOne();
+ const g=chapterRun(111,SEED[1]),map:any=g.map,c=chapterOne();
  assert.deepEqual(map.corridors.map((k:any)=>[k.region,k.halfWidth,k.margin]),[['ridge',190,150],['a1',160,120],['a2',185,150],['a3',170,130],['joinA',220,80]]);
  assert.deepEqual(map.marginCuts,[{...c.tiles.A.markers.F,radius:650}]);
  assert.deepEqual([map.dressing.hide.length,map.dressing.move.length,map.dressing.groundDecor.length,map.dressing.gates.length],[28,7,5,4]);

@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {MountSundayEngine} from '../../src/lib/rpg-mount-sunday-engine';
 import {UnityBossEngine,UNITY_BOSS_RULES} from '../../src/lib/rpg-unity-boss-engine';
 import {BOSS_CONTACT} from '../../src/lib/rpg-boss-contact';
-import {BOSS_BEAM_RULES as R,makeBeam,beamPhase,beamAngle,beamContact,beamHalfWidth,beamFront} from '../../src/lib/rpg-boss-beam';
+import {BOSS_BEAM_RULES as R,makeBeam,beamPhase,beamAngle,beamContact,beamHalfWidth,beamFront,beamCut,beamPivot} from '../../src/lib/rpg-boss-beam';
 import {SOURCE_TRAVERSAL as p} from '../../src/lib/rpg-traversal-profile';
 import {PINK_IAI} from '../../src/lib/rpg-hero-kit-iai';
 import zoneTenArena from '../../src/lib/generated/zone-ten-arena.json';
@@ -11,6 +11,7 @@ import '../../src/lib/training-client-kernel';
 // the last-stand ring of 8 turning clockwise on screen. Without a kit nothing changes (test-boss-kit 1-2).
 // Damage while touching (2026-11-23, maintenance/boss-beam-dot-20261123, user: no knockback, HP drains while the beam touches):
 // no knockback, no stagger; one shared tick clock, 2,000 every .1 s (= 20,000/s) while touching a firing beam; dodge = no damage.
+// Hero HP brief (2026-11-30, BRIEF_HP_BEAM_KO.md): the boss hits went down with the hero HP (blast 1,000): 200 every .1 s (2,000/s).
 // The floor blast (warning disc) keeps its knockback / knockdown (user: "the floor attack must still knock down"), test 15.
 const G=globalThis as any;
 const near=(a:number,b:number,tol=1e-6,msg='')=>assert.ok(Math.abs(a-b)<=tol,`${msg} ${a} != ${b} (±${tol})`);
@@ -40,9 +41,9 @@ test('2. judgement: segment-circle, width = the shader core at that distance, no
  // The half width grows along the beam like the painted core (narrow at the seals, about 1 m wide at the end with width 1.4, size .8).
  assert.ok(beamHalfWidth(b,0)<20&&beamHalfWidth(b,R.length)>40&&beamHalfWidth(b,R.length)<50);
 });
-const TICK=R.tick,PER_TICK=UNITY_BOSS_RULES.blastDamage*R.damageScale*R.tick;
-test('3. straight beam: 0 while charging, 2,000 every .1 s while standing in it (20,000/s), no knockback, no stagger, 0 in the fade',()=>{
- near(PER_TICK,2000,1e-9,'2,000 per tick');near(UNITY_BOSS_RULES.blastDamage*R.damageScale,20000,0,'20,000 per second');
+const TICK=R.tick,PER_TICK=UNITY_BOSS_RULES.blastDamage*R.damageScale*R.tick,PER_SECOND=UNITY_BOSS_RULES.blastDamage*R.damageScale;
+test('3. straight beam: 0 while charging, 200 every .1 s while standing in it (2,000/s), no knockback, no stagger, 0 in the fade',()=>{
+ near(PER_TICK,200,1e-9,'200 per tick');near(PER_SECOND,2000,0,'2,000 per second');
  const b=arena();place(b,b.boss.x-500,b.boss.y);b.startBeams('line');const beam=b.beams[0];
  near(beam.angle,Math.PI,1e-9,'aimed at the hero');assert.equal(b.boss.action,'beam');const seen=new Set<number>(),hits:any[]=[];
  while(b.elapsed<beam.fireAt-1e-9){b.step(.02,idle);heroHits(b,seen,hits);place(b,b.boss.x-500,b.boss.y);}
@@ -55,7 +56,7 @@ test('3. straight beam: 0 while charging, 2,000 every .1 s while standing in it 
  for(let i=0;i<hits.length;i++){const h=hits[i];assert.equal(h.value,PER_TICK);assert.equal(h.definitionId,'boss-beam');assert.equal(h.target,'hero');
   if(i)near(h.contactAt-hits[i-1].contactAt,TICK,1e-6,'one tick per .1 s');assert.equal(h.dotId,hits[0].id,'one streak');near(h.dotTotal,PER_TICK*(i+1),1e-9,'running total');}
  const total=hits.reduce((s,h)=>s+h.value,0),dwell=lastIn-first+.02;near(hp0-b.hero.hp,total,1e-9,'HP = the ticks');
- assert.ok(Math.abs(total-dwell*20000)<=PER_TICK+1e-6,`dwell ${dwell.toFixed(2)} s x 20,000 = ${dwell*20000} vs ${total}`);
+ assert.ok(Math.abs(total-dwell*PER_SECOND)<=PER_TICK+1e-6,`dwell ${dwell.toFixed(2)} s x ${PER_SECOND} = ${dwell*PER_SECOND} vs ${total}`);
  assert.deepEqual(b.view().beams.map((v:any)=>[v.kind,v.originX,v.originZ]),[['line',b.boss.x,b.boss.y-LANE]]);
  const n=hits.length;while(b.elapsed<beam.endAt+.05){b.step(.02,idle);heroHits(b,seen,hits);place(b,b.boss.x-500,b.boss.y);}
  assert.equal(hits.length,n,'fade: no damage');assert.equal(b.view().beams.length,0,'gone after the fade');
@@ -90,7 +91,7 @@ test('6. last stand: at <= 25 % HP once, 8 beams 45 deg apart, fire after the ch
  while(b.boss.motion)b.step(.02,idle);b.boss.hp=300;b.bossIdleUntil=b.bossAt=0;let again=false;for(let t=0;t<600;t++){b.step(.02,idle);if(b.boss.motion?.definitionId==='boss-beam-ring')again=true;}
  assert.equal(again,false,'only once');
 });
-test('7. last stand: no hit while charging; riding a turning ring beam = 2,000 every .1 s (no .6 s guard), no knockback',()=>{
+test('7. last stand: no hit while charging; riding a turning ring beam = 200 every .1 s (no .6 s guard), no knockback',()=>{
  assert.equal('invulnerable' in R.ring,false,'the .6 s ring guard is replaced by the tick');
  const b=arena();place(b,b.boss.x-600,b.boss.y);b.startBeams('ring');const r0=b.beams[0],seen=new Set<number>(),hits:any[]=[];
  while(b.elapsed<r0.fireAt-1e-9){b.step(.02,idle);heroHits(b,seen,hits);place(b,b.boss.x-600,b.boss.y);}assert.equal(hits.length,0,'charge: no judgement');
@@ -138,12 +139,12 @@ function drill(mode:'graze'|'stay'|'exit'){
  }
  return {total:hp0-b.hero.hp,ticks:hits.length,dwell:inside*.02,walked,hits,curve};
 }
-test('11. graze / stay / walk out: damage = time touching x 20,000/s (± 1 tick), walking works while touched',()=>{
+test('11. graze / stay / walk out: damage = time touching x 2,000/s (± 1 tick), walking works while touched',()=>{
  const g=drill('graze'),s=drill('stay'),e=drill('exit');
  assert.equal(g.total,PER_TICK,'a graze (one step) = one tick');assert.equal(g.ticks,1);
- for(const [name,r] of [['stay',s],['exit',e]] as const){assert.ok(Math.abs(r.total-r.dwell*20000)<=PER_TICK+1e-6,`${name}: ${r.dwell.toFixed(2)} s touching -> ${r.total}`);
+ for(const [name,r] of [['stay',s],['exit',e]] as const){assert.ok(Math.abs(r.total-r.dwell*PER_SECOND)<=PER_TICK+1e-6,`${name}: ${r.dwell.toFixed(2)} s touching -> ${r.total}`);
   assert.equal(r.hits.reduce((a:number,h:any)=>a+h.value,0),r.total);}
- assert.ok(e.total<s.total&&e.total>=.5*20000-PER_TICK,`exit ${e.total} < stay ${s.total}`);assert.ok(e.walked>50,'walked out');
+ assert.ok(e.total<s.total&&e.total>=.5*PER_SECOND-PER_TICK,`exit ${e.total} < stay ${s.total}`);assert.ok(e.walked>50,'walked out');
  // The numbers the report quotes (old rule: one 20,000 hit + 1.8 s knockback in every case).
  console.log(JSON.stringify({graze:{total:g.total,dwell:g.dwell},stay:{total:s.total,dwell:+s.dwell.toFixed(2)},exit:{total:e.total,dwell:+e.dwell.toFixed(2)}}));
 });
@@ -159,7 +160,7 @@ test('12. touched by the beam: a dodge is taken at once and its invulnerability 
  for(let t=0;t<10;t++){b.step(.02,idle);heroHits(b,seen,hits);}assert.ok(hits.length>n,'ticks again after the roll');
  assert.ok(hits.every((h:any)=>h.value===PER_TICK));
 });
-test('13. overlapping beams: still one tick per .1 s (2,000), not one per beam',()=>{
+test('13. overlapping beams: still one tick per .1 s (200), not one per beam',()=>{
  const b=arena();place(b,b.boss.x-500,b.boss.y);b.startBeams('line');b.startBeams('line');assert.equal(b.beams.length,2);
  const fire=b.beams[0].fireAt,stop=b.beams[0].stopAt,seen=new Set<number>(),hits:any[]=[];
  while(b.elapsed<stop){const before=hits.length;b.step(.02,idle);heroHits(b,seen,hits);place(b,b.boss.x-500,b.boss.y);assert.ok(hits.length-before<=1,'one damage event per step');}
@@ -189,4 +190,46 @@ test('15. floor blast unchanged: knockback, knockdown and get-up with the kit as
   assert.equal(r.motion.kind,'knockback');assert.equal(r.motion.duration,UNITY_BOSS_RULES.knockbackSeconds);near(r.motion.to,260,1,'260 cm');
   assert.deepEqual(r.actions,['knockback','knockdown','getup','stay1']);assert.equal(r.ticks,1);}
  assert.deepEqual(k.motion,o.motion);assert.equal(k.end,o.end);
+});
+// --- rocks stop the beam (2026-11-30, BRIEF_HP_BEAM_KO.md, user: "the rocks will block the boss rune beam") ----------------------------
+// A beam ends at the first obstacle circle its centre line meets (grown by R.block.radius) and, in the zone-10 arena, at the boulder
+// ring line (walking wall + R.block.arenaWall). The view's cut is that length; a hero behind the rock takes nothing.
+// withRock: the zone-10 arena plus one rock (a copy of the obstacle list; the imported arena stays untouched).
+function withRock(b:any,x:number,y:number,radius:number){b.map={...b.map,obstacles:[...b.map.obstacles,{x,y,radius,source:'test rock'}]};}
+function lineHits(heroX:number,rock:boolean){
+ const b=arena();if(rock)withRock(b,b.boss.x-600,b.boss.y,60);place(b,heroX,b.boss.y);b.startBeams('line');const beam=b.beams[0],seen=new Set<number>(),hits:any[]=[];
+ while(b.elapsed<beam.stopAt){b.step(.02,idle);heroHits(b,seen,hits);place(b,heroX,b.boss.y);}
+ return {hits:hits.length,cut:b.view().beams.length?b.view().beams[0].cut:null,b,beam};
+}
+test('17. a rock between the boss and the hero stops the line beam: behind it no damage, in front of it the ticks as before',()=>{
+ const behind=lineHits(3700-800,true),front=lineHits(3700-400,true),open=lineHits(3700-800,false);
+ assert.equal(behind.hits,0,'behind the rock: no tick');assert.ok(front.hits>=15,`in front of the rock: ${front.hits} ticks`);assert.ok(open.hits>=15,`no rock: ${open.hits} ticks`);
+ // cut = pivot (boss x - forward) to the grown rock surface (boss x - 600 + 60 + block radius).
+ const want=600-R.forward-60-R.block.radius;near(beamCut(behind.beam,behind.beam.fireAt+.5,{obstacles:behind.b.map.obstacles}),want,1e-6,'cut to the rock');
+ near(behind.cut,want,1e-6,'view cut');assert.ok(open.cut<R.length,'the open beam still ends at the boulder ring');
+});
+test('18. zone-10 arena: every beam ends at the boulder ring (not through it); the end lies between the boulder faces and centres',()=>{
+ const a:any=zoneTenArena,b=arena();place(b,b.boss.x-600,b.boss.y);b.startBeams('ring');const ring=b.beams;while(b.elapsed<ring[0].fireAt+.5)b.step(.02,idle);
+ const v=b.view().beams,boulder=a.obstacles[0].radius;assert.equal(v.length,8);
+ for(let i=0;i<8;i++){const p=beamPivot(ring[i],b.elapsed),end={x:p.x+Math.cos(p.a)*v[i].cut,y:p.y+Math.sin(p.a)*v[i].cut},r=Math.hypot(end.x-a.center.x,end.y-a.center.y);
+  assert.ok(v[i].cut<R.length,`beam ${i} cut ${v[i].cut}`);assert.ok(r>=a.radius+100-boulder-R.block.radius-1&&r<=a.radius+R.block.arenaWall+1e-6,`beam ${i} ends ${r.toFixed(0)} cm from the centre`);}
+});
+test('19. a turning ring beam is cut again every tick: shorter while it crosses a rock, long again after it',()=>{
+ const b=arena();place(b,b.boss.x-600,b.boss.y);const at=Math.PI-20*Math.PI/180;withRock(b,b.boss.x+Math.cos(at)*400,b.boss.y+Math.sin(at)*400,50);
+ b.startBeams('ring');const r0=b.beams[0];near(r0.angle,Math.PI,1e-9);const cuts:Record<string,number>={};
+ for(const dt of [.3,1,2]){while(b.elapsed<r0.fireAt+dt-1e-9)b.step(.02,idle);cuts[dt]=b.view().beams[0].cut;}
+ // 1 s after the fire beam 0 points at the rock (400 cm from the boss centre = 310 from the pivot, radius 50 + block radius).
+ near(cuts[1],400-R.forward-50-R.block.radius,15,'on the rock');assert.ok(cuts[.3]>800&&cuts[2]>800,`before ${cuts[.3]} / after ${cuts[2]}: the ring line`);
+ // Hero 6 m out on beam 0's line around 1 s after the fire: behind the rock no tick; the same without the rock ticks.
+ const ride=(rock:boolean)=>{const seen=new Set<number>(),hits:any[]=[];const b2=arena();if(rock)withRock(b2,b2.boss.x+Math.cos(at)*400,b2.boss.y+Math.sin(at)*400,50);
+  place(b2,b2.boss.x-600,b2.boss.y);b2.startBeams('ring');const q=b2.beams[0];while(b2.elapsed<q.fireAt+.95)b2.step(.02,idle);for(const f of b2.fx)seen.add(f.id);
+  for(let t=0;t<5;t++){const a=beamAngle(q,b2.elapsed+.02);place(b2,b2.boss.x+Math.cos(a)*600,b2.boss.y+Math.sin(a)*600);b2.step(.02,idle);heroHits(b2,seen,hits);}
+  return hits.filter((h:any)=>h.beamId===q.id).length;};
+ assert.equal(ride(true),0,'behind the rock: beam 0 does not tick');assert.ok(ride(false)>=1,'no rock: beam 0 ticks there');
+});
+test('20. beamCut without blockers is the full length; beamContact without blockers is the old judgement',()=>{
+ const b=makeBeam({id:1,attackId:1,kind:'line',index:0,x:0,y:0,elevation:0,angle:0,at:0}),t=b.fireAt+.5;
+ assert.equal(beamCut(b,t,{obstacles:[]}),R.length);for(const x of [200,900,1700])assert.deepEqual(beamContact(b,t,{x,y:10},HR,{obstacles:[]}),beamContact(b,t,{x,y:10},HR));
+ assert.equal(beamCut(b,t,{obstacles:[{x:500,y:0,radius:40}]}),500-R.forward-40-R.block.radius);
+ assert.equal(beamContact(b,t,{x:900,y:0},HR,{obstacles:[{x:500,y:0,radius:40}]}),null,'behind');assert.ok(beamContact(b,t,{x:300,y:0},HR,{obstacles:[{x:500,y:0,radius:40}]}),'in front');
 });

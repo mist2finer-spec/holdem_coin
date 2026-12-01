@@ -56,7 +56,10 @@ namespace IslandGame.Tests {
     for(int i=0;i<8;i++){var b=(JObject)beams[i];float a=(float)b["angle"]+(float)b["turn"]*1.5f;var dir=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
      var expected=new Vector3((float)b["originX"]/100,(float)b["elevation"]/100+(float)b["height"]/100,(float)b["originZ"]/100)+dir*(float)b["forward"]/100;
      var tr=view.SlotTransform(i);Assert.Less(Vector3.Distance(tr.localPosition,expected),1e-3f,"pivot "+i);Assert.Greater(Vector3.Dot(tr.forward,dir),.9999f,"local +Z = kernel beam direction "+i);
-     Assert.IsTrue(view.SlotRenderer(i).enabled);}
+     Assert.IsTrue(view.SlotRenderer(i).enabled);
+     // Rocks stop the beam (2026-11-30): in the zone-10 arena each ring beam ends at the boulder ring; the shader length is the kernel cut.
+     float cut=(float)b["cut"],size=(float)b["size"];Assert.Less(cut,(float)b["length"],"beam "+i+" cut by the boulder ring");
+     var block=new MaterialPropertyBlock();view.SlotRenderer(i).GetPropertyBlock(block);Assert.AreEqual(cut/100/size,block.GetVector("_Timing").z,1e-3f,"drawn length "+i);}
     view.Update(snap,(float)beams[0]["endAt"]+.01f);Assert.AreEqual(0,view.Shown,"gone after the fade");
    }finally{view.Dispose();Object.DestroyImmediate(parent.gameObject);}
   }
@@ -69,6 +72,11 @@ namespace IslandGame.Tests {
     var state=new JObject{{"beams",new JArray(b)}};
     BossBeamPresentation.LevelOverride=0;view.Update(state,2);Assert.IsFalse(view.LiteShown);BossBeamPresentation.LevelOverride=1;view.Update(state,2);Assert.IsTrue(view.LiteShown);
    }finally{BossBeamPresentation.LevelOverride=was;view.Dispose();Object.DestroyImmediate(parent.gameObject);}
+  }
+  [Test] public void Drawn_length_is_the_kernel_cut_when_present(){
+   var b=new JObject{{"length",1800}};Assert.AreEqual(18f,BossBeamPresentation.DrawLength(b),1e-5f,"no cut key: the rule length");
+   b["cut"]=640;Assert.AreEqual(6.4f,BossBeamPresentation.DrawLength(b),1e-5f,"cut by a rock");
+   b["cut"]=0;Assert.AreEqual(.1f,BossBeamPresentation.DrawLength(b),1e-5f,"a rock at the pivot: the shortest strip");
   }
   [Test] public void Judgement_half_width_matches_the_kernel_formula(){
    // rpg-boss-beam.ts beamHalfWidth at width 1.4, size .8, length 18 m, full front (cm in the kernel, m here).

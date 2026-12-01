@@ -12,8 +12,8 @@ namespace IslandGame.Tests {
  public sealed class ChapterSnapshotViewTests {
   sealed class Kernel : System.IDisposable {
    readonly Engine e=new Engine();public JObject Map;
-   public Kernel(int forkSeed=-1){var source=Resources.Load<TextAsset>("TrainingCombatKernel.js");Assert.IsNotNull(source);e.Execute(source.text);
-    var boot=RpgSession.ChapterBoot(111,forkSeed,new JObject{{"skills",new JArray()}});First=Parse(Call("stageInitialize",boot.ToString(Formatting.None)));}
+   public Kernel(int forkSeed=-1,JObject build=null){var source=Resources.Load<TextAsset>("TrainingCombatKernel.js");Assert.IsNotNull(source);e.Execute(source.text);
+    var boot=RpgSession.ChapterBoot(111,forkSeed,build??new JObject{{"skills",new JArray()}});First=Parse(Call("stageInitialize",boot.ToString(Formatting.None)));}
    public JObject First;
    string Call(string f,string v)=>e.Invoke(e.GetValue(f),JsValue.Undefined,new JsValue[]{v}).ToString();
    JObject Parse(string json){if(string.IsNullOrEmpty(json))return null;var s=JObject.Parse(json);if(s["map"] is JObject m){Map=m;s.Remove("map");}return s;}
@@ -68,8 +68,12 @@ namespace IslandGame.Tests {
    Assert.IsTrue(text.Update(Event("idle",4.25f)));Assert.AreEqual("표식으로 가서 버티기 · 4.3초",text.Objective);
   }
 
+  // AUTO with the practice skills, as in the game (the trial hero HP, 500, is set for that run; with no skills AUTO loses about
+  // 1,000 over the trial and dies on the way).
+  static JObject PracticeSkills(){var skills=new JArray();foreach(var id in new[]{"spark","frostshot","lightningball","arcdischarge","",""})
+   skills.Add(new JObject{{"activeId",id},{"enabled",id.Length>0},{"supportIds",new JArray()}});return new JObject{{"skills",skills}};}
   [Test] public void Auto_run_reaches_exit_X_and_ends_the_trial(){
-   using(var k=new Kernel(7)){
+   using(var k=new Kernel(7,PracticeSkills())){
     JObject s=null;for(int i=0;i<1500;i++){s=k.Step(Input(true),null,5,i%10==9);if(s!=null&&ChapterSnapshotView.Status(s)!="playing")break;}
     Assert.AreEqual("won",ChapterSnapshotView.Status(s));Assert.AreEqual("trial-exit",ChapterSnapshotView.Terminal(s));
     Assert.AreEqual("complete",ChapterSnapshotView.Phase(s));

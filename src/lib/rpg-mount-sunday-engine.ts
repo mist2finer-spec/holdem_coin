@@ -1,4 +1,5 @@
 import zoneTenArena from './generated/zone-ten-arena.json';
+import {HERO_VITALS,potionHealAmount} from './rpg-hero-vitals';
 import {ElementalCombat,elementalVariant,swordAction,elementLineClear,killElementOf,ertelOf,type Ertel} from './rpg-elemental-combat';
 import {referenceSkill,skillAim,skillTarget,skillContains,packSwordContact} from './rpg-reference-skills';
 import zones from './generated/mount-sunday-zones.json';
@@ -20,7 +21,7 @@ export class MountSundayEngine {
  private bossEncounter:UnityBossEngine|null=null;private bossReady=false;
  map:any;room=0;elapsed=0;status='playing';phase='combat';auto=true;paused=false;kills=0;spawned=0;zoneKills=0;readyZone=-1;
  skillSupportCounts=Array<number>(6).fill(0);skillIds=Array<string>(6).fill('');skillEnabled=Array<boolean>(6).fill(false);cooldowns=Array<number>(6).fill(0);cooldownTotals=Array<number>(6).fill(4);
- hero={x:0,y:LANE,elevation:0,airHeight:0,facing:1,direction:{x:1,y:0},hp:100000,maxHP:100000,action:'stay1',serial:0,motion:null as any};
+ hero={x:0,y:LANE,elevation:0,airHeight:0,facing:1,direction:{x:1,y:0},hp:HERO_VITALS.practiceHP,maxHP:HERO_VITALS.practiceHP,action:'stay1',serial:0,motion:null as any};
  mobs:any[]=[];fx:any[]=[];resources={mana:1000,maxMana:1000,potions:{health:3,mana:3},potionCooldowns:{health:0,mana:0}};
  private dashCooldown=new DashCooldown();private rng:number;private nextSpawn=0;private attackSerial=0;private comboStep=0;private effectSerial=0;private nextAttack=0;private nextDodge=0;private mobSerial=0;
  // Opt-in hero kit (boot `heroKit`, like `traversalProfile`). Undefined = the engine's own attack rules, unchanged.
@@ -108,7 +109,7 @@ export class MountSundayEngine {
   if(this.tutorial&&this.tutorial.refuses(input))return false;
   // forks: the branch walk takes no other command; {fork:'inner'|'middle'|'outer'} picks while the fork waits.
   if(this.route){if(this.hero.motion?.kind==='fork-walk')return false;const id=(input as any).fork;if(id!==undefined){const s=this.route.segment,f=s.kind==='zone'?forkAfter(s.zone):undefined;if(this.phase!=='fork'||!f||this.route.picks[f.id]||!BRANCH_IDS.includes(id))return false;this.pickFork(f.id,id);return true;}}
-  if(input.potion){const k=input.potion;if(this.resources.potions[k]<=0||this.resources.potionCooldowns[k]>0)return false;this.resources.potions[k]--;this.resources.potionCooldowns[k]=5;if(k==='health')this.hero.hp=Math.min(this.hero.maxHP,this.hero.hp+30000);else this.resources.mana=1000;return true;}
+  if(input.potion){const k=input.potion;if(this.resources.potions[k]<=0||this.resources.potionCooldowns[k]>0)return false;this.resources.potions[k]--;this.resources.potionCooldowns[k]=5;if(k==='health')this.hero.hp=Math.min(this.hero.maxHP,this.hero.hp+potionHealAmount(this.hero.maxHP));else this.resources.mana=1000;return true;}
   if(this.heroKit){const kit=iaiCommand(this.kitHost(),this.heroKit,input);if(kit!==undefined)return kit;}
   const cancelled=cancelAttack(this.hero,input,this.elapsed,()=>this.command(input));if(cancelled!==undefined)return cancelled;
   if(dashInput(input))return this.dash(input);

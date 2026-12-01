@@ -1,7 +1,7 @@
 {
   "protocol": "island-training-local-v1",
-  "sha256": "08ca5005006ccb6baf3aae7b854f0ee71940d1bfc81576c6698b6913b951e759",
-  "bytes": 686987,
+  "sha256": "2a4138565a8e2a65575103324a007e630be7d1ab8f24de0fdcfa41ac52e1bf06",
+  "bytes": 688096,
   "sourceFiles": [
     "src/lib/chapter/chapter-data.ts",
     "src/lib/chapter/chapter-rewards.ts",
@@ -23,6 +23,7 @@
     "src/lib/rpg-hero-contact.ts",
     "src/lib/rpg-hero-dash.ts",
     "src/lib/rpg-hero-kit-iai.ts",
+    "src/lib/rpg-hero-vitals.ts",
     "src/lib/rpg-mount-forks.ts",
     "src/lib/rpg-mount-sunday-engine.ts",
     "src/lib/rpg-reference-skills.ts",

@@ -11,7 +11,9 @@ namespace IslandGame.Tests {
  public sealed class BeamDotTests {
   static string Call(Engine e,JsValue f,string v)=>e.Invoke(f,JsValue.Undefined,new JsValue[]{v}).ToString();
   static JObject Input()=>new JObject{{"x",0},{"y",0},{"auto",true},{"paused",false},{"readyZone",9},{"readyBoss",true}};
-  [Test] public void Kernel_bundle_beam_ticks_are_2000_with_a_running_total_per_touch(){
+  // One tick = blast 1,000 x 2 x .1 s (hero HP brief 2026-11-30: the boss hits went down with the trial hero HP; was 2,000).
+  const float TickDamage=200f;
+  [Test] public void Kernel_bundle_beam_ticks_are_200_with_a_running_total_per_touch(){
    var source=Resources.Load<TextAsset>("TrainingCombatKernel.js");Assert.IsNotNull(source);
    var boot=new JObject{{"mode","mount"},{"seed",111},{"referencePreview",true},{"previewZone",9},{"traversalProfile","source-run-v2"},{"heroKit","pink-iai"},{"bossStartHP",560},{"build",new JObject{{"skills",new JArray()}}}};
    var e=new Engine();e.Execute(source.text);Call(e,e.GetValue("stageInitialize"),boot.ToString(Formatting.None));
@@ -25,9 +27,9 @@ namespace IslandGame.Tests {
    }finally{e.Dispose();}
    Assert.Greater(seen.Count,0,"the hero touched a beam");
    var totals=new System.Collections.Generic.Dictionary<int,float>();
-   foreach(var kv in seen){var fx=kv.Value;Assert.AreEqual(2000f,(float)fx["value"],"one tick");Assert.IsNotNull(fx["dotId"]);int dot=(int)fx["dotId"];
-    totals.TryGetValue(dot,out float before);Assert.AreEqual(before+2000f,(float)fx["dotTotal"],1e-3f,"running total of touch "+dot);totals[dot]=(float)fx["dotTotal"];
-    if(dot==kv.Key)Assert.AreEqual(2000f,(float)fx["dotTotal"],"first tick of a touch");}
+   foreach(var kv in seen){var fx=kv.Value;Assert.AreEqual(TickDamage,(float)fx["value"],"one tick");Assert.IsNotNull(fx["dotId"]);int dot=(int)fx["dotId"];
+    totals.TryGetValue(dot,out float before);Assert.AreEqual(before+TickDamage,(float)fx["dotTotal"],1e-3f,"running total of touch "+dot);totals[dot]=(float)fx["dotTotal"];
+    if(dot==kv.Key)Assert.AreEqual(TickDamage,(float)fx["dotTotal"],"first tick of a touch");}
   }
   static JObject Tick(int id,int dot,float at,float total)=>new JObject{{"id",id},{"kind","damage"},{"target","hero"},{"value",2000},{"dotId",dot},{"dotTotal",total},{"contactAt",at},{"definitionId","boss-beam"}};
   [Test] public void Hud_shows_one_running_total_per_touch(){

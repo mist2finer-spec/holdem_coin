@@ -4,6 +4,7 @@
 // are the plain's (MOUNT_RULES). Dash = planDashPlanar, the instant cut = rpg-action-cancel. Packs and the event: region-packs.ts.
 // No random here: packs are authored and the fork stream lives in ChapterRoute.
 import {ElementalCombat,elementalVariant,elementLineClear,killElementOf,ertelOf,type Ertel} from '../rpg-elemental-combat';
+import {HERO_VITALS,potionHealAmount} from '../rpg-hero-vitals';
 import {referenceSkill,skillAim,skillTarget,skillContains} from '../rpg-reference-skills';
 import {cancelAttack,stepAttackCancel} from '../rpg-action-cancel';
 import {DashCooldown,dashInput,dashMotionTo,planDashPlanar} from '../rpg-hero-dash';
@@ -28,7 +29,7 @@ export class RegionFieldEngine {
  elapsed=0;kills=0;dead=false;
  // Set by the run engine while a fork waits: the hero stands (motions still finish).
  hold=false;
- hero={x:0,y:0,elevation:0,airHeight:0,facing:1,direction:{x:1,y:0},hp:100000,maxHP:100000,action:'stay1',serial:0,motion:null as any};
+ hero={x:0,y:0,elevation:0,airHeight:0,facing:1,direction:{x:1,y:0},hp:HERO_VITALS.chapterHP,maxHP:HERO_VITALS.chapterHP,action:'stay1',serial:0,motion:null as any};
  mobs:FieldMob[]=[];fx:any[]=[];
  resources={mana:1000,maxMana:1000,potions:{health:3,mana:3},potionCooldowns:{health:0,mana:0}};
  skillSupportCounts=Array<number>(6).fill(0);skillIds=Array<string>(6).fill('');skillEnabled=Array<boolean>(6).fill(false);cooldowns=Array<number>(6).fill(0);cooldownTotals=Array<number>(6).fill(4);
@@ -75,7 +76,7 @@ export class RegionFieldEngine {
 
  // ---- commands (the run engine has already refused loading / fork / pause) ----
  command(input:UnityInput):boolean{const h=this.hero;
-  if(input.potion){const k=input.potion;if(this.resources.potions[k]<=0||this.resources.potionCooldowns[k]>0)return false;this.resources.potions[k]--;this.resources.potionCooldowns[k]=5;if(k==='health')h.hp=Math.min(h.maxHP,h.hp+30000);else this.resources.mana=1000;return true;}
+  if(input.potion){const k=input.potion;if(this.resources.potions[k]<=0||this.resources.potionCooldowns[k]>0)return false;this.resources.potions[k]--;this.resources.potionCooldowns[k]=5;if(k==='health')h.hp=Math.min(h.maxHP,h.hp+potionHealAmount(h.maxHP));else this.resources.mana=1000;return true;}
   const kit=iaiCommand(this.kitHost(),this.heroKit,input);if(kit!==undefined)return kit;
   const cancelled=cancelAttack(h,input,this.elapsed,()=>this.command(input));if(cancelled!==undefined)return cancelled;
   if(dashInput(input))return this.dash(input);

@@ -55,6 +55,9 @@ namespace IslandGame {
    return .8f*(.044f+.225f*Smooth(0,.33f,s)+.27f*s)*width*size;
   }
   static float N(JToken t,float f=0)=>NativeCombatPresentation.N(t,f);
+  // Drawn length (m): the kernel cut (rocks stop the beam, rpg-boss-beam.ts beamCut; cm from the pivot) or, without it, the rule length.
+  // The shader spreads the core over this length, as the kernel judgement does for a cut beam.
+  public static float DrawLength(JObject b)=>Mathf.Max(.1f,N(b["cut"],N(b["length"],750))/100);
   public void Update(JObject state,float visualTime){
    if(!built){if(!(state?["beams"] is JArray))return;Build();}
    if(!Ready)return;int level=LevelOverride>=0?LevelOverride:IslandFrameBudget.Current?IslandFrameBudget.Current.Policy.Level:0;bool useLite=lite&&level>=LiteBudgetLevel;
@@ -64,7 +67,7 @@ namespace IslandGame {
    Shown=n;LiteShown=useLite&&n>0;
   }
   void Show(Slot s,JObject b,float t,bool useLite){
-   float clip=N(b["clip"],3.6f),charge=N(b["charge"],.36f),size=Mathf.Max(.05f,N(b["size"],1)),width=N(b["width"],1),length=Mathf.Max(.1f,N(b["length"],750)/100),height=N(b["height"])/100,forward=N(b["forward"])/100;
+   float clip=N(b["clip"],3.6f),charge=N(b["charge"],.36f),size=Mathf.Max(.05f,N(b["size"],1)),width=N(b["width"],1),length=DrawLength(b),height=N(b["height"])/100,forward=N(b["forward"])/100;
    float fireAt=N(b["fireAt"]),stopAt=N(b["stopAt"]),phase=Phase(t,N(b["chargeAt"]),fireAt,stopAt,clip,charge),a=Angle(t,N(b["angle"]),N(b["turn"]),fireAt,stopAt);
    var dir=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));var pivot=new Vector3(N(b["originX"])/100,N(b["elevation"])/100,N(b["originZ"])/100)+dir*forward+Vector3.up*height;
    s.go.transform.localPosition=pivot;s.go.transform.localRotation=Quaternion.LookRotation(dir,Vector3.up);

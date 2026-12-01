@@ -3,6 +3,7 @@
 // A beam charges (rune seals + orb = the warning, no hit), fires (hit from fireAt to stopAt), then fades (no hit).
 // Kernel plane: x right, y depth (Unity z = y - lane). Angles are atan2(dy, dx) in that plane; Unity draws the beam
 // along (cos a, 0, sin a). Seen from the battle camera (above the ground, not mirrored) a falling angle turns clockwise.
+import {sweepCircle} from './rpg-elemental-combat';
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const smoothstep=(a:number,b:number,x:number)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 // Rule table (design will tune these; defaults from the brief). Distances in cm, times in s.
@@ -27,6 +28,11 @@ export const BOSS_BEAM_RULES=Object.freeze({
  ring:{count:8,hpFraction:.25,sustain:6,turnDegPerSecond:20},
  // Boss rest after a beam (as after the throw).
  rest:1.6,
+ // Rocks stop the beam (2026-11-30, BRIEF_HP_BEAM_KO.md, user: "the rocks will block the boss rune beam"): a beam ends where its centre
+ // line first meets an obstacle circle (any height: a rock is a column, as for projectiles) grown by radius cm, so the ~7 cm gaps of
+ // the zone-10 boulder ring do not let it through. In the zone-10 arena it also ends at arenaWall cm past the walking wall (the
+ // boulder centre line), where the entrance and exit seal rocks stand in the scene but not in the kernel obstacles.
+ block:{radius:10,arenaWall:100},
 });
 export type BossBeam={id:number;attackId:number;kind:'line'|'ring';index:number;x:number;y:number;elevation:number;forward:number;height:number;
  angle:number;turn:number;chargeAt:number;fireAt:number;stopAt:number;endAt:number;length:number;width:number;size:number;clip:number;charge:number;hit:boolean};
@@ -57,19 +63,40 @@ export const beamFiring=(b:BossBeam,t:number)=>t>=b.fireAt&&t<b.stopAt;
 // Beam half width (cm) at distance d (cm) from the pivot along the beam, front f: the painted core of the shader
 // (spread(s) = (.044 + .225 smoothstep(0,.33,s) + .27 s) x width, Size), x .8 = its full-bright edge (.8 of the strip)
 // with the mean of the .88-1 width wobble.
-export function beamHalfWidth(b:BossBeam,d:number,f=1){
- const unit=100*b.size,len=b.length/unit,z=d/unit,s=clamp((z+.24)/Math.max(1e-6,(len+.24)*f),0,1);
+// len = the beam length (cm) the core is spread over: b.length, or the cut length of a blocked beam (Unity draws it that long).
+export function beamHalfWidth(b:BossBeam,d:number,f=1,length=b.length){
+ const unit=100*b.size,len=length/unit,z=d/unit,s=clamp((z+.24)/Math.max(1e-6,(len+.24)*f),0,1);
  return .8*(.044+.225*smoothstep(0,.33,s)+.27*s)*b.width*unit;
 }
 export function beamPivot(b:BossBeam,t:number){const a=beamAngle(b,t);return {x:b.x+Math.cos(a)*b.forward,y:b.y+Math.sin(a)*b.forward,a};}
-// Segment-circle test against a hero of radius r (cm) at time t. null outside the fire window or when the hero misses.
-export function beamContact(b:BossBeam,t:number,hero:{x:number;y:number},r:number){
+// What stops a beam: obstacle circles (kernel plane) and, in the zone-10 arena, the wall circle (centre and radius, cm).
+export type BeamBlockers={obstacles:ReadonlyArray<{x:number;y:number;radius:number}>;wall?:{x:number;y:number;radius:number}};
+// Distance (cm) from the pivot along the beam at time t to where the beam is blocked; b.length when nothing is in the way.
+// The obstacle test is sweepCircle (the projectile / sight-line rule of rpg-elemental-combat) with an inline box pre-test.
+export function beamCut(b:BossBeam,t:number,blockers:BeamBlockers,R=BOSS_BEAM_RULES){
+ const p=beamPivot(b,t),ux=Math.cos(p.a),uy=Math.sin(p.a),L=b.length,end={x:p.x+ux*L,y:p.y+uy*L};
+ const x0=Math.min(p.x,end.x),x1=Math.max(p.x,end.x),y0=Math.min(p.y,end.y),y1=Math.max(p.y,end.y),list=blockers.obstacles;let cut=L;
+ for(let i=0;i<list.length;i++){
+  const o=list[i],r=o.radius+R.block.radius,g=r+1;if(o.x+g<x0||o.x-g>x1||o.y+g<y0||o.y-g>y1)continue;
+  const s=sweepCircle(p,end,o,r)*L;if(s<cut)cut=s;
+ }
+ const w=blockers.wall;if(w){const dx=p.x-w.x,dy=p.y-w.y,q=dx*dx+dy*dy-w.radius*w.radius;if(q>=0)return 0;
+  const along=dx*ux+dy*uy,s=-along+Math.sqrt(along*along-q);if(s<cut)cut=s;}
+ return cut;
+}
+// Segment-circle test against a hero of radius r (cm) at time t. null outside the fire window or when the hero misses. With blockers
+// the beam is cut (beamCut): its core is spread over the cut length as Unity draws it, and a hero behind the rock is not touched.
+export function beamContact(b:BossBeam,t:number,hero:{x:number;y:number},r:number,blockers?:BeamBlockers){
  if(!beamFiring(b,t))return null;const f=beamFront(b,t);if(f<=0)return null;
  const p=beamPivot(b,t),ux=Math.cos(p.a),uy=Math.sin(p.a),dx=hero.x-p.x,dy=hero.y-p.y,along=dx*ux+dy*uy,unit=100*b.size;
- const reach=-.24*unit+(b.length+.24*unit)*f;if(along<-.24*unit-r||along>reach+r)return null;
- const across=Math.abs(dx*uy-dy*ux),d=clamp(along,-.24*unit,reach);if(across>beamHalfWidth(b,d,f)+r)return null;
- return {x:p.x+ux*d,y:p.y+uy*d,along:d,across};
+ // Wider than the widest core (its end) at any cut: no contact, and no need to find the cut.
+ const across=Math.abs(dx*uy-dy*ux);if(across>beamHalfWidth(b,Infinity)+r)return null;
+ const len=blockers?Math.min(b.length,beamCut(b,t,blockers)):b.length;
+ const reach=-.24*unit+(len+.24*unit)*f;if(along<-.24*unit-r||along>reach+r)return null;
+ const d=clamp(along,-.24*unit,reach);if(across>beamHalfWidth(b,d,f,len)+r)return null;
+ return {x:p.x+ux*d,y:p.y+uy*d,along:d,across,cut:len};
 }
-// The view entry (Unity reads these; originZ = y - lane like the warning disc).
-export function beamView(b:BossBeam,lane:number){return {id:b.id,attackId:b.attackId,kind:b.kind,index:b.index,originX:b.x,originZ:b.y-lane,elevation:b.elevation,forward:b.forward,height:b.height,
+// The view entry (Unity reads these; originZ = y - lane like the warning disc). cut = beamCut at the snapshot time (cm from the pivot,
+// = length when nothing blocks): Unity draws the beam that long.
+export function beamView(b:BossBeam,lane:number,cut=b.length){return {cut,id:b.id,attackId:b.attackId,kind:b.kind,index:b.index,originX:b.x,originZ:b.y-lane,elevation:b.elevation,forward:b.forward,height:b.height,
  angle:b.angle,turn:b.turn,chargeAt:b.chargeAt,fireAt:b.fireAt,stopAt:b.stopAt,endAt:b.endAt,length:b.length,width:b.width,size:b.size,clip:b.clip,charge:b.charge};}

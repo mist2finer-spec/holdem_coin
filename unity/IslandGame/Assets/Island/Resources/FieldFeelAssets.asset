@@ -14,4 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   occluderFade: {fileID: 4800000, guid: dc3851a04b4944e7a8f283f6da1b67f2, type: 3}
   dust: {fileID: 4800000, guid: b33746931c4d42bab73458abe5030475, type: 3}
+  leaf: {fileID: 4800000, guid: fe22a2a01c2caa84fab9713898fde7d5, type: 3}
+  occluderLeaf: {fileID: 4800000, guid: 7b2e4c91d05a4f38a6c1e93f0d42b8a7, type: 3}
   earthDust: {r: 0.97, g: 0.88, b: 0.72, a: 0.72}

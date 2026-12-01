@@ -8,7 +8,7 @@ import natureMap from './generated/unity-nature-map.json';
 export const UNITY_BOSS_PROTOCOL='island-unity-boss-v2';
 export type UnityInput={x:number;y:number;auto:boolean;paused?:boolean;attack?:boolean;jump?:boolean;slide?:boolean;dodge?:boolean;dash?:boolean;skill?:number;potion?:'health'|'mana'};
 type Motion={next?:Motion;nextAction?:string;cancelledAttackId?:number;jump?:ReturnType<typeof beginJump>;flightDuration?:number;linkedSupports?:number;variant?:number;skillId?:string;target?:{x:number;y:number};radius?:number;damage?:number;kind:string;start:number;duration:number;hitAt:number;from:{x:number;y:number};to:{x:number;y:number};hits?:number[];done?:number;slot?:number;attackId?:number;hitMask?:number;definitionId?:string;timeline?:any;hitIds?:number[];comboStep?:number};
-export type UnityRules={playerHP:number;bossHP:number;slimeCount:number;slimeHP:number;attackDamage:number;comboDuration:number;comboHitTimes:number[];warningSeconds:number;blastDamage:number;blastRadius:number;knockbackSeconds:number};
+export type UnityRules={playerHP:number;bossHP:number;slimeCount:number;slimeHP:number;attackDamage:number;comboDuration:number;comboHitTimes:number[];warningSeconds:number;blastDamage:number;blastRadius:number;knockbackSeconds:number;hookDamage:number};
 // Kit boss fight (2026-11-21): the boss is shown 3.2 m tall instead of the 6.5 m the contact profile was measured at. With a kit hero
 // the boss body, hook arms (points and radii), body height and boss spacing (chase stop/re-engage, attack start, arena margin,
 // obstacle radius) all scale by this one factor; the warning disc, damage, timing and pattern order do not. No kit = factor 1.
@@ -18,7 +18,10 @@ export const KIT_BOSS_SCALE=KIT_BOSS_HEIGHT/(BOSS_CONTACT.bossHeight*100);
 // walks only inside this circle around the arena centre (cm; ~39% of the 1030 cm walking wall, so a hero knocked back from beside the
 // boss lands well inside the rocks). Legacy / no kit / no arena: no leash.
 export const KIT_BOSS_LEASH=Object.freeze({radius:400});
-export const UNITY_BOSS_RULES:Readonly<UnityRules>=Object.freeze({playerHP:1_000_000,bossHP:1_000_000_000,slimeCount:8,slimeHP:120,attackDamage:60,comboDuration:2.2,comboHitTimes:[.85,1.55],warningSeconds:2,blastDamage:10000,blastRadius:120,knockbackSeconds:1.8});
+// Hero HP and boss hits (2026-11-30, BRIEF_HP_BEAM_KO.md): the hero has HERO_VITALS.practiceHP (as the zone-10 practice hero handed
+// over by MountSundayEngine), and the blast (1,000; beam ticks 200 every .1 s) and hook (100) keep the share of HP they had
+// against the 100,000 practice hero (10 %, 20 %/s, 1 %).
+export const UNITY_BOSS_RULES:Readonly<UnityRules>=Object.freeze({playerHP:HERO_VITALS.practiceHP,bossHP:1_000_000_000,slimeCount:8,slimeHP:120,attackDamage:60,comboDuration:2.2,comboHitTimes:[.85,1.55],warningSeconds:2,blastDamage:1000,blastRadius:120,knockbackSeconds:1.8,hookDamage:100});
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const LANE_Y=5000,ARENA_X=2670;
 const VILLAGE_EXIT_OPEN_SECONDS=.9;
@@ -29,7 +32,8 @@ import {cancelAttack,stepAttackCancel} from './rpg-action-cancel';
 import {DashCooldown,dashInput,dashMotionTo,planDashPlanar} from './rpg-hero-dash';
 import {type TraversalProfile,jumpDuration,jumpHeight,actionDistance,beginJump,sampleJump,landJump,JUMP_LANDING_SECONDS} from './rpg-traversal-profile';
 import {type HeroKit,type IaiHost,iaiCommand,iaiPress,iaiStep,iaiCanReach,iaiSkill} from './rpg-hero-kit-iai';
-import {BOSS_BEAM_RULES,type BossBeam,makeBeam,beamAngle,beamContact,beamView,beamTickDamage} from './rpg-boss-beam';
+import {BOSS_BEAM_RULES,type BossBeam,type BeamBlockers,makeBeam,beamAngle,beamContact,beamCut,beamView,beamTickDamage} from './rpg-boss-beam';
+import {HERO_VITALS,potionHealAmount} from './rpg-hero-vitals';
 export class UnityBossEngine {
  private elemental=new ElementalCombat();
  public bossDefeated=false;private defeatedAt=-1;private exitWaypoint=0;
@@ -126,7 +130,7 @@ export class UnityBossEngine {
   if((input as any).ertel!==undefined)return this.setErtel((input as any).ertel);
   if(this.heroKit&&(input as any).kitTempo!==undefined)return this.setKitTempo((input as any).kitTempo);
   if(this.status!=='playing'||this.paused||input.paused||this.introStage!=='none'||this.bossDefeated)return false;
-  if(input.potion){const k=input.potion;if(this.resources.potions[k]<=0||this.resources.potionCooldowns[k]>0)return false;this.resources.potions[k]--;this.resources.potionCooldowns[k]=5;if(k==='health')this.hero.hp=Math.min(this.hero.maxHP,this.hero.hp+this.hero.maxHP*.3);else this.resources.mana=this.resources.maxMana;return true;}
+  if(input.potion){const k=input.potion;if(this.resources.potions[k]<=0||this.resources.potionCooldowns[k]>0)return false;this.resources.potions[k]--;this.resources.potionCooldowns[k]=5;if(k==='health')this.hero.hp=Math.min(this.hero.maxHP,this.hero.hp+potionHealAmount(this.hero.maxHP));else this.resources.mana=this.resources.maxMana;return true;}
   if(this.heroKit){const kit=iaiCommand(this.kitHost(),this.heroKit,input);if(kit!==undefined)return kit;}
   const cancelled=cancelAttack(this.hero,input,this.elapsed,()=>this.command(input));if(cancelled!==undefined)return cancelled;
   if(dashInput(input))return this.dash(input);
@@ -212,7 +216,7 @@ export class UnityBossEngine {
       const hero={...this.hero,x:from.x+(this.hero.x-from.x)*t,y:from.y+(this.hero.y-from.y)*t,elevation:from.elevation+(this.hero.elevation-from.elevation)*t,airHeight:from.airHeight+(this.hero.airHeight-from.airHeight)*t};
       const hit=hookContact(phase,w.hand,this.boss,hero,this.bossScale);if(!hit)continue;
       const contactAt=m.start+phase*m.duration,contact={attackId:m.attackId,strike:w.strike,contactAt,contactRevision:BOSS_CONTACT.revision,point:hit.point,part:hit.part};
-      if(this.damageHero(1000,'hook',contact)){m.hitMask|=1<<w.strike;this.effect('boss-hook',hit.point.x,w.strike+1,{...contact,z:hit.point.z-LANE_Y,elevation:hit.point.y,damageKind:'attack'});}break;
+      if(this.damageHero(this.rules.hookDamage,'hook',contact)){m.hitMask|=1<<w.strike;this.effect('boss-hook',hit.point.x,w.strike+1,{...contact,z:hit.point.z-LANE_Y,elevation:hit.point.y,damageKind:'attack'});}break;
      }
     }
    }
@@ -253,10 +257,13 @@ export class UnityBossEngine {
  // damage tick (beamTickDamage) every BOSS_BEAM_RULES.tick seconds on one clock for all beams; no knockback, no stagger (2026-11-23,
  // boss-beam-dot-20261123). Dodge / knockdown (damageHero refuses) and a jump over jumpClear take nothing. Tick fx carry dotId (fx id
  // of the first tick of this touch) and dotTotal (damage of this touch so far) so the HUD can show one running number.
+ // Rocks stop the beams (rpg-boss-beam beamCut): the map obstacles and, in the zone-10 arena, the boulder ring line.
+ private beamBlockers():BeamBlockers{const a=this.arena;return {obstacles:this.map.obstacles,...(a?{wall:{x:a.center.x,y:a.center.y,radius:a.radius+BOSS_BEAM_RULES.block.arenaWall}}:{})};}
  private stepBeams(){
   if(!this.beams.length)return;this.beams=this.beams.filter(b=>this.elapsed<b.endAt);if(this.room!==1||this.boss.hp<=0||this.hero.airHeight>BOSS_BEAM_RULES.jumpClear)return;
   if(this.elapsed+1e-6<this.beamTickAt)return;
-  for(const b of this.beams){const c=beamContact(b,this.elapsed,this.hero,BOSS_CONTACT.heroRadius);if(!c)continue;
+  const blockers=this.beamBlockers();
+  for(const b of this.beams){const c=beamContact(b,this.elapsed,this.hero,BOSS_CONTACT.heroRadius,blockers);if(!c)continue;
    const R=BOSS_BEAM_RULES,damage=beamTickDamage(this.rules.blastDamage),s=this.beamStreak,go=s!==null&&this.elapsed-s.at<=R.tick*1.5+1e-6,id=this.effectSerial+1;
    const total=(go?s!.total:0)+damage,dotId=go?s!.id:id;
    if(!this.damageHero(damage,'skill',{attackId:b.attackId,definitionId:b.kind==='ring'?'boss-beam-ring':'boss-beam',beamId:b.id,contactAt:this.elapsed,point:{x:c.x,y:b.elevation+b.height,z:c.y},dotId,dotTotal:total}))break;
@@ -307,5 +314,6 @@ export class UnityBossEngine {
 
  // Ertel trial skill keys only while one is alive (none = the old view).
  private trialSkillView(){const balls=this.elemental.ballView(this.elapsed),mines=this.elemental.placedMines();return {...(balls.length?{lightningBalls:balls}:{}),...(mines.length?{arcMines:mines}:{})};}
- view(){const b=this.bounds();return {...(this.arena?{zoneTenArena:true,bossDefeated:this.bossDefeated,bossDefeatedAt:this.defeatedAt,villageExitProgress:this.villageExitProgress,villageExitOpen:this.villageExitProgress>=1,villageEntered:this.status==='won',exitTarget:this.arena.exitWaypoints.at(-1)}:{}),...(this.traversal?{traversalProfile:this.traversal.id,movementSpeed:this.traversal.run}:{}),presentationRevision:'combat-view-v1',inputSpace:'world-xz',movementMode:this.room===1&&this.introStage!=='approach'?'plane':'lane',bossCadence:{idleUntil:this.bossIdleUntil,chaseUntil:this.bossChaseUntil,nextAttackAt:this.bossAt},contactRevision:BOSS_CONTACT.revision,bodyRadius:this.bodyRadius,heroRadius:BOSS_CONTACT.heroRadius,heroHeight:BOSS_CONTACT.heroHeight,unityBossMode:true,protocol:UNITY_BOSS_PROTOCOL,totalRooms:2,training:true,room:this.room,status:this.status,phase:this.phase,elapsed:this.elapsed,paused:this.paused,auto:this.auto,kills:this.kills,gold:0,hero:{...this.hero,direction:{...this.hero.direction},motion:this.hero.motion?JSON.parse(JSON.stringify(this.hero.motion)):null},mobs:[...this.slimes.map(m=>({...m})),{...this.boss,motion:this.boss.motion?JSON.parse(JSON.stringify(this.boss.motion)):null}],warning:this.warning?{...this.warning}:null,fx:this.fx.map(f=>({...f})),walkBounds:b,cleared:this.slimeCleared?[0]:[],visited:this.room===1?[0,1]:[0],cameraMode:this.room===1&&this.boss.hp>0&&this.introStage!=='approach'?'QuarterView':'Side25D',bossVisible:this.room===1&&this.introStage!=='approach'&&(!this.arena||!this.bossDefeated||this.elapsed-this.defeatedAt<3.5),bossIntroActive:this.introStage!=='none',bossIntroStage:this.introStage,bossRevealAt:this.introAt,elementalProjectiles:this.elemental.view(this.elapsed),resources:JSON.parse(JSON.stringify(this.resources)),cooldowns:[...this.cooldowns],cooldownTotals:[...this.cooldownTotals],...(this.ertel?{ertel:this.ertel}:{}),...this.trialSkillView(),...this.dashCooldown.view(this.elapsed,this.introStage==='none'&&!this.bossDefeated),jumpReady:this.elapsed>=this.jumpAt&&(!this.hero.motion||this.hero.motion.kind==='attack'||!!this.heroKit&&this.hero.motion.kind==='recover'),dodgeReady:this.elapsed>=this.dodgeAt&&(!this.hero.motion||this.hero.motion.kind==='attack'||!!this.heroKit&&this.hero.motion.kind==='recover'),slideReady:this.elapsed>=this.dodgeAt&&(!this.hero.motion||this.hero.motion.kind==='attack'||!!this.heroKit&&this.hero.motion.kind==='recover'),...(this.heroKit?{heroKit:this.heroKit.id,bossScale:this.bossScale,beams:this.beams.map(b=>beamView(b,LANE_Y))}:{})};}
+ private beamViews(){const blockers=this.beamBlockers();return this.beams.map(b=>beamView(b,LANE_Y,beamCut(b,Math.min(this.elapsed,b.stopAt),blockers)));}
+ view(){const b=this.bounds();return {...(this.arena?{zoneTenArena:true,bossDefeated:this.bossDefeated,bossDefeatedAt:this.defeatedAt,villageExitProgress:this.villageExitProgress,villageExitOpen:this.villageExitProgress>=1,villageEntered:this.status==='won',exitTarget:this.arena.exitWaypoints.at(-1)}:{}),...(this.traversal?{traversalProfile:this.traversal.id,movementSpeed:this.traversal.run}:{}),presentationRevision:'combat-view-v1',inputSpace:'world-xz',movementMode:this.room===1&&this.introStage!=='approach'?'plane':'lane',bossCadence:{idleUntil:this.bossIdleUntil,chaseUntil:this.bossChaseUntil,nextAttackAt:this.bossAt},contactRevision:BOSS_CONTACT.revision,bodyRadius:this.bodyRadius,heroRadius:BOSS_CONTACT.heroRadius,heroHeight:BOSS_CONTACT.heroHeight,unityBossMode:true,protocol:UNITY_BOSS_PROTOCOL,totalRooms:2,training:true,room:this.room,status:this.status,phase:this.phase,elapsed:this.elapsed,paused:this.paused,auto:this.auto,kills:this.kills,gold:0,hero:{...this.hero,direction:{...this.hero.direction},motion:this.hero.motion?JSON.parse(JSON.stringify(this.hero.motion)):null},mobs:[...this.slimes.map(m=>({...m})),{...this.boss,motion:this.boss.motion?JSON.parse(JSON.stringify(this.boss.motion)):null}],warning:this.warning?{...this.warning}:null,fx:this.fx.map(f=>({...f})),walkBounds:b,cleared:this.slimeCleared?[0]:[],visited:this.room===1?[0,1]:[0],cameraMode:this.room===1&&this.boss.hp>0&&this.introStage!=='approach'?'QuarterView':'Side25D',bossVisible:this.room===1&&this.introStage!=='approach'&&(!this.arena||!this.bossDefeated||this.elapsed-this.defeatedAt<3.5),bossIntroActive:this.introStage!=='none',bossIntroStage:this.introStage,bossRevealAt:this.introAt,elementalProjectiles:this.elemental.view(this.elapsed),resources:JSON.parse(JSON.stringify(this.resources)),cooldowns:[...this.cooldowns],cooldownTotals:[...this.cooldownTotals],...(this.ertel?{ertel:this.ertel}:{}),...this.trialSkillView(),...this.dashCooldown.view(this.elapsed,this.introStage==='none'&&!this.bossDefeated),jumpReady:this.elapsed>=this.jumpAt&&(!this.hero.motion||this.hero.motion.kind==='attack'||!!this.heroKit&&this.hero.motion.kind==='recover'),dodgeReady:this.elapsed>=this.dodgeAt&&(!this.hero.motion||this.hero.motion.kind==='attack'||!!this.heroKit&&this.hero.motion.kind==='recover'),slideReady:this.elapsed>=this.dodgeAt&&(!this.hero.motion||this.hero.motion.kind==='attack'||!!this.heroKit&&this.hero.motion.kind==='recover'),...(this.heroKit?{heroKit:this.heroKit.id,bossScale:this.bossScale,beams:this.beamViews()}:{})};}
 }
