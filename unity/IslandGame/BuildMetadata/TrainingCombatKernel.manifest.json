@@ -1,7 +1,7 @@
 {
   "protocol": "island-training-local-v1",
-  "sha256": "2a4138565a8e2a65575103324a007e630be7d1ab8f24de0fdcfa41ac52e1bf06",
-  "bytes": 688096,
+  "sha256": "96eba9dc3b43feba020e0d9f94f2baa7c12045c42232b0aebdf635fa803ee7c0",
+  "bytes": 692288,
   "sourceFiles": [
     "src/lib/chapter/chapter-data.ts",
     "src/lib/chapter/chapter-rewards.ts",
@@ -26,11 +26,13 @@
     "src/lib/rpg-hero-vitals.ts",
     "src/lib/rpg-mount-forks.ts",
     "src/lib/rpg-mount-sunday-engine.ts",
+    "src/lib/rpg-obstacle-detour.ts",
     "src/lib/rpg-reference-skills.ts",
     "src/lib/rpg-traversal-profile.ts",
     "src/lib/rpg-traversal.ts",
     "src/lib/rpg-tutorial-stage.ts",
     "src/lib/rpg-unity-boss-engine.ts",
+    "src/lib/rpg-zone-ten-rocks.ts",
     "src/lib/training-client-kernel.ts"
   ]
 }

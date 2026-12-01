@@ -5,6 +5,7 @@ import {BOSS_CONTACT,hookContact,sampleArm,worldPoint} from '../../src/lib/rpg-b
 import {SOURCE_TRAVERSAL as p} from '../../src/lib/rpg-traversal-profile';
 import {PINK_IAI,iaiContact} from '../../src/lib/rpg-hero-kit-iai';
 import zoneTenArena from '../../src/lib/generated/zone-ten-arena.json';
+import {ZONE_TEN_INNER_ROCK_PREFIX} from '../../src/lib/rpg-zone-ten-rocks';
 import '../../src/lib/training-client-kernel';
 // Zone-10 boss with the kit hero (maintenance/boss-kit-hero-20261121, PLAN_KO.md). The boss engine takes the hero kit
 // (heroKit/kitTempo) from MountSundayEngine; boot `bossHero:'legacy'` keeps the pre-kit boss fight (the engine's own hero).
@@ -68,7 +69,11 @@ function mountBossDigest(setup:(g:any)=>void=()=>{}){
 // went down (rpg-hero-vitals: practice 10,000, standalone boss 10,000) and the boss hits with it (blast 1,000, beam tick 200, hook 100),
 // and the views add the beam cut key. The tree with only the old HP / hit values (oldhp) prints every HEAD value here except the kit
 // boss; the tree and oldhp have the same positions, actions, mob HP and kills at every sample (only HP numbers differ).
-const GOLDEN={arena:'c265b5d7ad6a80934e67b2c8d3202ac5861e39d26a237727dec142f84b5dcd2f',rooms:'2b0b24f947b86c187a585a5b5588fc41a18f51f42aebe94d911e50486e634915',mount9:'6d27fff8fc8218e628e6ca817db4afa719327fc1f8af029e025df36877857a59'};
+// storm-bossrocks (2026-11-30, maintenance/phone-feedback-20261130/work-storm-bossrocks: record.mts head|tree + cmp.py): the zone-10
+// arena gets nine inner rocks (rpg-zone-ten-rocks) and its walkers go round them (rpg-obstacle-detour). arena c265b5d7 -> d18eeb55 and
+// mount zone 10 (and legacy) 6d27fff8 -> b03479c2: the first difference is a water drop that now ends on an inner rock (blocked splash);
+// still won. Two rooms (no arena) unchanged. The storm-call wall rule changes no golden.
+const GOLDEN={arena:'d18eeb556f3951ac6726d7e82eacf69cd8c4451345923ce20293599f83e626d3',rooms:'2b0b24f947b86c187a585a5b5588fc41a18f51f42aebe94d911e50486e634915',mount9:'b03479c2b0d45b03140cb88c3d4e0153ec0ade3265fcb8274e5868eb41c702cd'};
 test('1. no kit: the boss engine is tick-for-tick the 1b5675f0 engine (arena, two rooms, mount zone 10)',()=>{
  const a=bossDigest(true),r=bossDigest(false),m=mountBossDigest();
  assert.equal(a.digest,GOLDEN.arena,'arena');assert.equal(r.digest,GOLDEN.rooms,'two rooms');assert.equal(m.digest,GOLDEN.mount9,'mount zone 10');
@@ -101,6 +106,8 @@ test('4. iaiContact: a direction turns the same fan (a target straight ahead alo
 // --- the boss arena with the kit -------------------------------------------------------------------------------------------
 function arena(kit:any=KIT0){const b:any=new UnityBossEngine(111,{slimeCount:0,bossHP:2000,playerHP:100000},zoneTenArena);b.traversal=p;b.enterArena(false);b.heroKit=kit;
  b.bossIdleUntil=b.bossChaseUntil=b.bossAt=1e9;return b;}// boss AI parked (idle) so the hero tests are about the hero
+// The arena with its boulder ring only: the inner rocks (rpg-zone-ten-rocks) stand where test 6 puts the hero (2.5 m in depth of the boss).
+const ringOnly=(b:any)=>{b.map={...b.map,obstacles:b.map.obstacles.filter((o:any)=>!String(o.source).startsWith(ZONE_TEN_INNER_ROCK_PREFIX))};return b;};
 const KIT_BODY=BOSS_CONTACT.bodyRadius*KIT_BOSS_SCALE+BOSS_CONTACT.heroRadius;
 function place(b:any,x:number,y:number){b.hero.x=x;b.hero.y=y;b.hero.elevation=b.groundAt(x,y);}
 function collect(b:any,seen:Set<number>,out:any[]){for(const f of b.fx)if(f.kind==='damage'&&!seen.has(f.id)){seen.add(f.id);out.push(f);}}
@@ -116,7 +123,7 @@ test('5. arena, kit: pressing chains iai1 -> iai5 on the boss with the kit damag
 });
 test('6. arena, planar: a press toward a boss standing in depth turns the row to it and cuts it (the lane fan would miss)',()=>{
  for(const sy of [1,-1]){
-  const b=arena();place(b,b.boss.x,b.boss.y+sy*(KIT_BODY+158));const seen=new Set<number>(),hits:any[]=[];
+  const b=ringOnly(arena());place(b,b.boss.x,b.boss.y+sy*(KIT_BODY+158));const seen=new Set<number>(),hits:any[]=[];
   b.command({x:0,y:-sy,auto:false,attack:true});const m=b.hero.motion;assert.equal(m.row,'iai1');near(m.dir.x,0,1e-9);near(m.dir.y,-sy,1e-9);
   // the same hero with the lane formula (facing only) never reaches a body straight up/down the depth axis
   const row=PINK_IAI.rows.iai1;let lane=false;for(let i=0;i<=16;i++)lane||=!!iaiContact(row.contact,i/16,{...b.hero,facing:1,dir:undefined,y:b.hero.y-sy*47.17},b.boss);
@@ -236,8 +243,9 @@ test('15. kit boss spacing: the boss keeps walking in until 190 cm x scale (it w
 // boss; the tree and oldhp have the same positions, actions, mob HP and kills at every sample (only HP numbers differ).
 // kit boss: oldhp 88a24c5d -> 9c9f768e from the beam cut alone (first difference tick 750: the line beam, cut at 660 cm by the
 // boulder ring, reaches the hero 333 cm out .02 s later while its front grows, one 2,000 tick less); tree 85846ea9 (same play as oldhp).
+// storm-bossrocks: 85846ea9 -> 2329facd (first difference tick 1320: a water drop ends on an inner rock; still won).
 test('16. kit zone-10 boss golden (3.2 m hitbox, rune beams)',()=>{
- const r=mountBossDigest(g=>{g.heroKit=PINK_IAI;});assert.equal(r.status,'won');assert.equal(r.digest,'85846ea92721fde9cf81b94b360acab5babb8510fd758d680e642eb0520b636e');
+ const r=mountBossDigest(g=>{g.heroKit=PINK_IAI;});assert.equal(r.status,'won');assert.equal(r.digest,'2329facdd61d51126f38ca5309671aaf0f467d6a82ff2abf07218ee41d0bd625');
 });
 // Brief 4 (2026-11-22, user: "make the boss's movement range smaller"; boss-beam-camera-20261122/v4): the kit boss walks only inside a
 // small circle around the arena centre (KIT_BOSS_LEASH). A hero beyond it: the boss stops at the edge and waits facing the hero; the

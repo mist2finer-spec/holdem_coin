@@ -62,7 +62,9 @@ function noKitWide(){
 // and the views add the beam cut key. The tree with only the old HP / hit values (oldhp) prints every HEAD value here except the kit
 // boss; the tree and oldhp have the same positions, actions, mob HP and kills at every sample (only HP numbers differ).
 const GOLDEN={plain:'9c614c72c6c5bbf8f6de09f4bee265c027d3d136da6c572325ae4b0bbe7a0d61',source:'5e0e49c8a5aeac98b4d7f4cada0888c7417f7c58d025256edb46fb67ad93763c',
- wide:'e86a0a9201c4bc07879925df125d2aeb165d5635b4178da5f2b4299d91843aff'};
+ // storm-bossrocks (2026-11-30): wide e86a0a92 -> 1d131092, zone-10 arena inner rocks (first difference tick 2180: a skill push of the
+ // 1.4 m legacy boss into an inner rock is refused); the run now ends in the boss win sooner.
+ wide:'1d131092c4491fa752b9add5bc23b058b39a42d4ce0c87d2fe8f9fe48eb541e0'};
 const ROUTE_KEYS=['segment','nextZone','forkRoute','forkSeed'];
 const G:any=globalThis;
 test('1. no forks switch: golden digests unchanged, no new snapshot or map keys, the 10-zone route as before',()=>{

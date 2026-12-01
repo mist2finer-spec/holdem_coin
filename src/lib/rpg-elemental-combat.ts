@@ -1,6 +1,6 @@
 // Deterministic combat in centimetres/seconds. Unity renders these exact records;
 // it never applies a second, camera-dependent damage simulation.
-import {REFERENCE_SKILLS} from './rpg-reference-skills';
+import {REFERENCE_SKILLS,stormGround} from './rpg-reference-skills';
 export type ElementPoint={x:number;y:number;elevation:number};
 export type ElementTarget=ElementPoint&{id:number;hp:number;radius:number;bodyHeight?:number;unityBoss?:boolean;wetUntil?:number};
 // Heights (bodyHeight/height/baseElevation) are for walking and jumping (rpg-traversal); projectiles and sight lines ignore them.
@@ -82,8 +82,10 @@ export class ElementalCombat {
   }else{
    linkedSupports=Number.isFinite(linkedSupports)?Math.max(0,Math.min(5,Math.floor(linkedSupports))):0;
    this.strikes.push({attackId,at,origin:{...origin},center:{...center},damage,variant,linkedSupports,hit,radius:lightningRadius});
-   if(variant===2){const others=world.targets.filter(t=>t.hp>0&&distance(t,center)>25&&distance(t,center)<=450).sort((a,b)=>distance(a,center)-distance(b,center)).slice(0,2);others.forEach((t,i)=>this.strikes.push({attackId,at:at+(i+1)*.12,origin:{...center,elevation:center.elevation+35},center:{...t},damage,variant,linkedSupports,hit,radius:lightningRadius}));}
-   if(variant===3)for(let i=0;i<4;i++){const angle=i*Math.PI/2,p={x:center.x+Math.cos(angle)*145,y:center.y+Math.sin(angle)*145,elevation:0};p.elevation=world.ground(p.x,p.y);this.strikes.push({attackId,at:at+(i+1)*.12,origin:{...origin},center:p,damage,variant,linkedSupports,hit,radius:lightningRadius});}
+   // Storm wall rule (rpg-reference-skills stormGround): the chain (2) jumps only to targets in sight of the centre, and the four
+   // side strikes (3) stop in front of the first obstacle between the centre and their point.
+   if(variant===2){const eye={...center,elevation:center.elevation+35},others=world.targets.filter(t=>t.hp>0&&distance(t,center)>25&&distance(t,center)<=450&&elementLineClear(eye,{...t,elevation:t.elevation+35},world.obstacles)).sort((a,b)=>distance(a,center)-distance(b,center)).slice(0,2);others.forEach((t,i)=>this.strikes.push({attackId,at:at+(i+1)*.12,origin:{...center,elevation:center.elevation+35},center:{...t},damage,variant,linkedSupports,hit,radius:lightningRadius}));}
+   if(variant===3)for(let i=0;i<4;i++){const angle=i*Math.PI/2,q=stormGround(center,{x:center.x+Math.cos(angle)*145,y:center.y+Math.sin(angle)*145},world.obstacles),p={...q,elevation:0};p.elevation=world.ground(p.x,p.y);this.strikes.push({attackId,at:at+(i+1)*.12,origin:{...origin},center:p,damage,variant,linkedSupports,hit,radius:lightningRadius});}
    this.strikes=this.strikes.slice(-20);
   }
  }

@@ -19,10 +19,10 @@ namespace IslandGame.Editor {
   static string Pick(int i,string fallback){var v=Variant[i];return string.IsNullOrEmpty(v)?fallback:v;}
   static string Task=>Path.Combine(Root,Pick(0,"maintenance/rev2-android-port-20261119/build"));
   static string Apk=>Path.Combine(Root,"builds/"+Pick(1,"IslandGame-Rev2Port-20261119.apk"));
-  // Kernel bundle 2a413856 = TrainingCombatKernel.js.txt from build-unity-training-kernel.cjs (dash button, zones 1-10, chapter 1 A trial, Pink Glass rows 4-5,
+  // Kernel bundle 96eba9dc = TrainingCombatKernel.js.txt from build-unity-training-kernel.cjs (dash button, zones 1-10, chapter 1 A trial, Pink Glass rows 4-5,
   // A walk margin + props, projectiles end at obstacles, A visible boundary: 246 placements, 32 blocking circles, trial hero HP 500 / 10,000,
-  // rocks stop the boss rune beams).
-  static string KernelSha=>Pick(2,"2a4138565a8e2a65575103324a007e630be7d1ab8f24de0fdcfa41ac52e1bf06");
+  // rocks stop the boss rune beams, storm-call forms in front of walls and the walk-area edge, zone-10 arena inner rocks + walking round them).
+  static string KernelSha=>Pick(2,"96eba9dc3b43feba020e0d9f94f2baa7c12045c42232b0aebdf635fa803ee7c0");
   static int VersionCode=>int.Parse(Pick(3,"2026111901"));
   static string VersionName=>Pick(4,"0.1.0-test.20261119.1");
   const string Pending="Island.Rev2PortBuild.Pending";

@@ -6,6 +6,7 @@ import {BOSS_BEAM_RULES as R,makeBeam,beamPhase,beamAngle,beamContact,beamHalfWi
 import {SOURCE_TRAVERSAL as p} from '../../src/lib/rpg-traversal-profile';
 import {PINK_IAI} from '../../src/lib/rpg-hero-kit-iai';
 import zoneTenArena from '../../src/lib/generated/zone-ten-arena.json';
+import {ZONE_TEN_INNER_ROCK_PREFIX} from '../../src/lib/rpg-zone-ten-rocks';
 import '../../src/lib/training-client-kernel';
 // Kit boss rune beams (maintenance/boss-beam-camera-20261122). No hit while the seals charge, hit from the fire to the stop,
 // the last-stand ring of 8 turning clockwise on screen. Without a kit nothing changes (test-boss-kit 1-2).
@@ -21,6 +22,8 @@ function arena(kit:any=PINK_IAI){const b:any=new UnityBossEngine(111,{slimeCount
 function place(b:any,x:number,y:number){b.hero.x=x;b.hero.y=y;b.hero.elevation=b.groundAt(x,y);}
 function heroHits(b:any,seen:Set<number>,out:any[]){for(const f of b.fx)if(f.kind==='damage'&&f.target==='hero'&&!seen.has(f.id)){seen.add(f.id);out.push(f);}}
 const idle={x:0,y:0,auto:false};
+// The arena with its boulder ring only: the inner rocks (rpg-zone-ten-rocks, test-zone-ten-rocks.ts) would stand in this test's lines.
+const ringOnly=(b:any)=>{b.map={...b.map,obstacles:b.map.obstacles.filter((o:any)=>!String(o.source).startsWith(ZONE_TEN_INNER_ROCK_PREFIX))};return b;};
 
 test('1. timeline: fire at charge x clip (1.296 s), line stop at .84 x clip, fade to the clip end; phase = age / clip for the line',()=>{
  const b=makeBeam({id:1,attackId:1,kind:'line',index:0,x:0,y:0,elevation:0,angle:0,at:10});
@@ -93,7 +96,7 @@ test('6. last stand: at <= 25 % HP once, 8 beams 45 deg apart, fire after the ch
 });
 test('7. last stand: no hit while charging; riding a turning ring beam = 200 every .1 s (no .6 s guard), no knockback',()=>{
  assert.equal('invulnerable' in R.ring,false,'the .6 s ring guard is replaced by the tick');
- const b=arena();place(b,b.boss.x-600,b.boss.y);b.startBeams('ring');const r0=b.beams[0],seen=new Set<number>(),hits:any[]=[];
+ const b=ringOnly(arena());place(b,b.boss.x-600,b.boss.y);b.startBeams('ring');const r0=b.beams[0],seen=new Set<number>(),hits:any[]=[];
  while(b.elapsed<r0.fireAt-1e-9){b.step(.02,idle);heroHits(b,seen,hits);place(b,b.boss.x-600,b.boss.y);}assert.equal(hits.length,0,'charge: no judgement');
  // Standing in beam 0 while it turns (moved with it by hand): one tick per .1 s for 2 s, never a knockback.
  for(let t=0;t<100;t++){const a=beamAngle(r0,b.elapsed+.02);place(b,b.boss.x+Math.cos(a)*600,b.boss.y+Math.sin(a)*600);b.step(.02,idle);heroHits(b,seen,hits);assert.equal(b.hero.motion,null);}
@@ -209,19 +212,19 @@ test('17. a rock between the boss and the hero stops the line beam: behind it no
  near(behind.cut,want,1e-6,'view cut');assert.ok(open.cut<R.length,'the open beam still ends at the boulder ring');
 });
 test('18. zone-10 arena: every beam ends at the boulder ring (not through it); the end lies between the boulder faces and centres',()=>{
- const a:any=zoneTenArena,b=arena();place(b,b.boss.x-600,b.boss.y);b.startBeams('ring');const ring=b.beams;while(b.elapsed<ring[0].fireAt+.5)b.step(.02,idle);
+ const a:any=zoneTenArena,b=ringOnly(arena());place(b,b.boss.x-600,b.boss.y);b.startBeams('ring');const ring=b.beams;while(b.elapsed<ring[0].fireAt+.5)b.step(.02,idle);
  const v=b.view().beams,boulder=a.obstacles[0].radius;assert.equal(v.length,8);
  for(let i=0;i<8;i++){const p=beamPivot(ring[i],b.elapsed),end={x:p.x+Math.cos(p.a)*v[i].cut,y:p.y+Math.sin(p.a)*v[i].cut},r=Math.hypot(end.x-a.center.x,end.y-a.center.y);
   assert.ok(v[i].cut<R.length,`beam ${i} cut ${v[i].cut}`);assert.ok(r>=a.radius+100-boulder-R.block.radius-1&&r<=a.radius+R.block.arenaWall+1e-6,`beam ${i} ends ${r.toFixed(0)} cm from the centre`);}
 });
 test('19. a turning ring beam is cut again every tick: shorter while it crosses a rock, long again after it',()=>{
- const b=arena();place(b,b.boss.x-600,b.boss.y);const at=Math.PI-20*Math.PI/180;withRock(b,b.boss.x+Math.cos(at)*400,b.boss.y+Math.sin(at)*400,50);
+ const b=ringOnly(arena());place(b,b.boss.x-600,b.boss.y);const at=Math.PI-20*Math.PI/180;withRock(b,b.boss.x+Math.cos(at)*400,b.boss.y+Math.sin(at)*400,50);
  b.startBeams('ring');const r0=b.beams[0];near(r0.angle,Math.PI,1e-9);const cuts:Record<string,number>={};
  for(const dt of [.3,1,2]){while(b.elapsed<r0.fireAt+dt-1e-9)b.step(.02,idle);cuts[dt]=b.view().beams[0].cut;}
  // 1 s after the fire beam 0 points at the rock (400 cm from the boss centre = 310 from the pivot, radius 50 + block radius).
  near(cuts[1],400-R.forward-50-R.block.radius,15,'on the rock');assert.ok(cuts[.3]>800&&cuts[2]>800,`before ${cuts[.3]} / after ${cuts[2]}: the ring line`);
  // Hero 6 m out on beam 0's line around 1 s after the fire: behind the rock no tick; the same without the rock ticks.
- const ride=(rock:boolean)=>{const seen=new Set<number>(),hits:any[]=[];const b2=arena();if(rock)withRock(b2,b2.boss.x+Math.cos(at)*400,b2.boss.y+Math.sin(at)*400,50);
+ const ride=(rock:boolean)=>{const seen=new Set<number>(),hits:any[]=[];const b2=ringOnly(arena());if(rock)withRock(b2,b2.boss.x+Math.cos(at)*400,b2.boss.y+Math.sin(at)*400,50);
   place(b2,b2.boss.x-600,b2.boss.y);b2.startBeams('ring');const q=b2.beams[0];while(b2.elapsed<q.fireAt+.95)b2.step(.02,idle);for(const f of b2.fx)seen.add(f.id);
   for(let t=0;t<5;t++){const a=beamAngle(q,b2.elapsed+.02);place(b2,b2.boss.x+Math.cos(a)*600,b2.boss.y+Math.sin(a)*600);b2.step(.02,idle);heroHits(b2,seen,hits);}
   return hits.filter((h:any)=>h.beamId===q.id).length;};

@@ -4,13 +4,15 @@ namespace IslandGame {
  public sealed class ZoneTenArenaScene:MonoBehaviour {
   public GameObject entranceSeal,exitSeal;
   const float DropDistance=2.6f;
-  Vector3 exitRest;bool captured;
+  Vector3 exitRest;bool captured;JObject rockMap;
   public float ExitDrop {get;private set;}
   void CaptureRest(){if(captured||!exitSeal)return;exitRest=exitSeal.transform.localPosition;captured=true;}
   void OnEnable(){CaptureRest();}
   void OnDisable(){if(captured&&exitSeal)exitSeal.transform.localPosition=exitRest;ExitDrop=0;}
-  public void Present(JObject state){
+  // map: the session map; its inner rock circles are placed once per map (ZoneTenInnerRocks).
+  public void Present(JObject state,JObject map=null){
    CaptureRest();
+   if(map!=null&&map!=rockMap){rockMap=map;ZoneTenInnerRocks.Ensure(transform,map);}
    bool intro=(string)state?["bossIntroStage"]=="approach";
    if(entranceSeal)entranceSeal.SetActive(!intro);
    if(exitSeal){

@@ -127,7 +127,7 @@ namespace IslandGame {
    string weapon=campaign?state.Value<string>("weapon")??"axe":state["progress"]?.Value<string>("weaponType")??"axe",path=index["heroes"]?[weapon]?.Value<string>()??"characters/hong/native-axe/hong";
    var motion=(campaign?state["motion"]:hero["motion"]) as JObject;float start=(float?)motion?[campaign?"startedAt":"start"]??elapsed,duration=(float?)motion?["duration"]??0;
    if(Uses3D){
-    if((bool?)state["mountSunday"]==true||(bool?)state["zoneTenArena"]==true){int room=(bool?)state["zoneTenArena"]==true?9:(int)state["room"];if(!TutorialStageMap.IsActive(session.Map))MountZoneStream.Ensure().Bind(view,threeD.HeroTarget,room);if(room==9)MountZoneStream.Current.PresentArena(state);if(mountRoom!=room){mountRoom=room;cameraPoseReady=false;CameraRig.ResetPose();}view.farClipPlane=650;}
+    if((bool?)state["mountSunday"]==true||(bool?)state["zoneTenArena"]==true){int room=(bool?)state["zoneTenArena"]==true?9:(int)state["room"];if(!TutorialStageMap.IsActive(session.Map))MountZoneStream.Ensure().Bind(view,threeD.HeroTarget,room);if(room==9)MountZoneStream.Current.PresentArena(state,session.Map);if(mountRoom!=room){mountRoom=room;cameraPoseReady=false;CameraRig.ResetPose();}view.farClipPlane=650;}
     float depth=NativeCombatPresentation.N(hero["y"])-NativeCombatPresentation.N(session.Map?["laneY"],192);
     bool unity=(bool?)state["unityBossMode"]==true;
     if(unity)e=NativeCombatPresentation.UnityGroundHeight(session.Map,x,depth/100);

@@ -3,6 +3,9 @@ import arena from '../../src/lib/generated/zone-ten-arena.json';
 import {MountSundayEngine} from '../../src/lib/rpg-mount-sunday-engine';
 import {UnityBossEngine} from '../../src/lib/rpg-unity-boss-engine';
 import {SOURCE_TRAVERSAL} from '../../src/lib/rpg-traversal-profile';
+import {ZONE_TEN_INNER_ROCK_PREFIX} from '../../src/lib/rpg-zone-ten-rocks';
+// The arena with its boulder ring only: the inner rocks (rpg-zone-ten-rocks, test-zone-ten-rocks.ts) stand on some of the walk-out lines.
+const ringOnly=(b:any)=>{b.map={...b.map,obstacles:b.map.obstacles.filter((o:any)=>!String(o.source).startsWith(ZONE_TEN_INNER_ROCK_PREFIX))};return b;};
 const idle={x:0,y:0,auto:false};
 test('zone ten uses its authored grass map, 2000 HP and unchanged side approach',()=>{
  const g=new MountSundayEngine(111,undefined,9);assert.equal(g.map.sceneKey,'MountZone10');assert.equal(g.map.environment,arena.revision);assert.deepEqual(g.map.terrain,arena.terrain);assert.equal(g.view().mobs.find(m=>m.unityBoss)!.maxHP,2000);
@@ -47,7 +50,7 @@ function blastAtWall(g:UnityBossEngine,angle:number){const d={x:Math.cos(angle),
  g.warning={id:1,attackId:1,x:g.hero.x,z:g.hero.y-LANE,radius:150,born:g.elapsed,explodeAt:g.elapsed+.01};const from={x:g.hero.x,y:g.hero.y};let maxR=0,m:any=null;
  for(let i=0;i<30;i++){g.step(.02,idle);if(g.hero.motion?.kind==='knockback')m=g.hero.motion;maxR=Math.max(maxR,radiusOf(g.hero));}return {from,maxR,m,end:{x:g.hero.x,y:g.hero.y}};}
 test('a knockback next to the boulders stops at the wall in the kernel and in the drawn path',()=>{
- for(let a=0;a<360;a+=15){const g=new UnityBossEngine(111,{slimeCount:0},arena);g.enterArena();const r=blastAtWall(g,a*Math.PI/180);
+ for(let a=0;a<360;a+=15){const g=new UnityBossEngine(111,{slimeCount:0},arena);g.enterArena();ringOnly(g);const r=blastAtWall(g,a*Math.PI/180);
   assert(r.m,'knockback at '+a);assert(radiusOf(r.from)>WALL-40,'walked up to the wall at '+a+': '+radiusOf(r.from));
   assert(r.maxR<=WALL+1e-6,'kernel never past the wall at '+a+': '+r.maxR);
   for(let f=0;f<=1;f+=.05){const p={x:r.m.from.x+(r.m.to.x-r.m.from.x)*f,y:r.m.from.y+(r.m.to.y-r.m.from.y)*f};assert(radiusOf(p)<=WALL+1e-6,'drawn path past the wall at '+a+': '+radiusOf(p));}

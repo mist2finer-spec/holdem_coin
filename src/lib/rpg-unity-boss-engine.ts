@@ -34,6 +34,8 @@ import {type TraversalProfile,jumpDuration,jumpHeight,actionDistance,beginJump,s
 import {type HeroKit,type IaiHost,iaiCommand,iaiPress,iaiStep,iaiCanReach,iaiSkill} from './rpg-hero-kit-iai';
 import {BOSS_BEAM_RULES,type BossBeam,type BeamBlockers,makeBeam,beamAngle,beamContact,beamCut,beamView,beamTickDamage} from './rpg-boss-beam';
 import {HERO_VITALS,potionHealAmount} from './rpg-hero-vitals';
+import {arenaObstacles} from './rpg-zone-ten-rocks';
+import {type DetourMemo,detourGroups,detourDirection} from './rpg-obstacle-detour';
 export class UnityBossEngine {
  private elemental=new ElementalCombat();
  public bossDefeated=false;private defeatedAt=-1;private exitWaypoint=0;
@@ -74,7 +76,7 @@ export class UnityBossEngine {
  private dashCooldown=new DashCooldown();
  constructor(seed=111,rules:Partial<UnityRules>={},public readonly arena?:any){
   this.rules={...UNITY_BOSS_RULES,...rules,comboHitTimes:[...(rules.comboHitTimes??UNITY_BOSS_RULES.comboHitTimes)]};this.hero.hp=this.hero.maxHP=this.rules.playerHP;this.boss.hp=this.boss.maxHP=this.rules.bossHP;
-  const width=185,height=216;this.map=arena?{seed,unityBossMode:true,zoneTenArena:true,environment:arena.revision,laneY:LANE_Y,zone:9,terrain:arena.terrain,obstacles:arena.obstacles,arena,rooms:[],tiles:[],gates:[],width:0,height:0}:{seed,width,height,unityBossMode:true,environment:'nature-authored-v2',laneY:LANE_Y,
+  const width=185,height=216;this.map=arena?{seed,unityBossMode:true,zoneTenArena:true,environment:arena.revision,laneY:LANE_Y,zone:9,terrain:arena.terrain,obstacles:arenaObstacles(arena),arena,rooms:[],tiles:[],gates:[],width:0,height:0}:{seed,width,height,unityBossMode:true,environment:'nature-authored-v2',laneY:LANE_Y,
    rooms:[{id:0,x1:22,x2:44,y1:103,y2:105,elevation:0,kind:'slime',branch:'main'},{id:1,x1:55,x2:184,y1:25,y2:215,elevation:0,kind:'boss',branch:'main'}],
    tiles:Array(width*height).fill(0),gates:[],bridge:natureMap.bridge,terrain:{originX:natureMap.originX,originZ:natureMap.originZ,step:natureMap.step,width:natureMap.width,height:natureMap.height,heights:natureMap.heights},obstacles:natureMap.obstacles};
   for(let i=0;i<this.rules.slimeCount;i++)this.slimes.push({id:i+1,species:1003,room:0,x:1500+i*80,y:LANE_Y,elevation:0,hp:this.rules.slimeHP,maxHP:this.rules.slimeHP,radius:16,state:'walk',facing:-1,nextAttack:0});
@@ -142,7 +144,7 @@ export class UnityBossEngine {
    if(input.jump)this.jumpAt=this.elapsed+1.05;else this.dodgeAt=this.elapsed+1.2;if(input.dodge)this.rollRecoveryUntil=this.elapsed+.72;return true;
   }
   if(input.skill!==undefined){const slot=input.skill,spec=this.castSpec(slot);if(!spec)return false;
-   const targets=this.skillTargets;const center=this.heroKit?skillAim(this.hero,targets,spec,(spec as {ahead?:number}).ahead,this.sees):skillAim(this.hero,targets,spec,undefined,this.sees);this.faceHero(center.x-this.hero.x,this.room===1?center.y-this.hero.y:0);this.resources.mana-=spec.mana;this.cooldowns[slot]=this.cooldownTotals[slot]=spec.cooldown;this.hero.motion={kind:'skill',slot,skillId:spec.id,variant:elementalVariant(this.skillIds[slot]),linkedSupports:this.skillSupportCounts[slot],target:center,radius:spec.radius,damage:spec.damage,attackId:++this.attackSerial,definitionId:spec.id,start:this.elapsed,duration:spec.duration,hitAt:spec.hitAt,from:point(this.hero.x,this.hero.y),to:point(this.hero.x,this.hero.y),done:0,...(this.heroKit?{kit:this.heroKit.id}:{})};this.hero.action=this.heroKit?this.heroKit.skill.action:spec.id==='sun-cleave'?'skill1':'skill2';this.hero.serial++;return true;}
+   const targets=this.skillTargets;const center=skillAim(this.hero,targets,spec,this.heroKit?(spec as {ahead?:number}).ahead:undefined,this.sees,this.map.obstacles);this.faceHero(center.x-this.hero.x,this.room===1?center.y-this.hero.y:0);this.resources.mana-=spec.mana;this.cooldowns[slot]=this.cooldownTotals[slot]=spec.cooldown;this.hero.motion={kind:'skill',slot,skillId:spec.id,variant:elementalVariant(this.skillIds[slot]),linkedSupports:this.skillSupportCounts[slot],target:center,radius:spec.radius,damage:spec.damage,attackId:++this.attackSerial,definitionId:spec.id,start:this.elapsed,duration:spec.duration,hitAt:spec.hitAt,from:point(this.hero.x,this.hero.y),to:point(this.hero.x,this.hero.y),done:0,...(this.heroKit?{kit:this.heroKit.id}:{})};this.hero.action=this.heroKit?this.heroKit.skill.action:spec.id==='sun-cleave'?'skill1':'skill2';this.hero.serial++;return true;}
   if(input.attack&&this.heroKit)return iaiPress(this.kitHost(),this.heroKit,input.x,this.room===1?input.y:0);
   if(input.attack&&this.elapsed>=this.attackAt){this.attackAt=this.elapsed+.55;this.hero.motion={kind:'attack',start:this.elapsed,duration:.55,hitAt:.22,from:point(this.hero.x,this.hero.y),to:point(this.hero.x,this.hero.y),done:0};this.hero.action=swordAction(++this.heroComboStep);this.hero.motion.comboStep=(this.heroComboStep-1)%5+1;this.hero.motion.hitIds=[];this.hero.motion.attackId=++this.attackSerial;this.hero.motion.definitionId='hero-'+this.hero.action;const d=heroAttackDefinition(this.hero.action);this.hero.motion.timeline={active:[{strike:0,from:d.activeFrom,to:d.activeTo}],cancelFrom:d.cancelFrom,contactRevision:HERO_CONTACT.revision};const dir=this.inputDirection(input);if(Math.hypot(dir.x,dir.y)>.1)this.faceHero(dir.x,dir.y);this.hero.serial++;return true;}return false;
  }
@@ -192,7 +194,7 @@ export class UnityBossEngine {
    // Kit: press when the row a press starts now would reach (iaiCanReach), facing the target first; else walk to it.
    if(target&&this.heroKit){if(iaiCanReach(this.kitHost(),this.heroKit,target)){this.faceHero(target.x-this.hero.x,this.room===1?target.y-this.hero.y:0);this.command({...input,attack:true});return;}}
    else if(target){if(distance(target,this.hero)<(target.unityBoss?185:95)){this.command({...input,attack:true});return;}}
-   if(target){direction=normalized(target.x-this.hero.x,this.room===1?target.y-this.hero.y:0);}else if(this.room===0&&this.slimeCleared)direction={x:1,y:0};}
+   if(target){direction=this.arena&&this.room===1?this.detour(this.hero,target,BOSS_CONTACT.heroRadius,this.heroDetour):normalized(target.x-this.hero.x,this.room===1?target.y-this.hero.y:0);}else if(this.room===0&&this.slimeCleared)direction={x:1,y:0};}
   if(Math.hypot(direction.x,direction.y)>.1){this.moveHero(this.hero.x+direction.x*(this.traversal?.run??210)*dt,this.hero.y+direction.y*(this.traversal?.run??210)*dt);this.faceHero(direction.x,direction.y);this.hero.action='run1';}else this.hero.action='stay1';
 
  }
@@ -228,21 +230,29 @@ export class UnityBossEngine {
   this.boss.direction=normalized(this.hero.x-this.boss.x,this.hero.y-this.boss.y);this.boss.facing=this.hero.x<this.boss.x?-1:1;
   const s=this.bossScale,cycle=this.heroKit?BOSS_BEAM_RULES.cycle:2,goal=this.leashGoal(),out=this.heroBeyondLeash();
   if(distance(this.hero,this.boss)>190*s&&(this.elapsed<this.bossChaseUntil||this.bossTurn%cycle===0&&distance(this.hero,this.boss)>360*s)&&(goal===this.hero||distance(goal,this.boss)>.5)){
-   const d=goal===this.hero?this.boss.direction:normalized(goal.x-this.boss.x,goal.y-this.boss.y),f=goal===this.hero?1:Math.min(1,distance(goal,this.boss)/(110*dt));
-   const b=this.bounds(),nx=clamp(this.boss.x+d.x*110*dt*f,b.minX+150*s,b.maxX-150*s),ny=clamp(this.boss.y+d.y*110*dt*f,b.minY+150*s,b.maxY-150*s);
+   const d=this.arena?this.detour(this.boss,goal,100*s,this.bossDetour):goal===this.hero?this.boss.direction:normalized(goal.x-this.boss.x,goal.y-this.boss.y),f=goal===this.hero?1:Math.min(1,distance(goal,this.boss)/(110*dt));
+   if(this.bossDetour.group>=0){this.boss.direction={x:d.x,y:d.y};if(Math.abs(d.x)>.01)this.boss.facing=Math.sign(d.x);}
+   const b=this.bounds(),{x:nx,y:ny}=this.inLeash(clamp(this.boss.x+d.x*110*dt*f,b.minX+150*s,b.maxX-150*s),clamp(this.boss.y+d.y*110*dt*f,b.minY+150*s,b.maxY-150*s)),from=point(this.boss.x,this.boss.y);
    if(!this.blocked(nx,ny,100*s)){this.boss.x=nx;this.boss.y=ny;}else if(!this.blocked(nx,this.boss.y,100*s))this.boss.x=nx;else if(!this.blocked(this.boss.x,ny,100*s))this.boss.y=ny;
-   this.bossAt=Math.max(this.bossAt,this.elapsed+.55);this.boss.action='walk';this.boss.elevation=this.groundAt(this.boss.x,this.boss.y);if(distance(this.hero,this.boss)>450*s)return;
+   // Arena: a boss that cannot move (pressed on a rock it cannot pass) stands and keeps its attack clock instead of walking in place.
+   if(this.arena&&distance(from,this.boss)<.2*110*dt*f)this.boss.action='idle';
+   else{this.bossAt=Math.max(this.bossAt,this.elapsed+.55);this.boss.action='walk';this.boss.elevation=this.groundAt(this.boss.x,this.boss.y);if(distance(this.hero,this.boss)>450*s)return;}
   }else this.boss.action='idle';
   if(this.elapsed<this.bossAt)return;
   let turn=this.bossTurn++%cycle;if(turn===0&&out)turn=this.bossTurn++%cycle;if(turn===2){this.startBeams('line');return;}
   if(turn===0){this.boss.motion={kind:'boss-combo',definitionId:'boss-hook-pair',timeline:{active:BOSS_CONTACT.windows,cancelFrom:1,contactRevision:BOSS_CONTACT.revision},attackId:++this.attackSerial,hitMask:0,start:this.elapsed,duration:this.rules.comboDuration,hitAt:this.rules.comboHitTimes[0],hits:[...this.rules.comboHitTimes],done:0,from:point(this.boss.x,this.boss.y),to:point(this.boss.x,this.boss.y)};this.boss.action='combo';}
   else {this.boss.motion={kind:'boss-throw',definitionId:'boss-throw',timeline:{active:[{strike:0,from:1/1.65,to:1/1.65}],cancelFrom:1},attackId:++this.attackSerial,start:this.elapsed,duration:1.65,hitAt:1,from:point(this.boss.x,this.boss.y),to:point(this.boss.x,this.boss.y)};this.boss.action='throw';this.warning={id:++this.effectSerial,attackId:this.boss.motion.attackId!,x:this.hero.x,z:this.hero.y-LANE_Y,radius:this.rules.blastRadius,born:this.elapsed,explodeAt:this.elapsed+this.rules.warningSeconds};}
  }
+ // Zone-10 arena walkers go round the inner rock groups (rpg-obstacle-detour); one side memo per walker (boss, AUTO hero).
+ private bossDetour:DetourMemo={group:-1,side:1};private heroDetour:DetourMemo={group:-1,side:1};
+ private detour(a:{x:number;y:number},goal:{x:number;y:number},radius:number,memo:DetourMemo){return detourDirection(a,goal,detourGroups(this.map.obstacles,radius),memo);}
  // Kit boss leash: where the boss walks to (the hero, or the point of the leash circle nearest the hero) and the one place that
  // decides "hero out of the boss's range" (beyond hook start range from that edge: the hook turn is skipped, throw and beam still come).
  // A later ranged attack for this case belongs here (heroBeyondLeash).
  private leashGoal():{x:number;y:number}{if(!this.heroKit||!this.arena)return this.hero;const c=this.arena.center,R=KIT_BOSS_LEASH.radius,dx=this.hero.x-c.x,dy=this.hero.y-c.y,d=Math.hypot(dx,dy);
   return d<=R?this.hero:point(c.x+dx/d*R,c.y+dy/d*R);}
+ // A walk step that a detour would take past the leash circle stays on it (straight steps toward leashGoal never leave it).
+ private inLeash(x:number,y:number){if(!this.heroKit||!this.arena)return {x,y};const c=this.arena.center,R=KIT_BOSS_LEASH.radius,dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);return d<=R+1e-9?{x,y}:{x:c.x+dx/d*R,y:c.y+dy/d*R};}
  heroBeyondLeash(){const g=this.leashGoal();return g!==this.hero&&distance(this.hero,g)>450*this.bossScale;}
  // Beam cast: the direction is fixed now (toward the hero), the boss stands still for the whole cast. Line = one beam from the
  // boss front; ring = count beams evenly around the boss that turn clockwise on screen after the fire (rpg-boss-beam.ts).
@@ -305,7 +315,7 @@ export class UnityBossEngine {
  private stepVillageExit(dt:number,input:UnityInput){
   this.hero.motion=null;this.hero.airHeight=0;let direction=this.inputDirection(input);const waypoints=this.arena.exitWaypoints;
   const autoRun=input.auto&&Math.hypot(direction.x,direction.y)<.1;
-  if(autoRun){if(this.villageExitProgress<1)direction={x:0,y:0};else{while(this.exitWaypoint<waypoints.length-1&&distance(this.hero,waypoints[this.exitWaypoint])<70)this.exitWaypoint++;const p=waypoints[this.exitWaypoint];direction=normalized(p.x-this.hero.x,p.y-this.hero.y);}}
+  if(autoRun){if(this.villageExitProgress<1)direction={x:0,y:0};else{while(this.exitWaypoint<waypoints.length-1&&distance(this.hero,waypoints[this.exitWaypoint])<70)this.exitWaypoint++;const p=waypoints[this.exitWaypoint];direction=this.detour(this.hero,p,BOSS_CONTACT.heroRadius,this.heroDetour);}}
   const speed=autoRun?(this.traversal?.run??210):180;
   if(Math.hypot(direction.x,direction.y)>.1){this.moveHero(this.hero.x+direction.x*speed*dt,this.hero.y+direction.y*speed*dt);this.faceHero(direction.x,direction.y);this.hero.action=autoRun?'run1':'walk';}else this.hero.action='stay1';
   this.hero.elevation=this.groundAt(this.hero.x,this.hero.y);
