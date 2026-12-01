@@ -16,22 +16,38 @@ namespace IslandGame {
   public int FadedProps{get;private set;}
   public void Apply(Camera camera,Vector3 player,float pitch){
    Shader.SetGlobalVector("_MountOcclusionHero",new Vector4(player.x,player.y+.65f,player.z,protectSideView?1:0));
-   bool enabledView=pitch>=25||protectSideView;var ray=new Ray(camera.transform.position,(player+Vector3.up*.7f-camera.transform.position).normalized);float length=Vector3.Distance(camera.transform.position,player+Vector3.up*.7f);
+   var eye=camera.transform.position;var heroPoint=player+Vector3.up*.7f;
+   bool enabledView=pitch>=25||protectSideView;var ray=new Ray(eye,(heroPoint-eye).normalized);float length=Vector3.Distance(eye,heroPoint);
    bool quarter=pitch>=QuarterPitch;if(quarter&&fadeMaterials==null)fadeMaterials=OccluderFadeMaterials.Create();
    var forward=camera.transform.forward;forward.y=0;forward=forward.sqrMagnitude>1e-4f?forward.normalized:Vector3.forward;
    float dt=Time.unscaledDeltaTime;int faded=0;
-   foreach(var target in Targets){if(!target)continue;bool hide=false,front=false;
-    if(enabledView&&((1<<target.gameObject.layer)&occluderLayers.value)!=0){var bounds=target.Bounds;float distance;bounds.Expand(.3f);bool hit=bounds.IntersectRay(ray,out distance);
+   foreach(var target in Targets){
+    if(!target)continue;bool hide=false,front=false;
+    if(enabledView&&((1<<target.gameObject.layer)&occluderLayers.value)!=0){
+     var bounds=target.Bounds;float distance;bounds.Expand(.3f);bool hit=bounds.IntersectRay(ray,out distance);
      if(quarter)front=OccluderFadeTiming.InFront(hit,distance,length,Vector3.Dot(bounds.center-player,forward));
-     else hide=bounds.center.z<player.z-foregroundSeparation&&hit&&distance<length-.4f;}
-    if(!hide&&enabledView&&additionalTarget){var endpoint=additionalTarget.position+Vector3.up*3;var secondRay=new Ray(camera.transform.position,(endpoint-camera.transform.position).normalized);var bounds=target.Bounds;bounds.Expand(.5f);float distance;hide=bounds.IntersectRay(secondRay,out distance)&&distance<Vector3.Distance(camera.transform.position,endpoint)-1;}
-    if(!hide&&enabledView&&protectAttack)hide=Blocks(target.Bounds,camera.transform.position,rightHand,.6f)||Blocks(target.Bounds,camera.transform.position,leftHand,.6f);
-    if(!hide&&enabledView&&warningTarget&&warningTarget.gameObject.activeInHierarchy)hide=Blocks(target.Bounds,camera.transform.position,warningTarget.position,.9f);
+     else hide=bounds.center.z<player.z-foregroundSeparation&&hit&&distance<length-.4f;
+    }
+    // BOSS-HIDE: the boss / hands / warning rules fade in QuarterView (tight padding) and keep hiding only in the side view.
+    if(enabledView&&!front&&!hide){
+     bool covered=CoversBossTargets(target.Bounds,eye,quarter);
+     if(quarter)front=covered;else hide=covered;
+    }
     target.SetHidden(hide);target.StepFade(front&&!hide,dt,fadeMaterials);if(target.Fade>0)faded++;
    }
    FadedProps=faded;
   }
-  static bool Blocks(Bounds bounds,Vector3 from,Vector3 endpoint,float padding){bounds.Expand(padding*2);var delta=endpoint-from;return bounds.IntersectRay(new Ray(from,delta.normalized),out float distance)&&distance<delta.magnitude-.3f;}
+  bool CoversBossTargets(Bounds bounds,Vector3 eye,bool quarter){
+   float bossPad=quarter?OccluderTargetRules.QuarterPadding:OccluderTargetRules.SideBossPadding;
+   float handPad=quarter?OccluderTargetRules.QuarterPadding:OccluderTargetRules.SideHandPadding;
+   float warnPad=quarter?OccluderTargetRules.QuarterPadding:OccluderTargetRules.SideWarningPadding;
+   const float margin=OccluderTargetRules.TargetMargin;
+   var bossTop=additionalTarget?additionalTarget.position+Vector3.up*3:Vector3.zero;
+   if(additionalTarget&&OccluderTargetRules.Covers(bounds,eye,bossTop,bossPad,OccluderTargetRules.BossMargin))return true;
+   if(protectAttack&&OccluderTargetRules.Covers(bounds,eye,rightHand,handPad,margin))return true;
+   if(protectAttack&&OccluderTargetRules.Covers(bounds,eye,leftHand,handPad,margin))return true;
+   return warningTarget&&warningTarget.gameObject.activeInHierarchy&&OccluderTargetRules.Covers(bounds,eye,warningTarget.position,warnPad,margin);
+  }
   void OnDisable(){
    Shader.SetGlobalVector("_MountOcclusionHero",Vector4.zero);foreach(var target in Targets)if(target){target.SetHidden(false);target.ClearFade();}}
   // The camera rig (and this component) outlives battles while the fade copies are keyed by one battle's materials. The battle

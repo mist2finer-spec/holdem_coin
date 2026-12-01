@@ -88,6 +88,19 @@ namespace IslandGame.Tests {
     Assert.AreSame(a.leaf,leaf.shader,"the source leaf stays solid");Assert.AreEqual(2,fade.Copies);
    }finally{foreach(var m in new[]{lit,leaf})Object.DestroyImmediate(m);fade.Dispose();}
   }
+  // BOSS-HIDE (user 2026-11-30): a rock beside the line to a ranged-attack warning is no longer caught in QuarterView; one on the line is.
+  [Test] public void Boss_target_rules_catch_only_props_on_the_line(){
+   var eye=new Vector3(0,10,-10);var warning=Vector3.zero;var size=Vector3.one;
+   const float pad=OccluderTargetRules.QuarterPadding,side=OccluderTargetRules.SideWarningPadding,m=OccluderTargetRules.TargetMargin;
+   var onLine=new Bounds(new Vector3(0,1,-1),size);
+   Assert.IsTrue(OccluderTargetRules.Covers(onLine,eye,warning,pad,m));
+   var beside=new Bounds(new Vector3(1.1f,1,-1),size);
+   Assert.IsFalse(OccluderTargetRules.Covers(beside,eye,warning,pad,m),"1.1 m to the side: the QuarterView padding misses it");
+   Assert.IsTrue(OccluderTargetRules.Covers(beside,eye,warning,side,m),"the side view padding still catches it (unchanged)");
+   var behind=new Bounds(new Vector3(0,.5f,1.5f),size);
+   Assert.IsFalse(OccluderTargetRules.Covers(behind,eye,warning,side,m),"a prop beyond the target never counts");
+   Assert.IsFalse(OccluderTargetRules.Covers(onLine,eye,eye,pad,m));
+  }
   // FIX (TD review 2026-11-30): the fade keeps another system's block and only clears a block it started.
   [Test] public void Fade_keeps_another_systems_property_block(){
    var go=GameObject.CreatePrimitive(PrimitiveType.Cube);var r=go.GetComponent<Renderer>();var fade=new OccluderFadeMaterials(null);
