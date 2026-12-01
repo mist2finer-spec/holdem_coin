@@ -23,8 +23,8 @@ MonoBehaviour:
   volume: {fileID: 11400000, guid: 30ccf891424b462448370b619987fb32, type: 2}
   keyColor: {r: 1, g: 0.87, b: 0.69, a: 1}
   fillColor: {r: 0.48, g: 0.65, b: 0.87, a: 1}
-  sky: {r: 0.34, g: 0.4, b: 0.51, a: 1}
-  equator: {r: 0.24, g: 0.28, b: 0.34, a: 1}
+  sky: {r: 0.37, g: 0.4, b: 0.43, a: 1}
+  equator: {r: 0.26, g: 0.28, b: 0.3, a: 1}
   ground: {r: 0.17, g: 0.14, b: 0.13, a: 1}
   farColor: {r: 0.23, g: 0.36, b: 0.39, a: 1}
   keyIntensity: 1.12

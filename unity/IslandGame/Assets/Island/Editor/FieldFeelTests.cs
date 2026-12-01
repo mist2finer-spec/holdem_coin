@@ -116,6 +116,12 @@ namespace IslandGame.Tests {
    }finally{Object.DestroyImmediate(go);}
   }
   // FIX (TD review 2026-11-30): the rig outlives battles; clearing the battle view must destroy the fade copies, not keep them.
+  [Test] public void Shade_ambient_is_cool_gray_not_navy(){
+   var s=Resources.Load<BattleDioramaSettings>("BattleDioramaSettings");Assert.IsNotNull(s);
+   foreach(var c in new[]{s.sky,s.equator}){
+    Assert.LessOrEqual(c.b/c.r,BattleDioramaSettings.MaxShadeBlueRatio,c.ToString());Assert.GreaterOrEqual(c.b,c.r,c.ToString());
+   }
+  }
   [Test] public void Releasing_fade_materials_destroys_the_copies(){
    var rig=new GameObject("rig");var occlusion=rig.AddComponent<BattleForegroundOcclusion>();var cam=new GameObject("cam").AddComponent<Camera>();
    var lit=new Material(Shader.Find("Universal Render Pipeline/Lit"));
