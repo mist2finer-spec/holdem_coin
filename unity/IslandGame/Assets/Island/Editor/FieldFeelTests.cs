@@ -1,0 +1,107 @@
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace IslandGame.Tests {
+ // U1 (phone feedback 2026-11-30, technical-artist): pure rules of the field shadows, occluder fade, foot dust and sheath bob.
+ public sealed class FieldFeelTests {
+  [Test] public void Contact_disc_hides_under_real_shadows_and_stays_on_the_ground(){
+   var s=new Vector3(.48f,.004f,.2f);
+   var quarter=FieldShadowPolicy.ContactDisc(s,0,true,false);Assert.IsFalse(quarter.visible);
+   var side=FieldShadowPolicy.ContactDisc(s,0,true,true);Assert.IsTrue(side.visible);
+   var noMap=FieldShadowPolicy.ContactDisc(s,1.2f,false,false);Assert.IsTrue(noMap.visible);
+   Assert.AreEqual(.005f-1.2f,noMap.localPosition.y,1e-5f,"the disc stays on the ground under a jump");
+   Assert.AreEqual(s.x*FieldShadowPolicy.DiscApexScale,noMap.localScale.x,1e-5f);Assert.AreEqual(s.y,noMap.localScale.y,1e-6f);
+   var standing=FieldShadowPolicy.ContactDisc(s,0,false,false);Assert.AreEqual(s,standing.localScale);
+  }
+  [Test] public void Scenery_shadows_drop_small_props_at_level_2_and_all_at_level_3(){
+   Assert.AreEqual(ShadowCastingMode.On,FieldShadowPolicy.SceneryCasting(1,ShadowCastingMode.On,.3f));
+   Assert.AreEqual(ShadowCastingMode.On,FieldShadowPolicy.SceneryCasting(2,ShadowCastingMode.On,6));
+   Assert.AreEqual(ShadowCastingMode.Off,FieldShadowPolicy.SceneryCasting(2,ShadowCastingMode.On,.5f));
+   Assert.AreEqual(ShadowCastingMode.Off,FieldShadowPolicy.SceneryCasting(3,ShadowCastingMode.On,6));
+   Assert.AreEqual(ShadowCastingMode.Off,FieldShadowPolicy.SceneryCasting(0,ShadowCastingMode.Off,6),"an authored non-caster stays off");
+  }
+  [Test] public void Occluder_fade_times_and_front_test(){
+   float f=0;for(int i=0;i<11;i++)f=OccluderFadeTiming.Step(f,true,1/60f);Assert.AreEqual(1,f,1e-4f,"faded within ~.18 s");
+   for(int i=0;i<10;i++)f=OccluderFadeTiming.Step(f,false,1/60f);Assert.Greater(f,0,"fades back slower");
+   for(int i=0;i<10;i++)f=OccluderFadeTiming.Step(f,false,1/60f);Assert.AreEqual(0,f,1e-4f);
+   Assert.IsTrue(OccluderFadeTiming.InFront(true,8,15,-3));
+   Assert.IsFalse(OccluderFadeTiming.InFront(true,8,15,3),"a tree whose centre is behind the hero is not faded");
+   Assert.IsFalse(OccluderFadeTiming.InFront(true,14.8f,15,0),"the ray reaches the hero first");
+   Assert.IsFalse(OccluderFadeTiming.InFront(false,0,15,-3));
+  }
+  // A foot that lifts 12 cm every .7 s at 60 fps plants once per cycle; a still foot never does.
+  [Test] public void Foot_plants_once_per_step(){
+   var d=new FootPlantDetector();int plants=0;const float dt=1/60f;
+   for(int i=0;i<210;i++){float t=i*dt;float h=.09f+.12f*Mathf.Max(0,Mathf.Sin(2*Mathf.PI*t/.7f));if(d.Step(h,dt))plants++;}
+   Assert.AreEqual(5,plants,1);
+   var still=new FootPlantDetector();int none=0;for(int i=0;i<200;i++)if(still.Step(.09f,dt))none++;Assert.AreEqual(0,none);
+  }
+  // DUST2 (user 2026-11-30): no dirt dust on grass, a soft edge at the road border; walking puffs on every second plant.
+  [Test] public void Dust_follows_the_road_mask_and_walk_puffs_every_second_step(){
+   Assert.AreEqual(0,DustRules.EarthAmount(0),1e-6f);Assert.AreEqual(0,DustRules.EarthAmount(DustRules.EarthStart),1e-6f);
+   Assert.AreEqual(1,DustRules.EarthAmount(1),1e-6f);float mid=DustRules.EarthAmount(.55f);Assert.Greater(mid,0);Assert.Less(mid,1);
+   int puffs=0;for(int i=0;i<10;i++)if(DustRules.WalkPuff(i))puffs++;Assert.AreEqual(5,puffs);Assert.IsFalse(DustRules.WalkPuff(0));
+  }
+  // DUST2: the shred noise texture tiles (wraps at Size) and stays in 0..1.
+  [Test] public void Dust_noise_tiles_and_stays_in_range(){
+   for(int y=0;y<DustNoiseTexture.Size;y+=5){
+    Assert.AreEqual(DustNoiseTexture.Octave(0,y,8,7),DustNoiseTexture.Octave(DustNoiseTexture.Size,y,8,7),1e-5f);
+    Assert.AreEqual(DustNoiseTexture.Octave(y,0,16,7),DustNoiseTexture.Octave(y,DustNoiseTexture.Size,16,7),1e-5f);
+    for(int x=0;x<DustNoiseTexture.Size;x+=7){float v=DustNoiseTexture.Octave(x,y,8,3);Assert.GreaterOrEqual(v,0);Assert.LessOrEqual(v,1);}
+   }
+  }
+  [Test] public void Sheath_spring_lags_overshoots_and_settles(){
+   var s=new SheathSpring();float peak=0;for(int i=0;i<60;i++){s.Step(.05f,1/60f,SheathBob.Frequency,SheathBob.DampingRatio);peak=Mathf.Max(peak,s.x);}
+   Assert.Greater(peak,.05f,"overshoot");Assert.AreEqual(.05f,s.x,.001f,"settled after 1 s");
+   var first=new SheathSpring();first.Step(.05f,1/60f,SheathBob.Frequency,SheathBob.DampingRatio);Assert.Less(first.x,.025f,"lags the body");
+   Assert.AreEqual(1,SheathBob.Ramp(.5f,true,1),1e-5f);Assert.AreEqual(0,SheathBob.Ramp(1,false,SheathBob.FadeOutSeconds),1e-4f);
+  }
+  [Test] public void Field_feel_assets_and_shaders_are_there(){
+   var a=FieldFeelAssets.Load();Assert.IsNotNull(a);Assert.IsNotNull(a.occluderFade);Assert.IsNotNull(a.dust);
+   Assert.IsTrue(a.occluderFade.isSupported);Assert.IsTrue(a.dust.isSupported);
+   var cel=Shader.Find("LocalRev2/Cel");Assert.IsNotNull(cel);var m=new Material(cel);
+   try{Assert.GreaterOrEqual(m.FindPass("ShadowCaster"),0,"the hero casts a shadow");}finally{Object.DestroyImmediate(m);}
+   var lm=new Material(Shader.Find("Island/Source/Leaf"));
+   try{Assert.IsTrue(lm.HasProperty(OccluderFadeMaterials.FadeId));}finally{Object.DestroyImmediate(lm);}
+  }
+  [Test] public void Lit_prop_gets_a_cached_fade_copy_and_fadeable_shaders_are_kept(){
+   var fade=new OccluderFadeMaterials(FieldFeelAssets.Load().occluderFade);var lit=new Material(Shader.Find("Universal Render Pipeline/Lit"));
+   lit.EnableKeyword("_ALPHATEST_ON");lit.SetFloat("_Cutoff",.4f);var leaf=new Material(Shader.Find("Island/Source/Leaf"));
+   try{
+    var copy=fade.Faded(lit);Assert.AreNotSame(lit,copy);Assert.AreSame(copy,fade.Faded(lit));
+    Assert.AreEqual(1,copy.GetFloat("_AlphaClip"));Assert.AreEqual(.4f,copy.GetFloat("_Cutoff"),1e-5f);
+    Assert.AreSame(leaf,fade.Faded(leaf));Assert.AreEqual(1,fade.Copies);
+   }finally{foreach(var m in new[]{lit,leaf})Object.DestroyImmediate(m);fade.Dispose();}
+  }
+  // FIX (TD review 2026-11-30): the fade keeps another system's block and only clears a block it started.
+  [Test] public void Fade_keeps_another_systems_property_block(){
+   var go=GameObject.CreatePrimitive(PrimitiveType.Cube);var r=go.GetComponent<Renderer>();var fade=new OccluderFadeMaterials(null);
+   var probe=new MaterialPropertyBlock();int tint=Shader.PropertyToID("_BaseColor");
+   try{
+    fade.Apply(r,.6f,false);Assert.IsTrue(r.HasPropertyBlock());fade.Apply(r,0,false);
+    Assert.IsFalse(r.HasPropertyBlock(),"a block the fade started is cleared (SRP batching back)");
+    probe.SetColor(tint,Color.red);r.SetPropertyBlock(probe);
+    fade.Apply(r,.6f,true);r.GetPropertyBlock(probe);
+    Assert.AreEqual(Color.red,probe.GetColor(tint));Assert.AreEqual(.6f,probe.GetFloat(OccluderFadeMaterials.FadeId),1e-5f);
+    fade.Apply(r,0,true);r.GetPropertyBlock(probe);Assert.IsTrue(r.HasPropertyBlock(),"the other block stays");
+    Assert.AreEqual(Color.red,probe.GetColor(tint));Assert.AreEqual(0,probe.GetFloat(OccluderFadeMaterials.FadeId),1e-6f);
+   }finally{Object.DestroyImmediate(go);}
+  }
+  // FIX (TD review 2026-11-30): the rig outlives battles; clearing the battle view must destroy the fade copies, not keep them.
+  [Test] public void Releasing_fade_materials_destroys_the_copies(){
+   var rig=new GameObject("rig");var occlusion=rig.AddComponent<BattleForegroundOcclusion>();var cam=new GameObject("cam").AddComponent<Camera>();
+   var lit=new Material(Shader.Find("Universal Render Pipeline/Lit"));
+   try{
+    occlusion.Apply(cam,Vector3.zero,55);Assert.IsNotNull(occlusion.FadeMaterials,"QuarterView makes the fade cache");
+    var copy=occlusion.FadeMaterials.Faded(lit);Assert.AreNotSame(lit,copy);Assert.AreEqual(1,occlusion.FadeMaterials.Copies);
+    occlusion.ReleaseFadeMaterials();
+    Assert.IsNull(occlusion.FadeMaterials);Assert.IsTrue(copy==null,"the copy is destroyed");Assert.IsTrue(lit!=null,"the source is not");
+    occlusion.Apply(cam,Vector3.zero,55);Assert.AreEqual(0,occlusion.FadeMaterials.Copies,"the next battle starts empty");
+   }finally{
+    occlusion.ReleaseFadeMaterials();Object.DestroyImmediate(lit);Object.DestroyImmediate(cam.gameObject);Object.DestroyImmediate(rig);
+    Shader.SetGlobalVector("_MountOcclusionHero",Vector4.zero);
+   }
+  }
+ }
+}

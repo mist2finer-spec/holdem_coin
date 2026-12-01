@@ -27,7 +27,8 @@ namespace IslandGame.Tests {
    Assert.AreEqual(37-10.07671f,ridge.minX,1e-3f);Assert.IsTrue(float.IsNegativeInfinity(ridge.minZ));Assert.IsTrue(float.IsNegativeInfinity(a2.minX));
    Assert.AreEqual(1,map.MarginCuts.Count);Assert.AreEqual(6.5f,map.MarginCuts[0].radius,1e-4f);
    Assert.IsTrue(map.TryMarker("F",out var f));Assert.AreEqual(0,Vector2.Distance(new Vector2(f.x,f.z),new Vector2(map.MarginCuts[0].position.x,map.MarginCuts[0].position.z)),1e-4f);
-   int props=map.Obstacles.FindAll(o=>o.height>=0).Count;Assert.AreEqual(126,props,"8 circles + 5 fence rails as chains");Assert.AreEqual(139+126,map.Obstacles.Count);
+   int props=map.Obstacles.FindAll(o=>o.height>=0).Count;Assert.AreEqual(126+32,props,"8 circles + 5 fence rails as chains + 32 boundary circles (U3)");
+   Assert.AreEqual(139+126+32,map.Obstacles.Count);Assert.AreEqual(246,map.Edits.Boundary.Count,"U3 boundary placements");
    Assert.IsNotNull(map.Edits);Assert.AreEqual(28,map.Edits.Hide.Count);Assert.AreEqual(7,map.Edits.Moves.Count);
    Assert.AreEqual(5,map.Edits.GroundDecor.Count);Assert.AreEqual(4,map.Edits.Gates.Count);
    // csv-16 (tile 54.40, 31.14) -> (54.35, 34.66), yaw 180

@@ -22,11 +22,13 @@ export function referenceSkill(activeId:string){if(activeId==='lightningball')re
 // REV2-PORT-HOOK(LIGHTNING-TARGET): the trial scene picks the lightning point at the slash contact; the kernel locks it at cast start.
 // `ahead` is the fallback distance in front of the hero (the pink-iai kit passes its body-scaled 88 for storm-call only).
 // The nearest living target inside the skill's reach (undefined = none). skillAim and the AUTO skill pick share it.
-export function skillTarget<T extends SkillPoint&{hp:number}>(hero:SkillPoint,targets:ReadonlyArray<T>,skill:{readonly reach:number}):T|undefined{
- return targets.filter(t=>t.hp>0&&Math.hypot(t.x-hero.x,t.y-hero.y)<=skill.reach).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))[0];
+// sees (the engine's sight line, elementLineClear): a target behind an obstacle is never aimed at (2026-11-30 projectile rule).
+export function skillTarget<T extends SkillPoint&{hp:number}>(hero:SkillPoint,targets:ReadonlyArray<T>,skill:{readonly reach:number},sees?:(t:T)=>boolean):T|undefined{
+ const near=targets.filter(t=>t.hp>0&&Math.hypot(t.x-hero.x,t.y-hero.y)<=skill.reach).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y));
+ return sees?near.find(sees):near[0];
 }
-export function skillAim(hero:SkillPoint&{direction:SkillPoint},targets:ReadonlyArray<SkillPoint&{hp:number}>,skill:{readonly id:string;readonly reach:number},ahead=130){
- const target=skillTarget(hero,targets,skill);
+export function skillAim<T extends SkillPoint&{hp:number}>(hero:SkillPoint&{direction:SkillPoint},targets:ReadonlyArray<T>,skill:{readonly id:string;readonly reach:number},ahead=130,sees?:(t:T)=>boolean){
+ const target=skillTarget(hero,targets,skill,sees);
  // Lock the ground target at cast start: movement during the wind-up can evade it.
  if(skill.id==='storm-call'&&target)return {x:target.x,y:target.y};
  const d=target?Math.hypot(target.x-hero.x,target.y-hero.y):0;

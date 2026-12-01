@@ -14,7 +14,7 @@ export type CameraHint={mode:'QuarterView'|'Side25D';fixed:boolean};
 export type TileDef={id:TileId;status:'built'|'planned';source:string|null;origin_m:XZ|null;extent_m:XZ;camera:CameraHint;
  markers:Array<{id:MarkerId;xz_m:XZ}>;
  // Props placed for the chapter on top of the source terrain (tile-local m, radius m); they block like terrain obstacles.
- // height_m (optional): the prop's height, so projectiles and sight pass over low props (none = the 1.8 m default).
+ // height_m (optional): the prop's height (kept on the obstacle; projectiles and sight lines stop at every prop whatever its height).
  props:Array<{id:string;kind?:string;xz_m:XZ;radius_m:number;height_m?:number}>;
  // Walk band past the dirt (map collision plan 2): an open region is walkable to its hw + margin_m[region] (clearings too).
  // clip: the region's margin only where the tile axis >= min_m. cuts: no margin within radius_m of the point (inclusive).
@@ -25,7 +25,9 @@ export type TileWalk={margin_m:Record<RegionId,number>;clip:Array<{region:Region
 export type DressingPiece={id:string;kind:string;name:string;xz_m:XZ};
 export type TileDressing={hide:DressingPiece[];move:Array<DressingPiece&{to_xz_m:XZ;yaw_deg:number}>;
  groundDecor:Array<{kind:string;xz_m:XZ;tolerance_m:number}>;
- gates:Array<{at:RegionId;a_xz_m:XZ;b_xz_m:XZ;posts:Array<{source:string;end:'a'|'b';xz_m:XZ}>}>};
+ gates:Array<{at:RegionId;a_xz_m:XZ;b_xz_m:XZ;posts:Array<{source:string;end:'a'|'b';xz_m:XZ}>}>;
+ // Visible walk boundary: one more placement of a plain source prop at the pivot (ground height from the terrain), yaw and uniform scale.
+ boundary?:Array<{id:string;source:string;xz_m:XZ;yaw_deg:number;scale:number}>};
 export type RegionExit=
  |{kind:'fork';fork:ForkId}
  |{kind:'region';to:RegionId;marker:MarkerId;radius_m:number}
@@ -61,7 +63,8 @@ export type ChapterDef={id:string;revision:number;name:string;number:number;entr
 // ---- compiled (kernel cm) ----
 export type Pt={x:number;y:number};
 export type Terrain={originX:number;originZ:number;step:number;width:number;height:number;heights:number[]};
-// height (cm, optional): the obstacle's top above its ground; projectiles and sight lines pass above it (rpg-elemental-combat).
+// height (cm, optional): the obstacle's top above its ground (rpg-traversal blocksAt reads it for jumps where a mode uses it).
+// Projectiles and sight lines stop at every obstacle whatever its height (rpg-elemental-combat, 2026-11-30).
 export type Obstacle={x:number;y:number;radius:number;height?:number};
 export type CompiledTile={id:TileId;built:boolean;source:string|null;camera:CameraHint;markers:Record<MarkerId,Pt>;
  terrain:Terrain|null;bridge:any;obstacles:Obstacle[];bounds:{minX:number;maxX:number;minY:number;maxY:number}|null;
@@ -69,7 +72,8 @@ export type CompiledTile={id:TileId;built:boolean;source:string|null;camera:Came
  marginCuts:Array<{x:number;y:number;radius:number}>;dressing:CompiledDressing|null};
 export type CompiledDressingPiece={id:string;kind:string;name:string;at:Pt};
 export type CompiledDressing={hide:CompiledDressingPiece[];move:Array<CompiledDressingPiece&{to:Pt;yaw:number}>;
- groundDecor:Array<{kind:string;at:Pt;tolerance:number}>;gates:Array<{at:RegionId;a:Pt;b:Pt;posts:Array<{source:string;end:'a'|'b';at:Pt}>}>};
+ groundDecor:Array<{kind:string;at:Pt;tolerance:number}>;gates:Array<{at:RegionId;a:Pt;b:Pt;posts:Array<{source:string;end:'a'|'b';at:Pt}>}>;
+ boundary:Array<{id:string;source:string;at:Pt;yaw:number;scale:number}>};
 // margin = extra walk width (cm) past halfWidth for the corridor and its clearings; marginClip = the margin only where the axis
 // value >= min (x = kernel x, y = kernel y). The base band (halfWidth) is what AUTO walks, the road is painted on and validation uses.
 export type Corridor={region:RegionId;tile:TileId;points:Pt[];halfWidth:number;clearings:Array<{x:number;y:number;halfWidth:number}>;

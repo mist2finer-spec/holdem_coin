@@ -22,7 +22,7 @@ namespace IslandGame {
   public readonly List<Gate> Gates=new List<Gate>();
   public readonly List<Obstacle> Obstacles=new List<Obstacle>();
   public readonly List<Cut> MarginCuts=new List<Cut>();
-  // The tile's scenery edits (hide / move / ground decor / gates), null when the map has none.
+  // The tile's scenery edits (hide / move / ground decor / gates / boundary placements), null when the map has none.
   public readonly ChapterSceneryEditData Edits;
   readonly JObject map;
   public ChapterMapView(JObject map){
@@ -54,6 +54,8 @@ namespace IslandGame {
    foreach(var p in d["move"] as JArray??new JArray())e.Moves.Add(new ChapterSceneryEditData.Move{piece=Piece(p),to=World(p["to"]),yaw=NativeCombatPresentation.N(p["yaw"])});
    foreach(var p in d["groundDecor"] as JArray??new JArray())e.GroundDecor.Add(new ChapterSceneryEditData.Decor{kind=(string)p["kind"],at=World(p["at"]),
     tolerance=NativeCombatPresentation.N(p["tolerance"])/100});
+   foreach(var p in d["boundary"] as JArray??new JArray())e.Boundary.Add(new ChapterSceneryEditData.Placement{id=(string)p["id"],source=(string)p["source"],
+    at=World(p["at"]),yaw=NativeCombatPresentation.N(p["yaw"]),scale=NativeCombatPresentation.N(p["scale"],1)});
    foreach(var g in d["gates"] as JArray??new JArray()){var posts=new List<Vector3>();foreach(var p in g["posts"] as JArray??new JArray())posts.Add(World(p["at"]));
     e.Gates.Add(new ChapterSceneryEditData.Gate{region=(string)g["at"],a=World(g["a"]),b=World(g["b"]),posts=posts.ToArray()});}
    return e;

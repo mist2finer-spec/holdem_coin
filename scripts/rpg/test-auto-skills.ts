@@ -51,8 +51,13 @@ function noKitWide(){
 // boss dash (2026-11-29, same tools + B2/B3 runs): the boss engine now owns the dash and its view keys (dashReady/dashCooldown/
 // dashCooldownTotal), also in zone 10 and the standalone boss. With the keys stripped every digest is again the HEAD 08aca9d6 value with
 // only the AUTO-dash removal (arena, rooms, mount zone 10, wide, kit boss = their HEAD values). The values below are the tree with the keys.
+// projectile-obstacles (2026-11-30, maintenance/phone-feedback-20261130/work-A: record.mts head|headnb|tree + cmp.cjs): a water drop now
+// ends at the first obstacle surface (no bounce) and the drop view loses its bounces key. A HEAD copy with only that change (headnb)
+// prints the same digests as the tree, so the other parts (heights ignored, ball wall cut at launch, box pre-test, aim in sight) change
+// none of these runs. First sampled difference: tick 330 (the key); behaviour from tick 340 arena / 350 mount zone 10 / 360 kit boss /
+// 300 wide (drops that bounced off boulders or zone-9 trees now end there). two rooms: key only. wide acb45061 -> 7c20f128.
 const GOLDEN={plain:'e3c9031d5608cc98809cb75f14c1862e5615800a4f0e78970373a257ab03a003',source:'7c47f953c1297897ffbd0f1c67eb990d202e8d01d3b548f6675ce7e4eaf0db18',
- wide:'acb45061d9e29b6c63db9f7f689154bd49358535a6505595e642b1c2241dcb3a'};
+ wide:'7c20f1283d5e24eb66338a699c7e6781a79b7161dd13aa90db2bc8b2b20ceae6'};
 test('1. no autoSkills switch: the three golden digests are unchanged and the engines default to off',()=>{
  assert.equal(noKitDigest(),GOLDEN.plain,'plain');assert.equal(noKitDigest(p),GOLDEN.source,'source');
  const w=noKitWide();assert.equal(w.boss,true);assert.equal(w.digest,GOLDEN.wide,'wide');

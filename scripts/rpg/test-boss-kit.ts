@@ -58,7 +58,13 @@ function mountBossDigest(setup:(g:any)=>void=()=>{}){
 // boss dash (2026-11-29, same tools + B2/B3 runs): the boss engine now owns the dash and its view keys (dashReady/dashCooldown/
 // dashCooldownTotal), also in zone 10 and the standalone boss. With the keys stripped every digest is again the HEAD 08aca9d6 value with
 // only the AUTO-dash removal (arena, rooms, mount zone 10, wide, kit boss = their HEAD values). The values below are the tree with the keys.
-const GOLDEN={arena:'788414fb8eb61d5d0426bfedd4131739173b92005bd804d19fcf8cddd45e6769',rooms:'e6cd1c0070494505b7d0351356958ddadd5e82c5046d9db1efc268a88fc02788',mount9:'f554ff267a9a29e3e292cc179030c043db280f28ee89de803c7b79fc4435ad03'};
+// projectile-obstacles (2026-11-30, maintenance/phone-feedback-20261130/work-A: record.mts head|headnb|tree + cmp.cjs): a water drop now
+// ends at the first obstacle surface (no bounce) and the drop view loses its bounces key. A HEAD copy with only that change (headnb)
+// prints the same digests as the tree, so the other parts (heights ignored, ball wall cut at launch, box pre-test, aim in sight) change
+// none of these runs. First sampled difference: tick 330 (the key); behaviour from tick 340 arena / 350 mount zone 10 / 360 kit boss /
+// 300 wide (drops that bounced off boulders or zone-9 trees now end there). two rooms: key only.
+// arena 788414fb -> bc58a1bc, two rooms e6cd1c00 -> d6911147, mount zone 10 (and legacy) f554ff26 -> 17ca8691.
+const GOLDEN={arena:'bc58a1bc092c8818ef2e20f4e424c66db2262d567aed1a0e078ed821a13cef67',rooms:'d69111476e96744cb886afc6e2ca7f55ed443e48f01049dad9fb2b1428b1cc6a',mount9:'17ca86914cb49250a7d20b6237cccdc27ff5a250ad5d55d8469c4ba3ff4b225a'};
 test('1. no kit: the boss engine is tick-for-tick the 1b5675f0 engine (arena, two rooms, mount zone 10)',()=>{
  const a=bossDigest(true),r=bossDigest(false),m=mountBossDigest();
  assert.equal(a.digest,GOLDEN.arena,'arena');assert.equal(r.digest,GOLDEN.rooms,'two rooms');assert.equal(m.digest,GOLDEN.mount9,'mount zone 10');
@@ -219,8 +225,9 @@ test('15. kit boss spacing: the boss keeps walking in until 190 cm x scale (it w
 // pinkglass-combo45 (2026-11-30, maintenance/pinkglass-combo45-20261130/work-game/tools/record.mts, the digest functions verbatim):
 // rows 4-5 (iai3 saves a press and hands over to iai4 at F(40), iai4 to iai5). A `git archive c31a7635 src` copy prints the old
 // value, the tree prints the new one. ec158bd3 -> 1a113d44 (still won); first difference tick 4133, an iai3 on the boss.
+// projectile-obstacles (2026-11-30, same tools as GOLDEN above): 1a113d44 -> 88a24c5d (still won); first behaviour difference tick 360.
 test('16. kit zone-10 boss golden (3.2 m hitbox, rune beams)',()=>{
- const r=mountBossDigest(g=>{g.heroKit=PINK_IAI;});assert.equal(r.status,'won');assert.equal(r.digest,'1a113d44031379bfedfb2d4a4ceb87adab10def260c8ff8609ed38bc9db85e0c');
+ const r=mountBossDigest(g=>{g.heroKit=PINK_IAI;});assert.equal(r.status,'won');assert.equal(r.digest,'88a24c5d148934ec825159009d9abcaeb859316bded7860c5219731c36edac7c');
 });
 // Brief 4 (2026-11-22, user: "make the boss's movement range smaller"; boss-beam-camera-20261122/v4): the kit boss walks only inside a
 // small circle around the arena centre (KIT_BOSS_LEASH). A hero beyond it: the boss stops at the edge and waits facing the hero; the

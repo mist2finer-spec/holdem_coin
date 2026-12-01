@@ -157,7 +157,7 @@ test('1c: every region exit, the event clock and the mob bodies follow data.json
 // ---- map collision plan 2 (maintenance/chapter1-map-collision-20261130, data.json tile_props.A) ----
 test('2안: tile_props.A -> chapter1.json: props (fence rails as circle chains), heights, walk margins, fork cut, dressing',async()=>{
  const a=A(),c=chapterOne();
- const ids=new Set(a.props.map(p=>p.id.split('#')[0]));assert.equal(ids.size,13,'13 extra obstacles (block 15 minus the 5 fruit trees that keep their trunks)');
+ const ids=new Set(a.props.filter(p=>p.kind!=='boundary').map(p=>p.id.split('#')[0]));assert.equal(ids.size,13,'13 extra obstacles (block 15 minus the 5 fruit trees that keep their trunks)');
  const rails=['csv-3','csv-8','csv-12','csv-13','csv-16'];
  for(const id of rails){const chain=a.props.filter(p=>p.id.startsWith(id+'#'));assert(chain.length>=23,id+' chain '+chain.length);
   for(let i=1;i<chain.length;i++){const d=Math.hypot(chain[i].xz_m[0]-chain[i-1].xz_m[0],chain[i].xz_m[1]-chain[i-1].xz_m[1]);assert(d<=.1+1e-4,id+' spacing '+d);}
@@ -177,6 +177,23 @@ test('2안: tile_props.A -> chapter1.json: props (fence rails as circle chains),
  assert.deepEqual(d.gates.map(g=>g.at),['ridge','a1','a2','a3']);assert(!JSON.stringify(CHAPTER1_DEF).includes('barrier'));
  const g=d.gates[0];assert.deepEqual(g.posts.map(p=>p.source+'.'+p.end),['csv-16.a','csv-8.a']);assert.deepEqual(g.posts[0].at,g.a);
  const move16=d.move.find(m=>m.id==='csv-16')!;assert.equal(move16.yaw,180);assert.equal(move16.name,'PT_Medieval_Village_Fence_02');
+});
+
+// ---- visible walk boundary (#4, data.json tile_props.A.boundary, level_A_v2/BOUNDARY_A_KO.md) ----
+test('경계: 246 boundary placements reach the dressing; the 32 kernel ones are circles at the pivot (A obstacles 265 -> 297)',()=>{
+ const a=A(),c=chapterOne(),d=c.tiles.A.dressing!;
+ assert.equal(d.boundary.length,246);assert.equal(new Set(d.boundary.map(b=>b.id)).size,246);
+ const circles=a.props.filter(p=>p.kind==='boundary');assert.equal(circles.length,32);
+ assert.equal(c.tiles.A.obstacles.length,297);assert.equal(natureMap.obstacles.length+a.props.length-circles.length,265);
+ const bd10=circles.find(p=>p.id==='bd-010')!;assert.deepEqual([bd10.xz_m,bd10.radius_m,bd10.height_m],[[68.431,.055],.429,.515]);
+ const o=c.tiles.A.obstacles.find(o=>Math.abs(o.x-(a.origin_m![0]+68.431)*100)<1e-6&&Math.abs(o.y-(CHAPTER_LANE_Y+(a.origin_m![1]+.055)*100))<1e-6)!;
+ assert.equal(o.radius,42.9);assert.equal(o.height,51.5);
+ const p=d.boundary.find(b=>b.id==='bd-001')!;assert.deepEqual([p.source,p.yaw,p.scale],['PT_Pine_Tree_03_green',72,.619]);
+ assert.deepEqual(p.at,{x:(a.origin_m![0]+44.837)*100,y:CHAPTER_LANE_Y+(a.origin_m![1]+54.203)*100});
+ // every boundary circle stays off the base bands (check 3b) and the A data validates
+ for(const b of circles)for(const r of ['ridge','a1','a2','a3','joinA']){const q={x:(a.origin_m![0]+b.xz_m[0])*100,y:CHAPTER_LANE_Y+(a.origin_m![1]+b.xz_m[1])*100};
+  assert(corridorExcess(c.corridors[r],q.x,q.y,-b.radius_m*100)>=0,b.id+' on '+r);}
+ assert.deepEqual(validateChapter(copy()).errors,[]);
 });
 
 test('2안: a chapter prop on a road is refused (check 3); the A props all stay off the base bands',()=>{

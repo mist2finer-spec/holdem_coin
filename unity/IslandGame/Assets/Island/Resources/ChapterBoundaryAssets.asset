@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 771227896960a8d469c545f8fd690d55, type: 3}
+  m_Name: ChapterBoundaryAssets
+  m_EditorClassIdentifier: 
+  templates:
+  - source: PT_Generic_Shrub_01_green
+    prefab: {fileID: 3131972371922349158, guid: d65aacf04d746434eb6addcb243d870c, type: 3}
+  - source: PT_Generic_Shrub_01_dead
+    prefab: {fileID: 8034491182931427359, guid: 8a3411484b0138343b288a027ecff130, type: 3}
+  - source: PT_Ore_Rock_01
+    prefab: {fileID: 3327803794556559870, guid: cd783aadc004e434da8c4adb9412affc, type: 3}
+  - source: PT_Ore_Rock_01_split
+    prefab: {fileID: 185573866986633449, guid: 986e8bf1ae870064a8e8b21df4fb8bcb, type: 3}
+  - source: PT_Menhir_Rock_02
+    prefab: {fileID: 6694698594305157820, guid: 461f5120a65fcca41945efbea02e7c76, type: 3}
+  - source: PT_Fruit_Tree_01_logs
+    prefab: {fileID: 2800701702270099851, guid: d419a2ff67b3fad41ab8ddac740d4036, type: 3}
+  - source: PT_Fruit_Tree_01_dead
+    prefab: {fileID: 177155683299081140, guid: d2e4227db29ad714f87f3a03ce9256ba, type: 3}
+  - source: PT_Pine_Tree_03_stump
+    prefab: {fileID: 7174098209130823711, guid: 611601b4782cf7e4492487c80f33c7fe, type: 3}
+  - source: PT_Pine_Tree_03_green
+    prefab: {fileID: 7985665152385373525, guid: 35d91e2ddc070034dacec0f8a4fe2bf3, type: 3}
+  - source: PT_River_Rock_Pile_02
+    prefab: {fileID: 6739321206164251264, guid: cd783aadc004e434da8c4adb9412affc, type: 3}

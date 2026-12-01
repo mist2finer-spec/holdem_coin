@@ -44,15 +44,18 @@ namespace IslandGame {
     current=AnimationClipPlayable.Create(graph,next);current.SetApplyFootIK(false);current.SetApplyPlayableIK(false);current.SetSpeed(0);
     graph.Connect(current,0,mixer,0);clip=next;blendAge=0;
    }
-   float blend=policy==CombatPoseBlend.AttackContact?0:policy==CombatPoseBlend.AttackEntry?.045f:policy==CombatPoseBlend.DodgeCancel?.03f:policy==CombatPoseBlend.HitReaction?.04f:blendDuration;
+   float blend=policy==CombatPoseBlend.AttackContact?0:policy==CombatPoseBlend.AttackEntry?.045f:policy==CombatPoseBlend.DodgeCancel?.03f:
+    policy==CombatPoseBlend.HitReaction?.04f:policy==CombatPoseBlend.Gait?HeroGait.BlendSeconds:blendDuration;
    float weight=previous.IsValid()&&blend>0?Mathf.SmoothStep(0,1,blendAge/blend):1;
    mixer.SetInputWeight(0,weight);mixer.SetInputWeight(1,1-weight);
    current.SetTime(Mathf.Clamp(time,0,next.length));current.SetDone(false);
-   if(previous.IsValid())previous.SetTime(previousTime);
+   // Gait (walk <-> run): the outgoing cycle follows the incoming one's normalized phase, so both feet stay in step through the blend.
+   if(previous.IsValid())previous.SetTime(policy==CombatPoseBlend.Gait?GaitTime(time,next.length,previous.GetAnimationClip()):previousTime);
    graph.Evaluate(0);
    if(weight>=1&&previous.IsValid()){graph.Disconnect(mixer,1);graph.DestroyPlayable(previous);}
    return true;
   }
+  static double GaitTime(float time,float length,AnimationClip other)=>other?Mathf.Repeat(time/Mathf.Max(.001f,length),1)*other.length:0;
   public void Dispose(){if(graph.IsValid()){graph.Destroy();ActiveGraphs--;}}
  }
 }

@@ -46,7 +46,7 @@ namespace IslandGame {
   readonly List<UnityEngine.Object> owned=new List<UnityEngine.Object>();
   readonly Dictionary<PrimitiveType,Mesh> displayMeshes=new Dictionary<PrimitiveType,Mesh>();
   // HeroAir: the jump / knockback height above the ground (m) included in the hero elevation Draw gets. HeroShadowOnGround (side view):
-  // the hero contact shadow stays on the ground below it; off (quarter view) it keeps riding with the hero as before (see PlaceContactShadow).
+  // side view. U1 (2026-11-30): FieldShadowPolicy.ContactDisc keeps the disc on the ground in every view and hides it where real shadows show.
   Transform world;NatureAuthoredEnvironment authored;public float HeroDepth,HeroHeading,MobDepth,HeroAir;public bool HeroShadowOnGround=true;bool mountMode,zoneTenArena;public bool Planar;
   public NatureEnvironmentStream Stream{get;private set;}
   ReferenceCombatVfx referenceVfx;BossContactDebug contactDebug;CombatFeedbackRouter contactFeedback;BattleDioramaLook diorama;
@@ -75,6 +75,7 @@ namespace IslandGame {
   // the crescent, tip smear and contact spark. Zone 10 (boss branch below), the old hero and a missing kit keep the old effect.
   IaiBladeVfx iaiVfx;
   CombatHitFeel hitFeel;public CombatHitFeel HitFeel=>hitFeel; // skill-vfx-hitfeel-20261129: mob hit / kill display (normal zones)
+  FieldFeel feel;public FieldFeel Feel=>feel; // U1 2026-11-30: hero dust / sheath bob / real shadow switch (FieldFeel)
   // chapter1 1c: a chapter tile world (map chapterTile) uses ChapterFieldView instead of the boss arena / mount-zone stream; null otherwise.
   ChapterFieldView chapter;public ChapterFieldView Chapter=>chapter;public bool ChapterTileReady(string tile)=>chapter!=null&&HeroTarget&&chapter.TileReady(tile,HeroTarget.position);
   // ertel-electric-20261123 (ElectricErtelVfx): ertel sword charge / slash / hit / aura, the strike as Electric_StormSkill, ball and arc mines.
@@ -132,7 +133,9 @@ namespace IslandGame {
   public void PresentLightning(JObject map,float time){referenceVfx?.PresentLightning(battleCamera,map,time,Presentation);}
   public int ActiveReferenceEffects=>referenceVfx?.ActiveEffects??0;public int ReferenceParticles=>referenceVfx?.ParticleCount??0;public int ActorCount=>actors.Count;
   Material ground,edge,bark,leaves,rock,steel,grip,shadow;
-  public void Clear(){chapter?.Dispose();chapter=null;hitFeel?.Dispose();hitFeel=null;foreach(var a in actors.Values)if(a.burn!=null&&!a.burn.Finished)a.burn.Cancel();electric?.Dispose();electric=null;referenceVfx?.Dispose();referenceVfx=null;iaiVfx?.Dispose();iaiVfx=null;if((mountMode||zoneTenArena)&&MountZoneStream.Current)MountZoneStream.Current.Release();mountMode=zoneTenArena=false;Presentation=null;HeroAttackId=0;HeroAttackActive=false;contactFeedback?.Dispose();contactFeedback=null;contactDebug?.Dispose();contactDebug=null;if(authored){authored.VisualChunkCreated-=OnVisualBranch;authored.VisualChunkRemoving-=OnVisualRemoving;}if(diorama){diorama.Dispose();diorama=null;}foreach(var a in actors.Values)a.animation?.Dispose();foreach(var a in slimePool)a.animation?.Dispose();if(authored){Destroy(authored.gameObject);authored=null;}if(bossView!=null){bossView.Dispose();bossView=null;}if(Stream!=null){Stream.Dispose();Stream=null;}actors.Clear();slimePool.Clear();displayMeshes.Clear();world=null;hasFrustum=false;foreach(var o in owned)if(o)Destroy(o);owned.Clear();}
+  public void Clear(){
+   var occlusion=battleCamera?battleCamera.GetComponentInParent<BattleForegroundOcclusion>():null;if(occlusion)occlusion.ReleaseFadeMaterials();
+   chapter?.Dispose();chapter=null;feel?.Dispose();feel=null;hitFeel?.Dispose();hitFeel=null;foreach(var a in actors.Values)if(a.burn!=null&&!a.burn.Finished)a.burn.Cancel();electric?.Dispose();electric=null;referenceVfx?.Dispose();referenceVfx=null;iaiVfx?.Dispose();iaiVfx=null;if((mountMode||zoneTenArena)&&MountZoneStream.Current)MountZoneStream.Current.Release();mountMode=zoneTenArena=false;Presentation=null;HeroAttackId=0;HeroAttackActive=false;contactFeedback?.Dispose();contactFeedback=null;contactDebug?.Dispose();contactDebug=null;if(authored){authored.VisualChunkCreated-=OnVisualBranch;authored.VisualChunkRemoving-=OnVisualRemoving;}if(diorama){diorama.Dispose();diorama=null;}foreach(var a in actors.Values)a.animation?.Dispose();foreach(var a in slimePool)a.animation?.Dispose();if(authored){Destroy(authored.gameObject);authored=null;}if(bossView!=null){bossView.Dispose();bossView=null;}if(Stream!=null){Stream.Dispose();Stream=null;}actors.Clear();slimePool.Clear();displayMeshes.Clear();world=null;hasFrustum=false;foreach(var o in owned)if(o)Destroy(o);owned.Clear();}
   Material Mat(string name,Color color,float metallic=0){var m=new Material(Shader.Find("Standard")){name=name,color=color};m.SetFloat("_Glossiness",.2f);m.SetFloat("_Metallic",metallic);owned.Add(m);return m;}
   GameObject Shape(string name,PrimitiveType type,Transform parent,Vector3 p,Vector3 scale,Material material){
    Mesh mesh;if(!displayMeshes.TryGetValue(type,out mesh)){mesh=IslandDisplayMeshes.Create(type);displayMeshes.Add(type,mesh);owned.Add(mesh);}
@@ -223,7 +226,7 @@ namespace IslandGame {
      Shape("Blade",PrimitiveType.Cube,sword.transform,new Vector3(0,.43f,0),new Vector3(.075f,.60f,.025f),steel);
     }
    }
-   a.contactShadowScale=new Vector3(hero?.48f:.6f,.004f,hero?.20f:.4f);a.contactShadow=Shape("Contact shadow",PrimitiveType.Cylinder,root.transform,new Vector3(0,.005f,0),a.contactShadowScale,shadow).transform;
+   a.contactShadowScale=new Vector3(hero?.48f:.6f,.004f,hero?.20f:.4f);a.contactShadow=Shape("Contact shadow",PrimitiveType.Cylinder,root.transform,new Vector3(0,.005f,0),a.contactShadowScale,shadow).transform;a.contactShadow.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
    if(diorama)diorama.ApplyBranch(root.transform);
    if(hero&&!kit){var mat=Resources.Load<Material>("CombatPresentation/HeroOccluded");if(mat){
     // Reuse the original skin/bones. Depth-only visibility keeps the hero readable behind the boss.
@@ -239,7 +242,8 @@ namespace IslandGame {
   // it rode up with the hero: in the side view a disc under the feet in mid-air. Side view: keep it on the ground under the hero (root -
   // air) and shrink it with height (1 -> .55 at 1.2 m). Standing (air 0): unchanged. The quarter view keeps the riding disc on purpose:
   // from the high 55 deg camera it sits by the feet and reads as the shadow the user called natural; on the ground it would be ~80 px
-  // below the feet and hidden in the arena grass (Editor, apex).
+  // below the feet and hidden in the arena grass (Editor, apex). U1 (phone feedback #3): superseded by FieldShadowPolicy.ContactDisc (same
+  // placement; the riding disc is gone, the hero casts a real shadow). Kept for CameraShadowSlideTests.
   public static void PlaceContactShadow(Transform shadow,Vector3 baseScale,float air){
    air=Mathf.Max(0,air);float k=Mathf.Lerp(1,.55f,Mathf.Clamp01(air/1.2f));
    shadow.localPosition=new Vector3(0,.005f-air,0);shadow.localScale=new Vector3(baseScale.x*k,baseScale.y,baseScale.z*k);
@@ -274,7 +278,7 @@ namespace IslandGame {
   static int Phase(string id){unchecked{int h=17;foreach(char c in id)h=h*31+c;return h&0x7fffffff;}}
   public bool ShouldPresent(float coreX)=>!battleCamera||chapter!=null||Mathf.Abs(coreX/100-battleCamera.transform.position.x)<14;
   public void BeginFrame(float heroX){if(authored)authored.Tick(new Vector3(heroX/100,0,HeroDepth),battleCamera);if(Stream!=null){var rig=battleCamera.GetComponentInParent<BattleCameraController>();Stream.ConfigureGround(rig&&rig.Mode!=ViewMode.Side25D?32:4,24,12);Stream.Tick(rig?rig.FocusWorldX:heroX/100,IslandFrameBudget.Current,rig?rig.VisibleGroundHalfWidth:6);}if(!battleCamera)return;GeometryUtility.CalculateFrustumPlanes(battleCamera,frustum);hasFrustum=true;}
-  public float HeroRequestedSpeed;
+  public float HeroRequestedSpeed;readonly HeroGait gait=new HeroGait();
   public float Draw(string id,string action,float x,float elevation,float facing,string serial,float age,float duration,float hitAt,string kind,float advance,float visualTime){
    bool hero=id=="hero";Actor a;
    // A snapshot without heroKit (server path without the kit, or the boss with bossHero legacy) shows the original hero: swap the kit model, and back.
@@ -283,11 +287,12 @@ namespace IslandGame {
    var set=hero?a.set:assets;bool kit=hero&&a.kit;
    var clip=hero&&!kit&&bossAssets&&bossAssets.knockback&&(action=="knockback"||action=="knockdown"||action=="getup")?bossAssets.knockback:hero?set.HeroClip(action,kit?(string)HeroMotion?["after"]:null):assets.slimeIdle;if(!clip)return 0;
    // quarter-run-v1: the QuarterView shows the quarter run instead of the side run (kit only; Side25D unchanged).
-   if(hero&&kit)clip=set.ViewClip(clip,Planar);
+   // U3 (phone feedback #1): below the requested walk speed the kit shows the walk (HeroGait); the side view takes walkSide.
+   if(hero&&kit)clip=set.ViewClip(gait.Step(set.IsRun(clip)&&set.walk,HeroRequestedSpeed,advance)?set.walk:clip,Planar);
    bool loop=!hero||set.Loops(clip);
    bool changed=a.clip!=clip||a.serial!=serial;
    // Side <-> quarter while running: keep the gait phase (both cycles start on the left foot contact); the 0.12 s blend does the rest.
-   if(hero&&kit&&a.clip!=clip&&set.IsRun(a.clip)&&set.IsRun(clip))a.time=Mathf.Repeat(a.time,a.clip.length)/a.clip.length*clip.length;
+   if(hero&&kit&&a.clip!=clip&&set.IsGait(a.clip)&&set.IsGait(clip))a.time=Mathf.Repeat(a.time,a.clip.length)/a.clip.length*clip.length;
    else if(a.clip!=clip||(!loop&&a.serial!=serial))a.time=0;
    a.clip=clip;a.serial=serial;
    // Use intended stride as a floor: collision stops translation, not a held run cycle.
@@ -295,7 +300,7 @@ namespace IslandGame {
    float gaitAdvance=advance;
    // Stride: metres per run-clip second (kit: one baked cycle = runStrideMeters, port_manifest; original: 3.8).
    float stride=set.StridePerClipSecond(clip);
-   if(hero&&set.IsRun(clip)&&a.placed){float dt=Mathf.Max(0,advance);float distance=Vector2.Distance(new Vector2(x/100,HeroDepth),new Vector2(a.root.transform.position.x,a.root.transform.position.z));gaitAdvance=Mathf.Min(Mathf.Max(distance,HeroRequestedSpeed*dt)/stride,dt*2);}
+   if(hero&&set.IsGait(clip)&&a.placed){float dt=Mathf.Max(0,advance);float distance=Vector2.Distance(new Vector2(x/100,HeroDepth),new Vector2(a.root.transform.position.x,a.root.transform.position.z));gaitAdvance=Mathf.Min(Mathf.Max(distance,HeroRequestedSpeed*dt)/stride,dt*2);}
    a.time+=Mathf.Max(0,gaitAdvance);
    float sample=loop?Mathf.Repeat(hero?a.time:visualTime,clip.length):Mathf.Min(a.time,clip.length);
    if(hero&&kind=="knockback"&&(kit?clip==set.knockback:bossAssets&&clip==bossAssets.knockback))sample=Mathf.Clamp(age,0,clip.length);
@@ -338,7 +343,8 @@ namespace IslandGame {
    if(hero||!a.placed||mountMode||chapter!=null||bossView!=null||Vector3.Distance(a.root.transform.position,target)>3)a.root.transform.position=target;
    else a.root.transform.position=Vector3.Lerp(a.root.transform.position,target,1-Mathf.Exp(-Mathf.Max(0,advance)*18));
    a.placed=true;a.root.transform.localScale=Vector3.one;
-   if(a.contactShadow)PlaceContactShadow(a.contactShadow,a.contactShadowScale,hero&&HeroShadowOnGround?HeroAir:0);
+   if(a.contactShadow)FieldShadowPolicy.PlaceDisc(a.contactShadow,a.contactShadowScale,hero?HeroAir:0,
+    FieldShadowPolicy.MainLightShadowsOn(RenderSettings.sun)&&(!hero||feel==null||feel.HeroShadow),HeroShadowOnGround);
    bool hitHeld=!hero&&hitFeel!=null&&hitFeel.Present(id,a.presentationRoot,a.model.transform,a.contactShadow,visualTime); // hit hold / death
    var budget=IslandFrameBudget.Current;
    if(!hero){
@@ -356,6 +362,7 @@ namespace IslandGame {
    // K5 (U0): cut -> 0.04 s cancel (idle) -> skill snapped in 0.03 + 0.045 s in the Editor; after a cancel the kit skill blends over the default 0.12 s instead.
    if(hero&&kind!=a.lastKind){a.afterCancel=kit&&kind=="skill"&&a.lastKind=="cancel";a.lastKind=kind;}
    CombatPoseBlend policy=!hero?CombatPoseBlend.Locomotion:(kind=="dodge"||kind=="cancel"||kind=="jump"||kind=="slide")?CombatPoseBlend.DodgeCancel:kind=="knockback"?CombatPoseBlend.HitReaction:kind=="rush"?CombatPoseBlend.DodgeCancel:kind=="skill"?(a.afterCancel?CombatPoseBlend.Locomotion:CombatPoseBlend.AttackEntry):kind=="attack"?HeroAttackActive?CombatPoseBlend.AttackContact:HeroAttackProgress<.32f?CombatPoseBlend.AttackEntry:CombatPoseBlend.AttackRecovery:CombatPoseBlend.Locomotion;
+   if(hero&&kit)policy=gait.Blend(policy);
    if(!a.animation.Sample(clip,sample,advance,policy))return sample;
    a.presentationRoot.localScale=Vector3.one;SampleCalls++;if(!hero&&budget)budget.RecordPose(poseStart);
    // Mirror the side-on presentation without rotating the asymmetric rig through its back view.
@@ -382,7 +389,9 @@ namespace IslandGame {
     if(MobBurn&&a.burn==null)StartBurn(a);
     if(a.burn==null&&(action.Contains("death")||action.Contains("die")))a.model.transform.localScale=new Vector3(a.scale*1.25f,a.scale*.3f,a.scale*1.25f);
    }
-   if(hero){if(!kit&&kind=="attack"&&action=="attack1"&&Presentation!=null)a.presentationRoot.localScale=Presentation.Scale(HeroAttackProgress,.32f,.58f);HeroClipName=clip.name;HeroSampleTime=sample;HeroGroundError=a.model.transform.localPosition.y+feet;}
+   if(hero){if(!kit&&kind=="attack"&&action=="attack1"&&Presentation!=null)a.presentationRoot.localScale=Presentation.Scale(HeroAttackProgress,.32f,.58f);HeroClipName=clip.name;HeroSampleTime=sample;HeroGroundError=a.model.transform.localPosition.y+feet;
+    if(kit&&world)(feel??=new FieldFeel(world)).AfterHeroPose(a.model.transform,a.pelvis,a.root.transform,a.leftFoot,a.rightFoot,
+     new FieldFeel.Frame(kind,set.IsRun(clip),HeroAir,advance,FieldFeel.Earth(chapter?.Ground,a.root.transform.position),budget?budget.Policy.Level:0));}
    return sample;
   }
   static Transform Find(Transform root,string name){foreach(var t in root.GetComponentsInChildren<Transform>())if(t.name==name)return t;return null;}

@@ -55,6 +55,8 @@ namespace IslandGame {
   public bool TimingsAvailable=>TimingSamples>0;
   readonly FrameTiming[] timings=new FrameTiming[1];ulong last;long frameStart;double poseEstimate=.12;
   LODGroup[] lods=Array.Empty<LODGroup>();Renderer[] scenery=Array.Empty<Renderer>();ShadowCastingMode[] shadows=Array.Empty<ShadowCastingMode>();int applied=-1;
+  // U1 (2026-11-30): bounds height per scenery renderer; level 2 keeps tall props casting (FieldShadowPolicy.SceneryCasting), level 3 none.
+  float[] heights=Array.Empty<float>();
   public static IslandFrameBudget Ensure(GameObject host){if(!Current)Current=host.AddComponent<IslandFrameBudget>();return Current;}
   void Awake(){Current=this;Application.targetFrameRate=60;frameStart=Stopwatch.GetTimestamp();}
   void Update(){
@@ -83,9 +85,9 @@ namespace IslandGame {
    if(elapsed+poseEstimate<=IslandBudgetPolicy.TargetMilliseconds)return true;DeferredPoses++;return false;
   }
   public void RecordPose(long start){poseEstimate=Math.Max(.01,poseEstimate*.9+(Stopwatch.GetTimestamp()-start)*1000.0/Stopwatch.Frequency*.1);}
-  public void BindScenery(Transform root){RestoreScenery();if(root){lods=root.GetComponentsInChildren<LODGroup>(true);scenery=root.GetComponentsInChildren<Renderer>(true);shadows=new ShadowCastingMode[scenery.Length];for(int i=0;i<scenery.Length;i++)shadows[i]=scenery[i].shadowCastingMode;}applied=-1;ApplyScenery();}
-  void ApplyScenery(){applied=Policy.Level;foreach(var lod in lods)if(lod&&lod.enabled&&lod.gameObject.activeInHierarchy&&lod.lodCount>0)lod.ForceLOD(applied==0?-1:Math.Min(applied,lod.lodCount-1));for(int i=0;i<scenery.Length;i++)if(scenery[i])scenery[i].shadowCastingMode=applied>=2?ShadowCastingMode.Off:shadows[i];}
-  void RestoreScenery(){foreach(var lod in lods)if(lod&&lod.enabled&&lod.gameObject.activeInHierarchy&&lod.lodCount>0)lod.ForceLOD(-1);for(int i=0;i<scenery.Length;i++)if(scenery[i])scenery[i].shadowCastingMode=shadows[i];lods=Array.Empty<LODGroup>();scenery=Array.Empty<Renderer>();shadows=Array.Empty<ShadowCastingMode>();}
+  public void BindScenery(Transform root){RestoreScenery();if(root){lods=root.GetComponentsInChildren<LODGroup>(true);scenery=root.GetComponentsInChildren<Renderer>(true);shadows=new ShadowCastingMode[scenery.Length];heights=new float[scenery.Length];for(int i=0;i<scenery.Length;i++){shadows[i]=scenery[i].shadowCastingMode;heights[i]=scenery[i].bounds.size.y;}}applied=-1;ApplyScenery();}
+  void ApplyScenery(){applied=Policy.Level;foreach(var lod in lods)if(lod&&lod.enabled&&lod.gameObject.activeInHierarchy&&lod.lodCount>0)lod.ForceLOD(applied==0?-1:Math.Min(applied,lod.lodCount-1));for(int i=0;i<scenery.Length;i++)if(scenery[i])scenery[i].shadowCastingMode=FieldShadowPolicy.SceneryCasting(applied,shadows[i],heights[i]);}
+  void RestoreScenery(){foreach(var lod in lods)if(lod&&lod.enabled&&lod.gameObject.activeInHierarchy&&lod.lodCount>0)lod.ForceLOD(-1);for(int i=0;i<scenery.Length;i++)if(scenery[i])scenery[i].shadowCastingMode=shadows[i];lods=Array.Empty<LODGroup>();scenery=Array.Empty<Renderer>();shadows=Array.Empty<ShadowCastingMode>();heights=Array.Empty<float>();}
   void OnDestroy(){RestoreScenery();if(Current==this)Current=null;}
  }
 }

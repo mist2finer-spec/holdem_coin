@@ -66,10 +66,12 @@ export class RegionFieldEngine {
  // ---- kit host (planar, as UnityBossEngine room 1) ----
  private kitHost():IaiHost{const h=this.hero;return {hero:h,mobs:this.activeMobs(),elapsed:this.elapsed,planar:true,heroRadius:this.heroRadius,nextAttackId:()=>++this.attackSerial,
   face:(x,y)=>this.face(x,y),advance:(dx,dy=0)=>this.moveHero(dx,dy),strike:(m,d,p,at)=>this.hit(m,d,p,at),
-  clear:m=>elementLineClear({...h,elevation:h.elevation+30},{...m,elevation:m.elevation+30},this.tile.obstacles,(x,y)=>this.groundAt(x,y)),command:i=>this.command(i),
+  clear:m=>this.sees(m),command:i=>this.command(i),
   skillReady:s=>this.castSpec(s)!==null,...(this.autoSkills?{autoSkill:()=>this.autoSkillSlot()}:{}),tempo:this.kitTempo};}
  private castSpec(s:number){if(!Number.isInteger(s)||s<0||s>5||!this.skillEnabled[s]||this.cooldowns[s]>0||this.resources.mana<50)return null;const spec=iaiSkill(this.heroKit,referenceSkill(this.skillIds[s]));return this.resources.mana>=spec.mana?spec:null;}
- autoSkillSlot(){const targets=this.activeMobs();for(let s=0;s<6;s++){const spec=this.castSpec(s);if(spec&&skillTarget(this.hero,targets,spec))return s;}return -1;}
+ // The hero's sight line to a body (sword gate, skill aim): no obstacle between them (rpg-elemental-combat elementLineClear).
+ private sees=(m:{x:number;y:number;elevation:number})=>elementLineClear({...this.hero,elevation:this.hero.elevation+30},{...m,elevation:m.elevation+30},this.tile.obstacles);
+ autoSkillSlot(){const targets=this.activeMobs();for(let s=0;s<6;s++){const spec=this.castSpec(s);if(spec&&skillTarget(this.hero,targets,spec,this.sees))return s;}return -1;}
 
  // ---- commands (the run engine has already refused loading / fork / pause) ----
  command(input:UnityInput):boolean{const h=this.hero;
@@ -83,7 +85,7 @@ export class RegionFieldEngine {
    h.motion={kind,start:this.elapsed,duration,hitAt:0,from:{x:h.x,y:h.y},to:{x:h.x+dir.x*distance,y:h.y+dir.y*distance},attackId:++this.attackSerial};
    if(input.jump&&this.traversal){h.motion.jump=beginJump(h.elevation);h.motion.flightDuration=duration;h.motion.duration+=JUMP_LANDING_SECONDS;}
    h.action=input.jump?'jump1':input.slide?'sliding1':'avoid1';h.serial++;return true;}
-  if(input.skill!==undefined){const s=input.skill,spec=this.castSpec(s);if(!spec)return false;const center=skillAim(h,this.activeMobs(),spec,(spec as {ahead?:number}).ahead);this.face(center.x-h.x,center.y-h.y);
+  if(input.skill!==undefined){const s=input.skill,spec=this.castSpec(s);if(!spec)return false;const center=skillAim(h,this.activeMobs(),spec,(spec as {ahead?:number}).ahead,this.sees);this.face(center.x-h.x,center.y-h.y);
    this.cooldowns[s]=this.cooldownTotals[s]=spec.cooldown;this.resources.mana-=spec.mana;
    h.motion={kind:'skill',slot:s,skillId:spec.id,variant:elementalVariant(this.skillIds[s]),linkedSupports:this.skillSupportCounts[s],target:center,radius:spec.radius,damage:spec.damage,start:this.elapsed,duration:spec.duration,hitAt:spec.hitAt,done:0,attackId:++this.attackSerial,definitionId:spec.id,kit:this.heroKit.id,from:{x:h.x,y:h.y},to:{x:h.x,y:h.y}};
    h.action=this.heroKit.skill.action;h.serial++;return true;}

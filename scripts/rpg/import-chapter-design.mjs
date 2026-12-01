@@ -41,7 +41,15 @@ function propCircles(o){
  for(let k=0;k<=n;k++)out.push({id:o.id+'#'+k,...base,xz_m:[round4(o.a[0]+(o.b[0]-o.a[0])*k/n),round4(o.a[1]+(o.b[1]-o.a[1])*k/n)],radius_m:o.r});
  return out;
 }
-const aProps=tileProps.obstacles.flatMap(propCircles);
+// Visible walk boundary (data.json tile_props.A.boundary, level_A_v2/BOUNDARY_A_KO.md, 2026-11-30): every entry is one more placement of a
+// plain source prop (display, Unity); kernel=true entries also block with one circle of radius r at the pivot (body and projectiles).
+const BOUNDARY_SOURCES=new Set(['PT_Generic_Shrub_01_green','PT_Generic_Shrub_01_dead','PT_Ore_Rock_01','PT_Ore_Rock_01_split','PT_Menhir_Rock_02',
+ 'PT_Fruit_Tree_01_logs','PT_Fruit_Tree_01_dead','PT_Pine_Tree_03_stump','PT_Pine_Tree_03_green','PT_River_Rock_Pile_02']);
+const boundary=tileProps.boundary??fail('data.json tile_props.A.boundary');
+for(const b of boundary){if(!BOUNDARY_SOURCES.has(b.source))fail('boundary '+b.id+' source '+b.source);
+ if(!(b.scale>0)||!(b.r>0)||typeof b.kernel!=='boolean')fail('boundary '+b.id+' scale / r / kernel');}
+const aBoundaryProps=boundary.filter(b=>b.kernel).map(b=>({id:b.id,kind:'boundary',height_m:b.height_m,xz_m:[b.x,b.z],radius_m:b.r}));
+const aProps=[...tileProps.obstacles.flatMap(propCircles),...aBoundaryProps];
 // Walk band (walk_band): an open region is walkable to hw + its margin (clearings 2.75 + margin), never past the tile bounds.
 // walk_margin_clip limits a region's extra margin to one side of an axis; fork_margin_cut sets the margin to 0 near the fork.
 const cut=tileProps.fork_margin_cut,cutAt=coords.markers.find(m=>m.id===cut.fork)??fail('fork_margin_cut marker '+cut.fork);
@@ -59,6 +67,7 @@ const aDressing={
  move:tileProps.move.map(m=>({...piece(m.id),to_xz_m:[...m.to],yaw_deg:m.yaw_deg})),
  groundDecor:tileProps.hide_ground_decor.map(g=>({kind:g.kind,xz_m:[...g.position_xz_m],tolerance_m:tileProps.ground_decor_match_tolerance_m})),
  gates:tileProps.gates.map(g=>({at:g.at,a_xz_m:[...g.a],b_xz_m:[...g.b],posts:g.post_sources.map(p=>({source:p.id,end:p.end,xz_m:[...fenceEnd(p.id,p.end)]}))})),
+ boundary:boundary.map(b=>({id:b.id,source:b.source,xz_m:[b.x,b.z],yaw_deg:b.yaw_deg,scale:b.scale})),
 };
 for(const g of aDressing.gates)for(const [i,p] of g.posts.entries()){const want=i===0?g.a_xz_m:g.b_xz_m;
  if(Math.hypot(p.xz_m[0]-want[0],p.xz_m[1]-want[1])>.011)fail('gate '+g.at+' post '+p.source+'.'+p.end+' '+p.xz_m+' vs '+want);}

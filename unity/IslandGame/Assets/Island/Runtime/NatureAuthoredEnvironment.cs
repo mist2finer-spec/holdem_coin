@@ -15,6 +15,9 @@ namespace IslandGame {
    foreach(Transform child in map.transform)if(child.name.Contains("Tree")&&child.GetComponentInChildren<Renderer>()&&!child.GetComponent<BattleOccluder>())child.gameObject.AddComponent<BattleOccluder>();
    var data=Resources.Load<TextAsset>("NatureAuthoredLayout");if(data)foreach(var row in JArray.Parse(data.text))chunks.Add(new Chunk{path=(string)row["path"],center=new Vector3((float)row["x"],0,(float)row["z"])});
   }
+  // Chunk layout (U3 visible boundary, ChapterBoundaryProps): every chunk centre, and the centre of a live chunk instance (null otherwise).
+  public void ChunkCenters(List<Vector3> into){foreach(var c in chunks)into.Add(c.center);}
+  public Vector3? ChunkCenterOf(Transform instance){foreach(var c in chunks)if(c.instance&&c.instance.transform==instance)return c.center;return null;}
   public bool IsReadyNear(Vector3 hero){if(!terrain)return false;foreach(var c in chunks)if(Vector2.Distance(new Vector2(hero.x,hero.z),new Vector2(c.center.x,c.center.z))<38&&!c.instance)return false;return true;}
   public void Tick(Vector3 hero,Camera camera){
    if(sourceGrass){sourceGrass.view=camera;if(!sourceGrass.hero){var battle=UnityEngine.Object.FindFirstObjectByType<Battle3DView>();if(battle)sourceGrass.hero=battle.HeroTarget;}}var budget=IslandFrameBudget.Current;bool changed=false;

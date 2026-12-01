@@ -36,7 +36,8 @@ namespace IslandGame {
   }
   public static bool Allows(CombatViewPresentationProfile profile,string source)=>profile&&Allows(profile.shakeEnabled,profile.shakeAllowSources,source);
  }
- public enum CombatPoseBlend { Locomotion,AttackEntry,AttackContact,AttackRecovery,DodgeCancel,HitReaction }
+ // Gait (U3): walk <-> run swap, 0.2 s with the outgoing clip held at the same normalized phase (HeroGait).
+ public enum CombatPoseBlend { Locomotion,AttackEntry,AttackContact,AttackRecovery,DodgeCancel,HitReaction,Gait }
  public static class CombatPoseTiming {
   // Exact holds at authored phases, with continuous entry/catch-up. Active contact is never remapped.
   public static float Limited(float phase,float activeFrom,float activeTo,float strength){

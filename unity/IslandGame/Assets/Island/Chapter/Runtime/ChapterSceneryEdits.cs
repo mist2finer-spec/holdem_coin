@@ -15,6 +15,9 @@ namespace IslandGame {
   public readonly List<Move> Moves=new List<Move>();
   public readonly List<Decor> GroundDecor=new List<Decor>();
   public readonly List<Gate> Gates=new List<Gate>();
+  // Visible walk boundary (U3, phone feedback #4): one more placement of a plain source prop (pivot, yaw in degrees, uniform scale).
+  public struct Placement{public string id,source;public Vector3 at;public float yaw,scale;}
+  public readonly List<Placement> Boundary=new List<Placement>();
  }
 
  // Applies the edits to the tile scenery: props on the roads hidden, a few props moved (new pivot and yaw, same height above the

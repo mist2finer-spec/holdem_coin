@@ -173,7 +173,39 @@
         {"id":"csv-29","kind":"shrub","height_m":2,"xz_m":[42.5,41.7],"radius_m":0.87},
         {"id":"csv-30","kind":"rock","height_m":2.62,"xz_m":[41.55,44.67],"radius_m":0.66},
         {"id":"csv-45","kind":"shrub","height_m":1.63,"xz_m":[60.94,10.18],"radius_m":0.93},
-        {"id":"csv-49","kind":"shrub","height_m":1.77,"xz_m":[75.21,18.4],"radius_m":1.01}
+        {"id":"csv-49","kind":"shrub","height_m":1.77,"xz_m":[75.21,18.4],"radius_m":1.01},
+        {"id":"bd-010","kind":"boundary","height_m":0.515,"xz_m":[68.431,0.055],"radius_m":0.429},
+        {"id":"bd-011","kind":"boundary","height_m":0.504,"xz_m":[67.294,0.055],"radius_m":0.432},
+        {"id":"bd-012","kind":"boundary","height_m":0.502,"xz_m":[66.212,0.193],"radius_m":0.301},
+        {"id":"bd-013","kind":"boundary","height_m":2.069,"xz_m":[65.021,0.055],"radius_m":1.16},
+        {"id":"bd-014","kind":"boundary","height_m":0.573,"xz_m":[62.848,0.055],"radius_m":1.215},
+        {"id":"bd-016","kind":"boundary","height_m":2.557,"xz_m":[60.154,0.219],"radius_m":0.834},
+        {"id":"bd-018","kind":"boundary","height_m":2.098,"xz_m":[57.294,0.055],"radius_m":1.089},
+        {"id":"bd-048","kind":"boundary","height_m":1.717,"xz_m":[50.713,35.804],"radius_m":0.717},
+        {"id":"bd-060","kind":"boundary","height_m":1.643,"xz_m":[42.525,55.368],"radius_m":0.926},
+        {"id":"bd-062","kind":"boundary","height_m":0.421,"xz_m":[43.685,53.513],"radius_m":0.653},
+        {"id":"bd-070","kind":"boundary","height_m":2.239,"xz_m":[52.275,45.911],"radius_m":1.281},
+        {"id":"bd-076","kind":"boundary","height_m":2.165,"xz_m":[60.719,37.781],"radius_m":1.037},
+        {"id":"bd-080","kind":"boundary","height_m":0.582,"xz_m":[66.296,37.576],"radius_m":1.72},
+        {"id":"bd-090","kind":"boundary","height_m":0.928,"xz_m":[80.473,25.408],"radius_m":0.542},
+        {"id":"bd-126","kind":"boundary","height_m":0.451,"xz_m":[72.022,0.055],"radius_m":0.261},
+        {"id":"bd-186","kind":"boundary","height_m":0.516,"xz_m":[67.824,0.055],"radius_m":0.388},
+        {"id":"bd-187","kind":"boundary","height_m":0.508,"xz_m":[66.77,0.055],"radius_m":0.419},
+        {"id":"bd-195","kind":"boundary","height_m":0.452,"xz_m":[73.066,0.099],"radius_m":0.389},
+        {"id":"bd-196","kind":"boundary","height_m":0.443,"xz_m":[70.618,0.055],"radius_m":0.247},
+        {"id":"bd-197","kind":"boundary","height_m":0.529,"xz_m":[69.178,0.055],"radius_m":0.296},
+        {"id":"bd-214","kind":"boundary","height_m":0.689,"xz_m":[82.885,12.292],"radius_m":0.385},
+        {"id":"bd-219","kind":"boundary","height_m":0.457,"xz_m":[72.463,0.055],"radius_m":0.251},
+        {"id":"bd-220","kind":"boundary","height_m":0.599,"xz_m":[71.578,0.055],"radius_m":0.387},
+        {"id":"bd-221","kind":"boundary","height_m":1.592,"xz_m":[63.072,8.061],"radius_m":0.885},
+        {"id":"bd-222","kind":"boundary","height_m":0.732,"xz_m":[63.998,7.866],"radius_m":0.512},
+        {"id":"bd-223","kind":"boundary","height_m":1.543,"xz_m":[62.598,9.067],"radius_m":0.876},
+        {"id":"bd-225","kind":"boundary","height_m":1.792,"xz_m":[50.044,20.192],"radius_m":1.007},
+        {"id":"bd-238","kind":"boundary","height_m":0.458,"xz_m":[82.835,11.815],"radius_m":0.397},
+        {"id":"bd-239","kind":"boundary","height_m":0.458,"xz_m":[71.088,0.02],"radius_m":0.392},
+        {"id":"bd-240","kind":"boundary","height_m":0.458,"xz_m":[70.258,0.02],"radius_m":0.291},
+        {"id":"bd-241","kind":"boundary","height_m":0.458,"xz_m":[69.538,0.02],"radius_m":0.291},
+        {"id":"bd-244","kind":"boundary","height_m":0.458,"xz_m":[64.334,7.417],"radius_m":0.255}
       ],
       "walk": {
         "margin_m": {"ridge":1.5,"a1":1.2,"a2":1.5,"a3":1.3,"joinA":0.8},
@@ -317,6 +349,1130 @@
               {"source":"csv-12","end":"b","xz_m":[73.71,35.55]}
             ]
           }
+        ],
+        "boundary": [
+          {"id":"bd-001","source":"PT_Pine_Tree_03_green","xz_m":[44.837,54.203],"yaw_deg":72,"scale":0.619},
+          {"id":"bd-002","source":"PT_Pine_Tree_03_green","xz_m":[51.972,47.387],"yaw_deg":161,"scale":0.618},
+          {
+            "id": "bd-003",
+            "source": "PT_Pine_Tree_03_green",
+            "xz_m": [76.253,35.988],
+            "yaw_deg": -115,
+            "scale": 0.699
+          },
+          {
+            "id": "bd-004",
+            "source": "PT_Pine_Tree_03_green",
+            "xz_m": [81.781,26.272],
+            "yaw_deg": -168,
+            "scale": 0.744
+          },
+          {"id":"bd-005","source":"PT_Pine_Tree_03_green","xz_m":[90.84,13.959],"yaw_deg":6,"scale":0.697},
+          {"id":"bd-006","source":"PT_Pine_Tree_03_green","xz_m":[84.224,3.404],"yaw_deg":4,"scale":0.699},
+          {"id":"bd-007","source":"PT_Pine_Tree_03_green","xz_m":[51.509,20.022],"yaw_deg":154,"scale":0.609},
+          {"id":"bd-008","source":"PT_Pine_Tree_03_green","xz_m":[69.924,12.344],"yaw_deg":-9,"scale":0.689},
+          {"id":"bd-009","source":"PT_Fruit_Tree_01_dead","xz_m":[70.033,20.71],"yaw_deg":98,"scale":0.678},
+          {"id":"bd-010","source":"PT_Ore_Rock_01","xz_m":[68.431,0.055],"yaw_deg":83.7,"scale":1.124},
+          {"id":"bd-011","source":"PT_Ore_Rock_01","xz_m":[67.294,0.055],"yaw_deg":93.9,"scale":1.101},
+          {"id":"bd-012","source":"PT_Ore_Rock_01","xz_m":[66.212,0.193],"yaw_deg":28.3,"scale":1.096},
+          {
+            "id": "bd-013",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [65.021,0.055],
+            "yaw_deg": -26.5,
+            "scale": 1.272
+          },
+          {"id":"bd-014","source":"PT_Fruit_Tree_01_logs","xz_m":[62.848,0.055],"yaw_deg":40.5,"scale":0.991},
+          {
+            "id": "bd-015",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [61.202,0.055],
+            "yaw_deg": 149.7,
+            "scale": 1.152
+          },
+          {"id":"bd-016","source":"PT_Menhir_Rock_02","xz_m":[60.154,0.219],"yaw_deg":-134.6,"scale":0.94},
+          {
+            "id": "bd-017",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [58.913,0.055],
+            "yaw_deg": -79.9,
+            "scale": 1.151
+          },
+          {
+            "id": "bd-018",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [57.294,0.055],
+            "yaw_deg": -68.2,
+            "scale": 1.29
+          },
+          {"id":"bd-019","source":"PT_Fruit_Tree_01_logs","xz_m":[54.6,0.547],"yaw_deg":260.1,"scale":1.206},
+          {
+            "id": "bd-020",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [53.793,3.167],
+            "yaw_deg": -82.1,
+            "scale": 1.099
+          },
+          {"id":"bd-021","source":"PT_Fruit_Tree_01_logs","xz_m":[51.96,3.48],"yaw_deg":246.7,"scale":1.084},
+          {
+            "id": "bd-022",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [50.453,5.061],
+            "yaw_deg": 243.8,
+            "scale": 1.083
+          },
+          {"id":"bd-023","source":"PT_Generic_Shrub_01_dead","xz_m":[49.049,6.773],"yaw_deg":14,"scale":1.34},
+          {
+            "id": "bd-024",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [47.638,6.719],
+            "yaw_deg": 35.1,
+            "scale": 1.393
+          },
+          {
+            "id": "bd-025",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [47.463,8.262],
+            "yaw_deg": -50.5,
+            "scale": 1.081
+          },
+          {
+            "id": "bd-026",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [46.123,8.887],
+            "yaw_deg": -88.5,
+            "scale": 1.258
+          },
+          {
+            "id": "bd-027",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [44.6,12.007],
+            "yaw_deg": 84,
+            "scale": 0.905
+          },
+          {
+            "id": "bd-028",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [44.192,13.021],
+            "yaw_deg": 106.4,
+            "scale": 0.97
+          },
+          {
+            "id": "bd-029",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [42.946,13.533],
+            "yaw_deg": -70.4,
+            "scale": 1.37
+          },
+          {
+            "id": "bd-030",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [42.946,14.792],
+            "yaw_deg": 65.6,
+            "scale": 1.056
+          },
+          {
+            "id": "bd-031",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [41.913,15.432],
+            "yaw_deg": 69.4,
+            "scale": 1.251
+          },
+          {
+            "id": "bd-032",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [41.902,16.685],
+            "yaw_deg": 25.2,
+            "scale": 1.069
+          },
+          {
+            "id": "bd-033",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [38.393,21.236],
+            "yaw_deg": -96.6,
+            "scale": 1.033
+          },
+          {
+            "id": "bd-034",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [38.166,22.695],
+            "yaw_deg": 162.8,
+            "scale": 1.387
+          },
+          {
+            "id": "bd-035",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [37.409,24.577],
+            "yaw_deg": 135.5,
+            "scale": 1.261
+          },
+          {
+            "id": "bd-036",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [39.491,25.266],
+            "yaw_deg": -61.2,
+            "scale": 1.463
+          },
+          {
+            "id": "bd-037",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [40.287,26.5],
+            "yaw_deg": -16.4,
+            "scale": 1.253
+          },
+          {
+            "id": "bd-038",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [41.616,27.12],
+            "yaw_deg": -143.4,
+            "scale": 0.925
+          },
+          {
+            "id": "bd-039",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [42.679,28.072],
+            "yaw_deg": -108.5,
+            "scale": 1.055
+          },
+          {
+            "id": "bd-040",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [42.812,29.348],
+            "yaw_deg": -78.2,
+            "scale": 0.996
+          },
+          {
+            "id": "bd-041",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [44.391,29.468],
+            "yaw_deg": 48.7,
+            "scale": 1.069
+          },
+          {
+            "id": "bd-042",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [44.846,30.487],
+            "yaw_deg": -148.1,
+            "scale": 1.048
+          },
+          {
+            "id": "bd-043",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [45.668,31.212],
+            "yaw_deg": 138.1,
+            "scale": 1.175
+          },
+          {
+            "id": "bd-044",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [45.476,32.749],
+            "yaw_deg": 146.9,
+            "scale": 1.387
+          },
+          {
+            "id": "bd-045",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [47.359,34.008],
+            "yaw_deg": -110.4,
+            "scale": 1.135
+          },
+          {
+            "id": "bd-046",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [47.6,35.221],
+            "yaw_deg": -71.3,
+            "scale": 0.924
+          },
+          {
+            "id": "bd-047",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [49.204,35.688],
+            "yaw_deg": 33.6,
+            "scale": 1.035
+          },
+          {
+            "id": "bd-048",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [50.713,35.804],
+            "yaw_deg": 74,
+            "scale": 1.093
+          },
+          {
+            "id": "bd-049",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [48.64,36.988],
+            "yaw_deg": -177.8,
+            "scale": 1.115
+          },
+          {"id":"bd-050","source":"PT_Menhir_Rock_02","xz_m":[47.888,37.78],"yaw_deg":-14,"scale":0.783},
+          {"id":"bd-051","source":"PT_Ore_Rock_01_split","xz_m":[46.067,37.197],"yaw_deg":-8.7,"scale":2.154},
+          {
+            "id": "bd-052",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [43.121,39.667],
+            "yaw_deg": 152.4,
+            "scale": 1.381
+          },
+          {
+            "id": "bd-053",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [40.662,41.595],
+            "yaw_deg": 282.8,
+            "scale": 1.44
+          },
+          {
+            "id": "bd-054",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [39.759,44.452],
+            "yaw_deg": -123.8,
+            "scale": 1.236
+          },
+          {"id":"bd-055","source":"PT_Ore_Rock_01","xz_m":[39.567,45.719],"yaw_deg":136.7,"scale":2.149},
+          {
+            "id": "bd-056",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [38.581,46.291],
+            "yaw_deg": 138.5,
+            "scale": 0.877
+          },
+          {
+            "id": "bd-057",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [37.442,46.729],
+            "yaw_deg": 74,
+            "scale": 1.071
+          },
+          {
+            "id": "bd-058",
+            "source": "PT_Ore_Rock_01_split",
+            "xz_m": [39.344,58.957],
+            "yaw_deg": -88.9,
+            "scale": 2.008
+          },
+          {"id":"bd-059","source":"PT_Ore_Rock_01_split","xz_m":[42.886,57.681],"yaw_deg":80.3,"scale":2.281},
+          {
+            "id": "bd-060",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [42.525,55.368],
+            "yaw_deg": -160.1,
+            "scale": 1.01
+          },
+          {
+            "id": "bd-061",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [43.436,54.73],
+            "yaw_deg": 127.5,
+            "scale": 0.891
+          },
+          {
+            "id": "bd-062",
+            "source": "PT_River_Rock_Pile_02",
+            "xz_m": [43.685,53.513],
+            "yaw_deg": -70.4,
+            "scale": 2.25
+          },
+          {
+            "id": "bd-063",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [44.623,52.899],
+            "yaw_deg": -54.8,
+            "scale": 0.95
+          },
+          {"id":"bd-064","source":"PT_Menhir_Rock_02","xz_m":[45.394,52.139],"yaw_deg":-2.5,"scale":1.014},
+          {
+            "id": "bd-065",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [46.675,51.824],
+            "yaw_deg": 51.2,
+            "scale": 1.395
+          },
+          {
+            "id": "bd-066",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [47.627,50.346],
+            "yaw_deg": 83.5,
+            "scale": 0.95
+          },
+          {"id":"bd-067","source":"PT_Ore_Rock_01_split","xz_m":[49.37,51.675],"yaw_deg":-43.8,"scale":2.288},
+          {
+            "id": "bd-068",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [50.283,47.899],
+            "yaw_deg": 142.3,
+            "scale": 0.95
+          },
+          {"id":"bd-069","source":"PT_Menhir_Rock_02","xz_m":[50.653,46.719],"yaw_deg":29.2,"scale":0.835},
+          {
+            "id": "bd-070",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [52.275,45.911],
+            "yaw_deg": -40.9,
+            "scale": 1.377
+          },
+          {
+            "id": "bd-071",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [53.888,44.467],
+            "yaw_deg": 67.9,
+            "scale": 0.891
+          },
+          {
+            "id": "bd-072",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [55.5,43.447],
+            "yaw_deg": -132,
+            "scale": 0.952
+          },
+          {
+            "id": "bd-073",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [57.728,43.068],
+            "yaw_deg": -34.3,
+            "scale": 1.008
+          },
+          {
+            "id": "bd-074",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [59.129,42.451],
+            "yaw_deg": -101.6,
+            "scale": 1.357
+          },
+          {
+            "id": "bd-075",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [59.536,40.901],
+            "yaw_deg": -174.2,
+            "scale": 1.196
+          },
+          {
+            "id": "bd-076",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [60.719,37.781],
+            "yaw_deg": -3,
+            "scale": 1.331
+          },
+          {
+            "id": "bd-077",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [62.013,36.438],
+            "yaw_deg": 26.2,
+            "scale": 1.016
+          },
+          {
+            "id": "bd-078",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [62.985,35.913],
+            "yaw_deg": 3.6,
+            "scale": 0.878
+          },
+          {"id":"bd-079","source":"PT_Menhir_Rock_02","xz_m":[64.549,35.482],"yaw_deg":60.1,"scale":0.739},
+          {"id":"bd-080","source":"PT_Ore_Rock_01_split","xz_m":[66.296,37.576],"yaw_deg":79.2,"scale":2.316},
+          {
+            "id": "bd-081",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [68.761,37.807],
+            "yaw_deg": 176.2,
+            "scale": 1.2
+          },
+          {"id":"bd-082","source":"PT_Menhir_Rock_02","xz_m":[69.836,37.985],"yaw_deg":-4.3,"scale":0.749},
+          {
+            "id": "bd-083",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [71.244,39.062],
+            "yaw_deg": 39.6,
+            "scale": 1.434
+          },
+          {
+            "id": "bd-084",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [75.298,35.192],
+            "yaw_deg": 67,
+            "scale": 0.95
+          },
+          {"id":"bd-085","source":"PT_Menhir_Rock_02","xz_m":[76.073,34.432],"yaw_deg":90.7,"scale":1.045},
+          {
+            "id": "bd-086",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [77.854,34.511],
+            "yaw_deg": 86.1,
+            "scale": 1.112
+          },
+          {
+            "id": "bd-087",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [80.074,33.143],
+            "yaw_deg": 61.9,
+            "scale": 1.296
+          },
+          {"id":"bd-088","source":"PT_Menhir_Rock_02","xz_m":[80.955,29.908],"yaw_deg":171.3,"scale":1.068},
+          {
+            "id": "bd-089",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [82.15,28.623],
+            "yaw_deg": 128.6,
+            "scale": 1.275
+          },
+          {
+            "id": "bd-090",
+            "source": "PT_Pine_Tree_03_stump",
+            "xz_m": [80.473,25.408],
+            "yaw_deg": 92.1,
+            "scale": 1.482
+          },
+          {"id":"bd-091","source":"PT_Pine_Tree_03_stump","xz_m":[81.238,24.524],"yaw_deg":28,"scale":1.543},
+          {"id":"bd-092","source":"PT_Menhir_Rock_02","xz_m":[82.038,23.653],"yaw_deg":104,"scale":1.104},
+          {
+            "id": "bd-093",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [83.427,22.977],
+            "yaw_deg": 92.2,
+            "scale": 1.026
+          },
+          {
+            "id": "bd-094",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [83.713,20.796],
+            "yaw_deg": 278.4,
+            "scale": 1.102
+          },
+          {"id":"bd-095","source":"PT_Menhir_Rock_02","xz_m":[83.524,18.457],"yaw_deg":-137.8,"scale":1.053},
+          {"id":"bd-096","source":"PT_Pine_Tree_03_stump","xz_m":[83.639,17.338],"yaw_deg":136.1,"scale":1.4},
+          {
+            "id": "bd-097",
+            "source": "PT_Pine_Tree_03_stump",
+            "xz_m": [84.001,16.032],
+            "yaw_deg": 73.2,
+            "scale": 1.734
+          },
+          {
+            "id": "bd-098",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [84.502,14.769],
+            "yaw_deg": -96.6,
+            "scale": 1.466
+          },
+          {"id":"bd-099","source":"PT_Menhir_Rock_02","xz_m":[83.47,13.797],"yaw_deg":69.5,"scale":0.77},
+          {
+            "id": "bd-100",
+            "source": "PT_Pine_Tree_03_stump",
+            "xz_m": [83.371,12.722],
+            "yaw_deg": 166.6,
+            "scale": 1.316
+          },
+          {
+            "id": "bd-101",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [86.765,14.893],
+            "yaw_deg": -154,
+            "scale": 1.266
+          },
+          {
+            "id": "bd-102",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [88.474,15.63],
+            "yaw_deg": 218.9,
+            "scale": 1.142
+          },
+          {"id":"bd-103","source":"PT_Menhir_Rock_02","xz_m":[89.571,14.098],"yaw_deg":9.5,"scale":1.022},
+          {
+            "id": "bd-104",
+            "source": "PT_Pine_Tree_03_stump",
+            "xz_m": [91.01,12.847],
+            "yaw_deg": 157.8,
+            "scale": 1.356
+          },
+          {
+            "id": "bd-105",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [92.306,13.32],
+            "yaw_deg": -73.1,
+            "scale": 1.397
+          },
+          {
+            "id": "bd-106",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [94.521,13.025],
+            "yaw_deg": 230.3,
+            "scale": 1.201
+          },
+          {
+            "id": "bd-107",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [95.469,11.448],
+            "yaw_deg": 98.1,
+            "scale": 1.075
+          },
+          {
+            "id": "bd-108",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [97.85,11.243],
+            "yaw_deg": 264.5,
+            "scale": 1.266
+          },
+          {
+            "id": "bd-109",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [93.002,3.882],
+            "yaw_deg": 56.6,
+            "scale": 0.875
+          },
+          {
+            "id": "bd-110",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [91.598,4.065],
+            "yaw_deg": 68,
+            "scale": 0.868
+          },
+          {
+            "id": "bd-111",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [90.404,3.985],
+            "yaw_deg": -136.3,
+            "scale": 1.171
+          },
+          {"id":"bd-112","source":"PT_Ore_Rock_01","xz_m":[89.562,4.876],"yaw_deg":115.8,"scale":1.868},
+          {
+            "id": "bd-113",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [88.523,5.172],
+            "yaw_deg": -31.2,
+            "scale": 1.019
+          },
+          {"id":"bd-114","source":"PT_Ore_Rock_01","xz_m":[87.776,5.563],"yaw_deg":-151.4,"scale":1.422},
+          {"id":"bd-115","source":"PT_Ore_Rock_01","xz_m":[86.822,5.167],"yaw_deg":135.2,"scale":2.044},
+          {
+            "id": "bd-116",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [85.138,4.907],
+            "yaw_deg": 194,
+            "scale": 0.95
+          },
+          {"id":"bd-117","source":"PT_Ore_Rock_01","xz_m":[83.122,4.128],"yaw_deg":134,"scale":1.588},
+          {"id":"bd-118","source":"PT_Fruit_Tree_01_logs","xz_m":[82.612,2.599],"yaw_deg":195.3,"scale":0.98},
+          {
+            "id": "bd-119",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [80.835,1.271],
+            "yaw_deg": 177.6,
+            "scale": 1.292
+          },
+          {
+            "id": "bd-120",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [78.36,1.54],
+            "yaw_deg": -102.8,
+            "scale": 0.984
+          },
+          {
+            "id": "bd-121",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [77.606,0.57],
+            "yaw_deg": 77.2,
+            "scale": 1.042
+          },
+          {
+            "id": "bd-122",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [76.29,0.884],
+            "yaw_deg": -91.4,
+            "scale": 1.099
+          },
+          {
+            "id": "bd-123",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [75.456,0.096],
+            "yaw_deg": 127.5,
+            "scale": 0.984
+          },
+          {
+            "id": "bd-124",
+            "source": "PT_Pine_Tree_03_stump",
+            "xz_m": [74.318,0.144],
+            "yaw_deg": -145.7,
+            "scale": 1.648
+          },
+          {"id":"bd-125","source":"PT_Ore_Rock_01","xz_m":[73.534,0.055],"yaw_deg":-99.8,"scale":0.932},
+          {"id":"bd-126","source":"PT_Ore_Rock_01","xz_m":[72.022,0.055],"yaw_deg":-170,"scale":0.984},
+          {
+            "id": "bd-127",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [59.977,11.53],
+            "yaw_deg": -161.4,
+            "scale": 1.184
+          },
+          {
+            "id": "bd-128",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [58.619,11.25],
+            "yaw_deg": -129.6,
+            "scale": 0.886
+          },
+          {
+            "id": "bd-129",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [58.117,12.364],
+            "yaw_deg": 146.6,
+            "scale": 1.09
+          },
+          {"id":"bd-130","source":"PT_Menhir_Rock_02","xz_m":[56.732,12.341],"yaw_deg":162.1,"scale":0.868},
+          {
+            "id": "bd-131",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [56.841,14.239],
+            "yaw_deg": 261.5,
+            "scale": 1.401
+          },
+          {
+            "id": "bd-132",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [54.453,14.685],
+            "yaw_deg": 140.4,
+            "scale": 1.279
+          },
+          {
+            "id": "bd-133",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [53.365,14.851],
+            "yaw_deg": -47.6,
+            "scale": 1.033
+          },
+          {"id":"bd-134","source":"PT_Fruit_Tree_01_logs","xz_m":[52.95,18.089],"yaw_deg":97.3,"scale":1.169},
+          {"id":"bd-135","source":"PT_Menhir_Rock_02","xz_m":[51.271,18.34],"yaw_deg":67.5,"scale":0.734},
+          {"id":"bd-136","source":"PT_Menhir_Rock_02","xz_m":[50.705,19.259],"yaw_deg":-130.7,"scale":0.797},
+          {
+            "id": "bd-137",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [51.296,22.132],
+            "yaw_deg": 269.2,
+            "scale": 1.138
+          },
+          {
+            "id": "bd-138",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [49.411,21.73],
+            "yaw_deg": -177.7,
+            "scale": 0.936
+          },
+          {
+            "id": "bd-139",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [51.959,23.983],
+            "yaw_deg": -149.8,
+            "scale": 1.213
+          },
+          {
+            "id": "bd-140",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [53.539,25.484],
+            "yaw_deg": 70.6,
+            "scale": 1.469
+          },
+          {
+            "id": "bd-141",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [55.414,27.452],
+            "yaw_deg": -109.6,
+            "scale": 1.237
+          },
+          {
+            "id": "bd-142",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [58.03,28.308],
+            "yaw_deg": 177.9,
+            "scale": 1.253
+          },
+          {"id":"bd-143","source":"PT_Ore_Rock_01","xz_m":[59.659,29.014],"yaw_deg":-75,"scale":1.652},
+          {"id":"bd-144","source":"PT_Menhir_Rock_02","xz_m":[59.286,26.592],"yaw_deg":-65,"scale":0.823},
+          {
+            "id": "bd-145",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [58.729,23.895],
+            "yaw_deg": 1.4,
+            "scale": 0.913
+          },
+          {
+            "id": "bd-146",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [57.857,22.385],
+            "yaw_deg": 19.5,
+            "scale": 0.913
+          },
+          {"id":"bd-147","source":"PT_Ore_Rock_01_split","xz_m":[56.748,20.936],"yaw_deg":60.5,"scale":1.729},
+          {
+            "id": "bd-148",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [58.084,19.568],
+            "yaw_deg": -152.9,
+            "scale": 1.017
+          },
+          {
+            "id": "bd-149",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [57.687,17.693],
+            "yaw_deg": 267.1,
+            "scale": 1.381
+          },
+          {"id":"bd-150","source":"PT_Menhir_Rock_02","xz_m":[59.533,17.489],"yaw_deg":171.8,"scale":0.816},
+          {
+            "id": "bd-151",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [59.385,15.872],
+            "yaw_deg": 123.4,
+            "scale": 1.035
+          },
+          {
+            "id": "bd-152",
+            "source": "PT_Pine_Tree_03_stump",
+            "xz_m": [60.096,14.865],
+            "yaw_deg": 19.5,
+            "scale": 1.549
+          },
+          {
+            "id": "bd-153",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [59.275,13.688],
+            "yaw_deg": 68.6,
+            "scale": 1.38
+          },
+          {
+            "id": "bd-154",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [71.997,8.008],
+            "yaw_deg": 24.1,
+            "scale": 1.223
+          },
+          {
+            "id": "bd-155",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [71.79,9.546],
+            "yaw_deg": 66.9,
+            "scale": 1.37
+          },
+          {"id":"bd-156","source":"PT_Menhir_Rock_02","xz_m":[70.204,11.043],"yaw_deg":22.9,"scale":1.141},
+          {"id":"bd-157","source":"PT_Ore_Rock_01","xz_m":[68.943,11.428],"yaw_deg":129.4,"scale":1.417},
+          {"id":"bd-158","source":"PT_Ore_Rock_01","xz_m":[68.673,12.584],"yaw_deg":-153.5,"scale":1.932},
+          {
+            "id": "bd-159",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [68.358,13.706],
+            "yaw_deg": -156.8,
+            "scale": 1.229
+          },
+          {"id":"bd-160","source":"PT_Ore_Rock_01","xz_m":[67.588,14.824],"yaw_deg":57.9,"scale":1.506},
+          {"id":"bd-161","source":"PT_Ore_Rock_01_split","xz_m":[69.208,16.089],"yaw_deg":57.2,"scale":2.256},
+          {
+            "id": "bd-162",
+            "source": "PT_River_Rock_Pile_02",
+            "xz_m": [67.836,18.106],
+            "yaw_deg": 151.1,
+            "scale": 2.25
+          },
+          {
+            "id": "bd-163",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [67.951,19.556],
+            "yaw_deg": -47.8,
+            "scale": 1.12
+          },
+          {"id":"bd-164","source":"PT_Menhir_Rock_02","xz_m":[67.908,20.947],"yaw_deg":-30.9,"scale":0.881},
+          {"id":"bd-165","source":"PT_Ore_Rock_01","xz_m":[67.524,22.214],"yaw_deg":-41.3,"scale":1.409},
+          {"id":"bd-166","source":"PT_Ore_Rock_01_split","xz_m":[68.89,24.492],"yaw_deg":83.8,"scale":2.303},
+          {
+            "id": "bd-167",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [65.661,27.536],
+            "yaw_deg": -98.8,
+            "scale": 0.95
+          },
+          {"id":"bd-168","source":"PT_Menhir_Rock_02","xz_m":[65.154,29.68],"yaw_deg":38.6,"scale":0.937},
+          {
+            "id": "bd-169",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [67.243,29.648],
+            "yaw_deg": -57.9,
+            "scale": 1.12
+          },
+          {
+            "id": "bd-170",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [68.292,29.198],
+            "yaw_deg": 66.7,
+            "scale": 0.95
+          },
+          {
+            "id": "bd-171",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [69.621,29.264],
+            "yaw_deg": 120,
+            "scale": 1.117
+          },
+          {"id":"bd-172","source":"PT_Menhir_Rock_02","xz_m":[70.152,27.159],"yaw_deg":18.3,"scale":0.74},
+          {
+            "id": "bd-173",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [70.473,25.604],
+            "yaw_deg": 48.5,
+            "scale": 1.013
+          },
+          {
+            "id": "bd-174",
+            "source": "PT_River_Rock_Pile_02",
+            "xz_m": [71.702,24.558],
+            "yaw_deg": -84.4,
+            "scale": 2.25
+          },
+          {
+            "id": "bd-175",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [72.823,23.66],
+            "yaw_deg": 108.9,
+            "scale": 0.95
+          },
+          {
+            "id": "bd-176",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [73.515,22.527],
+            "yaw_deg": -30.7,
+            "scale": 0.95
+          },
+          {
+            "id": "bd-177",
+            "source": "PT_River_Rock_Pile_02",
+            "xz_m": [73.453,21.369],
+            "yaw_deg": -58.6,
+            "scale": 2.25
+          },
+          {
+            "id": "bd-178",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [74.379,20.541],
+            "yaw_deg": 86.7,
+            "scale": 1.013
+          },
+          {"id":"bd-179","source":"PT_Menhir_Rock_02","xz_m":[74.413,19.416],"yaw_deg":-48.2,"scale":1.125},
+          {
+            "id": "bd-180",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [75.092,16.233],
+            "yaw_deg": 174.5,
+            "scale": 1.372
+          },
+          {
+            "id": "bd-181",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [75.459,14.792],
+            "yaw_deg": -45.8,
+            "scale": 0.95
+          },
+          {
+            "id": "bd-182",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [75.453,13.708],
+            "yaw_deg": 92.8,
+            "scale": 0.95
+          },
+          {"id":"bd-183","source":"PT_Menhir_Rock_02","xz_m":[75.615,12.605],"yaw_deg":-106.7,"scale":0.92},
+          {"id":"bd-184","source":"PT_Menhir_Rock_02","xz_m":[75.43,11.541],"yaw_deg":96.1,"scale":0.868},
+          {
+            "id": "bd-185",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [74.065,9.12],
+            "yaw_deg": 156.7,
+            "scale": 0.954
+          },
+          {"id":"bd-186","source":"PT_Ore_Rock_01","xz_m":[67.824,0.055],"yaw_deg":60.7,"scale":1.127},
+          {"id":"bd-187","source":"PT_Ore_Rock_01","xz_m":[66.77,0.055],"yaw_deg":82.1,"scale":1.108},
+          {
+            "id": "bd-188",
+            "source": "PT_Ore_Rock_01_split",
+            "xz_m": [51.762,50.221],
+            "yaw_deg": 107.5,
+            "scale": 2.248
+          },
+          {
+            "id": "bd-189",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [57.102,44.251],
+            "yaw_deg": 32.1,
+            "scale": 1.176
+          },
+          {
+            "id": "bd-190",
+            "source": "PT_Fruit_Tree_01_logs",
+            "xz_m": [81.943,31.606],
+            "yaw_deg": 284.1,
+            "scale": 1.309
+          },
+          {
+            "id": "bd-191",
+            "source": "PT_Pine_Tree_03_stump",
+            "xz_m": [80.573,26.372],
+            "yaw_deg": 175.8,
+            "scale": 1.75
+          },
+          {
+            "id": "bd-192",
+            "source": "PT_River_Rock_Pile_02",
+            "xz_m": [85.056,16.646],
+            "yaw_deg": 120.3,
+            "scale": 2.25
+          },
+          {
+            "id": "bd-193",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [94.27,3.59],
+            "yaw_deg": 31.2,
+            "scale": 1.349
+          },
+          {"id":"bd-194","source":"PT_Menhir_Rock_02","xz_m":[86.354,4.222],"yaw_deg":9,"scale":0.936},
+          {"id":"bd-195","source":"PT_Ore_Rock_01","xz_m":[73.066,0.099],"yaw_deg":77,"scale":0.986},
+          {"id":"bd-196","source":"PT_Ore_Rock_01","xz_m":[70.618,0.055],"yaw_deg":-35.1,"scale":0.967},
+          {"id":"bd-197","source":"PT_Ore_Rock_01","xz_m":[69.178,0.055],"yaw_deg":-48.9,"scale":1.155},
+          {"id":"bd-198","source":"PT_Pine_Tree_03_stump","xz_m":[61.846,9.16],"yaw_deg":-65.6,"scale":1.362},
+          {
+            "id": "bd-199",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [54.085,27.615],
+            "yaw_deg": -93.7,
+            "scale": 1.126
+          },
+          {
+            "id": "bd-200",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [56.658,26.897],
+            "yaw_deg": 46.7,
+            "scale": 1.374
+          },
+          {"id":"bd-201","source":"PT_Menhir_Rock_02","xz_m":[57.707,24.748],"yaw_deg":73.3,"scale":1.044},
+          {"id":"bd-202","source":"PT_Ore_Rock_01","xz_m":[66.984,17.408],"yaw_deg":113.8,"scale":1.489},
+          {"id":"bd-203","source":"PT_Menhir_Rock_02","xz_m":[68.563,18.812],"yaw_deg":165.4,"scale":0.929},
+          {"id":"bd-204","source":"PT_Pine_Tree_03_stump","xz_m":[68.68,21.63],"yaw_deg":41.2,"scale":1.409},
+          {"id":"bd-205","source":"PT_Ore_Rock_01","xz_m":[66.003,29.702],"yaw_deg":-30.3,"scale":1.414},
+          {
+            "id": "bd-206",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [37.124,47.966],
+            "yaw_deg": 97.3,
+            "scale": 0.862
+          },
+          {"id":"bd-207","source":"PT_Menhir_Rock_02","xz_m":[50.957,47.293],"yaw_deg":-169.1,"scale":0.793},
+          {"id":"bd-208","source":"PT_Ore_Rock_01_split","xz_m":[64.043,36.93],"yaw_deg":2.6,"scale":1.751},
+          {"id":"bd-209","source":"PT_Menhir_Rock_02","xz_m":[66.283,35.743],"yaw_deg":73.4,"scale":0.715},
+          {
+            "id": "bd-210",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [69.062,38.666],
+            "yaw_deg": 127.1,
+            "scale": 1.015
+          },
+          {"id":"bd-211","source":"PT_Menhir_Rock_02","xz_m":[75.163,36.017],"yaw_deg":31.7,"scale":1.118},
+          {"id":"bd-212","source":"PT_Menhir_Rock_02","xz_m":[81.322,25.311],"yaw_deg":-63.8,"scale":0.796},
+          {
+            "id": "bd-213",
+            "source": "PT_Pine_Tree_03_stump",
+            "xz_m": [83.428,15.63],
+            "yaw_deg": -109.6,
+            "scale": 1.542
+          },
+          {"id":"bd-214","source":"PT_Ore_Rock_01","xz_m":[82.885,12.292],"yaw_deg":-136.5,"scale":1.503},
+          {
+            "id": "bd-215",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [85.586,14.834],
+            "yaw_deg": -44.1,
+            "scale": 1.025
+          },
+          {"id":"bd-216","source":"PT_Ore_Rock_01","xz_m":[90.23,13.306],"yaw_deg":-167,"scale":1.501},
+          {
+            "id": "bd-217",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [88.678,4.119],
+            "yaw_deg": -17.5,
+            "scale": 1.22
+          },
+          {"id":"bd-218","source":"PT_Menhir_Rock_02","xz_m":[83.965,4.745],"yaw_deg":-29.5,"scale":0.862},
+          {"id":"bd-219","source":"PT_Ore_Rock_01","xz_m":[72.463,0.055],"yaw_deg":-175.5,"scale":0.997},
+          {
+            "id": "bd-220",
+            "source": "PT_Pine_Tree_03_stump",
+            "xz_m": [71.578,0.055],
+            "yaw_deg": 165.5,
+            "scale": 0.956
+          },
+          {
+            "id": "bd-221",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [63.072,8.061],
+            "yaw_deg": 20.1,
+            "scale": 0.979
+          },
+          {"id":"bd-222","source":"PT_Ore_Rock_01","xz_m":[63.998,7.866],"yaw_deg":91.5,"scale":1.597},
+          {
+            "id": "bd-223",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [62.598,9.067],
+            "yaw_deg": 48,
+            "scale": 0.949
+          },
+          {"id":"bd-224","source":"PT_Ore_Rock_01","xz_m":[51.532,19.057],"yaw_deg":-159.4,"scale":1.875},
+          {
+            "id": "bd-225",
+            "source": "PT_Generic_Shrub_01_green",
+            "xz_m": [50.044,20.192],
+            "yaw_deg": -146.3,
+            "scale": 1.102
+          },
+          {"id":"bd-226","source":"PT_Ore_Rock_01","xz_m":[58.902,28.853],"yaw_deg":-157.4,"scale":1.814},
+          {"id":"bd-227","source":"PT_Menhir_Rock_02","xz_m":[69.348,10.756],"yaw_deg":-77.9,"scale":0.928},
+          {"id":"bd-228","source":"PT_Ore_Rock_01","xz_m":[66.008,26.935],"yaw_deg":-60.5,"scale":1.597},
+          {
+            "id": "bd-229",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [65.507,28.845],
+            "yaw_deg": -18.7,
+            "scale": 0.95
+          },
+          {"id":"bd-230","source":"PT_Menhir_Rock_02","xz_m":[67.737,30.333],"yaw_deg":50,"scale":0.872},
+          {
+            "id": "bd-231",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [69.077,28.615],
+            "yaw_deg": -221.8,
+            "scale": 0.95
+          },
+          {
+            "id": "bd-232",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [70.164,27.982],
+            "yaw_deg": 136.1,
+            "scale": 1.166
+          },
+          {"id":"bd-233","source":"PT_Menhir_Rock_02","xz_m":[71.441,25.523],"yaw_deg":-162.1,"scale":0.82},
+          {
+            "id": "bd-234",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [71.974,23.04],
+            "yaw_deg": -4.2,
+            "scale": 1.465
+          },
+          {
+            "id": "bd-235",
+            "source": "PT_Generic_Shrub_01_dead",
+            "xz_m": [72.637,22.296],
+            "yaw_deg": -52.4,
+            "scale": 0.95
+          },
+          {"id":"bd-236","source":"PT_Ore_Rock_01_split","xz_m":[73.994,17.32],"yaw_deg":-86.7,"scale":1.733},
+          {"id":"bd-237","source":"PT_Ore_Rock_01","xz_m":[74.723,12.102],"yaw_deg":-165.6,"scale":1.572},
+          {"id":"bd-238","source":"PT_Ore_Rock_01","xz_m":[82.835,11.815],"yaw_deg":26,"scale":1},
+          {"id":"bd-239","source":"PT_Ore_Rock_01","xz_m":[71.088,0.02],"yaw_deg":116,"scale":1},
+          {"id":"bd-240","source":"PT_Ore_Rock_01","xz_m":[70.258,0.02],"yaw_deg":26,"scale":1},
+          {"id":"bd-241","source":"PT_Ore_Rock_01","xz_m":[69.538,0.02],"yaw_deg":26,"scale":1},
+          {"id":"bd-242","source":"PT_Ore_Rock_01","xz_m":[56.98,29.013],"yaw_deg":116,"scale":1.45},
+          {"id":"bd-243","source":"PT_Ore_Rock_01","xz_m":[58.912,26.207],"yaw_deg":205,"scale":1},
+          {"id":"bd-244","source":"PT_Ore_Rock_01","xz_m":[64.334,7.417],"yaw_deg":26,"scale":1},
+          {"id":"bd-245","source":"PT_Ore_Rock_01","xz_m":[64.794,26.733],"yaw_deg":205,"scale":1},
+          {"id":"bd-246","source":"PT_Ore_Rock_01","xz_m":[64.76,29.499],"yaw_deg":26,"scale":1}
         ]
       }
     },

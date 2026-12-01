@@ -33,9 +33,11 @@ namespace IslandGame {
   GameObject root;Canvas canvas;RectTransform area,panel;
   public IslandHudStick StickControl{get;private set;}
   public GameObject Root=>root;
+  public HudLiquidFx LiquidFx=>liquidFx;
   readonly Button[] skill=new Button[4];readonly Image[] sweep=new Image[4];readonly TextMeshProUGUI[] cdText=new TextMeshProUGUI[4];readonly GameObject[] locks=new GameObject[4];
   Button jump,dash,auto,grow;Image dashSweep;TextMeshProUGUI autoText;IslandHudArt autoArt;RectTransform dropup;
   Component hpOrb,mpOrb;IslandHudArt hpOrbFallback,mpOrbFallback;float hpShown=-1,mpShown=-1;
+  HudLiquidFx liquidFx;int hpFx=-1,mpFx=-1;readonly int[] flaskFx={-1,-1,-1,-1};// liquid motion (HudLiquid/)
   readonly Button[] flask=new Button[4];readonly Vesper.UI.VesperFlask[] flaskArt=new Vesper.UI.VesperFlask[4];readonly TextMeshProUGUI[] flaskText=new TextMeshProUGUI[4];readonly CanvasGroup[] flaskGroup=new CanvasGroup[4];
   readonly int[] localCharges=new int[4],shownCharges={-1,-1,-1,-1},shownCapacity={-1,-1,-1,-1};readonly int[] kernelCapacity={3,3,3,3};
   IslandHudGlyph reticle;int reticleMob=-1;Vector2 reticlePoint;float reticleUntil;int pendingSlot=-1;float pendingUntil;int lastAimAttack=-1;
@@ -48,7 +50,7 @@ namespace IslandGame {
 
   public void Build(Transform parent){
    root=new GameObject("RpgHudV5Canvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));root.transform.SetParent(parent,false);
-   canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=19;
+   canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=19;liquidFx=new HudLiquidFx(canvas);
    var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(RefW,RefH);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
    // Panel backing: the bottom 270 plus whatever lies under the safe area (gesture bar) — opaque, the battle camera does not draw here.
    panel=Rect("ControlPanel",root.transform);panel.anchorMin=Vector2.zero;panel.anchorMax=new Vector2(1,0);panel.pivot=new Vector2(.5f,0);
@@ -65,6 +67,7 @@ namespace IslandGame {
   void BuildOrbs(){
    hpOrb=Orb("HealthOrb",art?art.healthOrb:null,OrbHP,new Color(.86f,.2f,.28f),out hpOrbFallback);
    mpOrb=Orb("ManaOrb",art?art.manaOrb:null,OrbMP,new Color(.22f,.5f,.95f),out mpOrbFallback);
+   if(hpOrb)hpFx=liquidFx.Attach(hpOrb.gameObject,HudVesselShape.Circle);if(mpOrb)mpFx=liquidFx.Attach(mpOrb.gameObject,HudVesselShape.Circle);
   }
   Component Orb(string name,GameObject prefab,Vector3 v,Color color,out IslandHudArt fallback){
    fallback=null;var slot=PlaceL(Rect(name,area),v.x,v.y,v.z,v.z);
@@ -88,7 +91,8 @@ namespace IslandGame {
     flask[i].onClick.AddListener(()=>dispatch("flask:"+n,()=>Drink(n)));flaskGroup[i]=r.gameObject.AddComponent<CanvasGroup>();
     var prefab=art&&art.flasks!=null&&FlaskSlots[i]<art.flasks.Length?art.flasks[FlaskSlots[i]]:null;
     if(prefab){var go=UnityEngine.Object.Instantiate(prefab,r,false);var fr=(RectTransform)go.transform;fr.anchorMin=Vector2.zero;fr.anchorMax=Vector2.one;fr.offsetMin=fr.offsetMax=Vector2.zero;fr.localScale=Vector3.one;
-     foreach(var g in go.GetComponentsInChildren<Graphic>(true))g.raycastTarget=false;flaskArt[i]=go.GetComponent<Vesper.UI.VesperFlask>();}
+     foreach(var g in go.GetComponentsInChildren<Graphic>(true))g.raycastTarget=false;flaskArt[i]=go.GetComponent<Vesper.UI.VesperFlask>();
+     flaskFx[i]=liquidFx.Attach(go,HudVesselShape.Chamber);}
     else{var a=Rect("Fallback",r);Stretch(a);var f=a.gameObject.AddComponent<IslandHudArt>();f.shape=IslandHudArt.Kind.Flask;f.liquid=type.kernel=="mana"?new Color(.25f,.55f,.95f):new Color(.86f,.24f,.32f);f.raycastTarget=false;}
     var label=Label(r,"Charges","",9,TextAlignmentOptions.Center);var lr=(RectTransform)label.transform;lr.anchorMin=new Vector2(.5f,0);lr.anchorMax=new Vector2(.5f,0);lr.pivot=new Vector2(.5f,0);lr.anchoredPosition=new Vector2(0,-1);lr.sizeDelta=new Vector2(30,12);
     var pill=Rect("ChargesBack",r);pill.SetSiblingIndex(label.transform.GetSiblingIndex());pill.anchorMin=lr.anchorMin;pill.anchorMax=lr.anchorMax;pill.pivot=lr.pivot;pill.anchoredPosition=lr.anchoredPosition;pill.sizeDelta=new Vector2(26,11);pill.gameObject.AddComponent<Image>().color=new Color(.06f,.07f,.09f,.82f);
@@ -186,7 +190,7 @@ namespace IslandGame {
   public void RefreshVisuals(JObject state,RpgSession session){
    var hero=state?["hero"] as JObject;var r=state?["resources"] as JObject;
    float hp=(float)RpgContracts.Ratio(hero?["hp"],hero?["maxHP"]),mp=r==null?0:(float)RpgContracts.Ratio(r["mana"],r["maxMana"]);
-   SetOrb(hpOrb,hpOrbFallback,hp,ref hpShown);SetOrb(mpOrb,mpOrbFallback,mp,ref mpShown);
+   SetOrb(hpOrb,hpOrbFallback,hp,ref hpShown,hpFx);SetOrb(mpOrb,mpOrbFallback,mp,ref mpShown,mpFx);
    for(int i=0;i<4;i++){int slot=KernelSlot[i];bool equipped=RpgContracts.SkillEnabled(state,slot);
     float cd=N(state?["cooldowns"]?[slot]),total=N(state?["cooldownTotals"]?[slot],cd);bool cooling=equipped&&cd>0;
     if(sweep[i].gameObject.activeSelf!=cooling)sweep[i].gameObject.SetActive(cooling);if(cooling)sweep[i].fillAmount=total>0?Mathf.Clamp01(cd/total):0;
@@ -195,13 +199,16 @@ namespace IslandGame {
    for(int i=0;i<4;i++){var type=Types[FlaskSlots[i]];int count,capacity;float cd=0;
     if(type.kernel!=null){count=Mathf.RoundToInt(N(r?["potions"]?[type.kernel]));cd=N(r?["potionCooldowns"]?[type.kernel]);kernelCapacity[i]=Mathf.Max(kernelCapacity[i],count);capacity=kernelCapacity[i];}
     else{count=localCharges[i];capacity=type.capacity;}
-    if(count!=shownCharges[i]||capacity!=shownCapacity[i]){bool first=shownCharges[i]<0;shownCharges[i]=count;shownCapacity[i]=capacity;
+    if(count!=shownCharges[i]||capacity!=shownCapacity[i]){bool first=shownCharges[i]<0;
+     float was=shownCapacity[i]>0?(float)shownCharges[i]/shownCapacity[i]:0,now=capacity>0?(float)count/capacity:0;
+     if(!first)liquidFx.Splash(flaskFx[i],now-was,Time.unscaledTime);
+     shownCharges[i]=count;shownCapacity[i]=capacity;
      if(flaskArt[i]){if(first)flaskArt[i].SetFillImmediate(capacity>0?(float)count/capacity:0);else flaskArt[i].SetCharges(count,capacity);}}
     flaskText[i].text=cd>0?Mathf.CeilToInt(cd)+"s":count+"/"+capacity;flaskGroup[i].alpha=count<=0?.55f:1;}
    int on=session.Auto?1:0;if(on!=autoShown){autoShown=on;autoArt.SetColors(on==1?AutoOn:new Color(.17f,.18f,.22f),new Color(.79f,.70f,.49f));autoText.color=on==1?new Color(.11f,.09f,.06f):Ink;}
   }
-  static void SetOrb(Component orb,IslandHudArt fallback,float value,ref float shown){
-   if(Mathf.Abs(value-shown)<.0005f)return;bool first=shown<0;shown=value;
+  void SetOrb(Component orb,IslandHudArt fallback,float value,ref float shown,int fx){
+   if(Mathf.Abs(value-shown)<.0005f)return;bool first=shown<0;if(!first)liquidFx.Splash(fx,value-shown,Time.unscaledTime);shown=value;
    if(orb is GlassOrbUI.GlassOrbHUD g){if(first)g.SetNormalizedImmediate(value);else g.SetNormalized(value);}else if(fallback)fallback.SetFill(value);
   }
 
@@ -209,6 +216,7 @@ namespace IslandGame {
   // enemy (what skillTarget picks when it is in reach) and follows it for 1.2 s. With no enemy it marks the cast centre.
   public void Tick(JObject state,NativeBattle battle,JObject map){
    if(!root||!root.activeInHierarchy)return;float now=Time.unscaledTime;
+   liquidFx.Tick(HudLiquidView.Read(state),now,Time.unscaledDeltaTime);
    var hero=state?["hero"] as JObject;var motion=hero?["motion"] as JObject;
    if(pendingSlot>=0&&now>pendingUntil)pendingSlot=-1;
    if(pendingSlot>=0&&(string)motion?["kind"]=="skill"&&(int?)motion["slot"]==pendingSlot&&(int?)motion["attackId"]!=lastAimAttack){
@@ -228,7 +236,7 @@ namespace IslandGame {
    if(reticle.gameObject.activeSelf!=show)reticle.gameObject.SetActive(show);
   }
 
-  public void Dispose(){if(root)UnityEngine.Object.Destroy(root);if(reticle)UnityEngine.Object.Destroy(reticle.gameObject);}
+  public void Dispose(){liquidFx?.Dispose();if(root)UnityEngine.Object.Destroy(root);if(reticle)UnityEngine.Object.Destroy(reticle.gameObject);}
 
   static Sprite At(Sprite[] list,int i)=>list!=null&&i<list.Length?list[i]:null;
   static float N(JToken t,float fallback=0)=>t==null||t.Type==JTokenType.Null?fallback:t.Value<float>();

@@ -31,14 +31,15 @@ export function terrainGround(t:Terrain,bridge:any,laneY:number,x:number,y:numbe
 }
 
 function toKernel(tile:TileDef,xz:XZ):Pt{const o=tile.origin_m??[0,0];return {x:(o[0]+xz[0])*100,y:CHAPTER_LANE_Y+(o[1]+xz[1])*100};}
-// A chapter prop -> kernel obstacle (cm); height only when the data gives one (none = the 1.8 m default of the combat code).
+// A chapter prop -> kernel obstacle (cm); height only when the data gives one.
 function propObstacle(t:TileDef,p:TileDef['props'][number]):Obstacle{
  const o:Obstacle={...toKernel(t,p.xz_m),radius:p.radius_m*100};if(p.height_m!==undefined)o.height=p.height_m*100;return o;}
 function compileDressing(t:TileDef):CompiledDressing|null{const d=t.dressing;if(!d)return null;const at=(xz:XZ)=>toKernel(t,xz);
  const piece=(p:{id:string;kind:string;name:string;xz_m:XZ})=>({id:p.id,kind:p.kind,name:p.name,at:at(p.xz_m)});
  return {hide:d.hide.map(piece),move:d.move.map(m=>({...piece(m),to:at(m.to_xz_m),yaw:m.yaw_deg})),
   groundDecor:d.groundDecor.map(g=>({kind:g.kind,at:at(g.xz_m),tolerance:g.tolerance_m*100})),
-  gates:d.gates.map(g=>({at:g.at,a:at(g.a_xz_m),b:at(g.b_xz_m),posts:g.posts.map(p=>({source:p.source,end:p.end,at:at(p.xz_m)}))}))};}
+  gates:d.gates.map(g=>({at:g.at,a:at(g.a_xz_m),b:at(g.b_xz_m),posts:g.posts.map(p=>({source:p.source,end:p.end,at:at(p.xz_m)}))})),
+  boundary:(d.boundary??[]).map(b=>({id:b.id,source:b.source,at:at(b.xz_m),yaw:b.yaw_deg,scale:b.scale}))};}
 // Walk margin of a region on its tile (cm) and its axis clips in kernel coordinates (tile x -> kernel x, tile z -> kernel y).
 function compileMargin(t:TileDef|undefined,region:RegionId){const w=t?.walk;if(!t||!w)return {margin:0,marginClip:[]};
  const o=t.origin_m??[0,0];
