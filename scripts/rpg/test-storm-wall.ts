@@ -4,6 +4,9 @@ import {MountSundayEngine} from '../../src/lib/rpg-mount-sunday-engine';
 import {REFERENCE_SKILLS,STORM_WALL,skillAim,stormGround} from '../../src/lib/rpg-reference-skills';
 import {SOURCE_TRAVERSAL as p} from '../../src/lib/rpg-traversal-profile';
 import {ChapterRunEngine} from '../../src/lib/chapter/chapter-run-engine';
+import {UnityBossEngine} from '../../src/lib/rpg-unity-boss-engine';
+import {PINK_IAI} from '../../src/lib/rpg-hero-kit-iai';
+import zoneTenArena from '../../src/lib/generated/zone-ten-arena.json';
 // Storm-call wall rule (2026-11-30, maintenance/phone-feedback-20261130/BRIEF_STORM_BOSSROCKS_KO.md A, user: "the storm never forms
 // past a wall; with a wall it forms in front of it, overlapping is fine").
 const S=REFERENCE_SKILLS.stormcall,DT=.02,idle={x:0,y:0,auto:false,readyZone:0,readyBoss:true};
@@ -102,4 +105,23 @@ test('7. walk-area edge (chapter field boundary props): the point stops pad cm b
  assert.ok(Math.abs(d-(340-STORM_WALL.pad))<.5,'stopped short of the mob: '+d);
  assert.ok(Math.abs((t.x-h.x)*ny-(t.y-h.y)*nx)<1e-6,'on the hero -> mob line');
  assert.ok(f.walk.excess(t.x,t.y,0)<=0&&f.walk.excess(h.x+nx*(d+STORM_WALL.pad+1),h.y+ny*(d+STORM_WALL.pad+1),0)>0,'pad cm inside the edge');
+});
+
+// combo6-boundary (2026-11-30, BRIEF_COMBO6_BOUNDARY_KO.md 2부 "props too"): the zone-10 arena edge is a wall the hero cannot cross, so
+// a storm cast toward it stops pad cm inside the arena circle (before: only the arena's obstacle circles were passed to skillAim).
+test('8. boss arena: the arena edge stops the storm point pad cm inside; obstacles still win when nearer; legacy (no arena) unchanged',()=>{
+ const make=(obstacles:any[]|null)=>{const b:any=new UnityBossEngine(111,{slimeCount:0,bossHP:2000,playerHP:100000},zoneTenArena);b.traversal=p;b.enterArena(false);
+  b.heroKit=PINK_IAI;b.bossIdleUntil=b.bossChaseUntil=b.bossAt=1e9;if(obstacles)b.map={...b.map,obstacles};
+  b.skillEnabled[0]=true;b.skillIds[0]='stormcall';b.resources.mana=1000;b.cooldowns[0]=0;return b;};
+ const A=zoneTenArena.center,R=zoneTenArena.radius;
+ const cast=(b:any,dist:number)=>{b.boss.x=A.x-R*.8;b.boss.y=A.y;b.hero.x=A.x+dist;b.hero.y=A.y;b.hero.elevation=b.groundAt(b.hero.x,b.hero.y);b.hero.direction={x:1,y:0};
+  assert.equal(b.command({...idle,skill:0}),true);return b.hero.motion.target;};
+ // no target in reach (boss parked across the arena): the kit aims 88 cm ahead along the facing (PINK_IAI storm-call override)
+ const ahead=PINK_IAI.skill.overrides['storm-call'].ahead!,near=R-80;
+ const t=cast(make([]),near);assert.ok(ahead>80,'the aim lands past the edge');
+ assert.ok(Math.abs(t.x-(A.x+R-STORM_WALL.pad))<.2&&Math.abs(t.y-A.y)<1e-9,'pad cm inside the arena edge: '+JSON.stringify(t)+' edge '+(A.x+R));
+ const open=cast(make([]),0);assert.ok(Math.abs(open.x-(A.x+ahead))<1e-9,'from the centre: the kit aim as before');
+ const rock={x:A.x+R-80+60,y:A.y,radius:5},hit=cast(make([rock]),near),want=stormGround({x:A.x+near,y:A.y},{x:A.x+near+ahead,y:A.y},[rock]).x;
+ assert.ok(Math.abs(hit.x-want)<1e-9&&want<A.x+R-STORM_WALL.pad-1,'the nearer rock surface wins: '+hit.x);
+ const legacy:any=new UnityBossEngine(111,{slimeCount:0,bossHP:2000,playerHP:100000});assert.equal(legacy.outsideArena(1e6,1e6,0),false,'no arena: no edge');
 });

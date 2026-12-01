@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';import {createHash} from 'node:crypto';
 import {MountSundayEngine} from '../../src/lib/rpg-mount-sunday-engine';
 import {SOURCE_TRAVERSAL as p} from '../../src/lib/rpg-traversal-profile';
-import {PINK_IAI,IAI_MEASURED,IAI_MEASURED_45,IAI_K,heroKitFor,iaiContact,iaiCanReach} from '../../src/lib/rpg-hero-kit-iai';
+import {PINK_IAI,IAI_MEASURED,IAI_MEASURED_45,IAI_MEASURED_C6,IAI_K,heroKitFor,iaiContact,iaiCanReach} from '../../src/lib/rpg-hero-kit-iai';
 // Opt-in hero kit `pink-iai` (maintenance/rev2-android-port-20261119, PORT_PLAN E-3). Times are the trial scene's
 // seconds; distances are trial metres x k = 0.678. No kit = the engine must not change by a single tick.
 const idle={x:0,y:0,auto:false};
@@ -123,9 +123,13 @@ function kitNoSkillDigest(){
 // went down (rpg-hero-vitals: practice 10,000, standalone boss 10,000) and the boss hits with it (blast 1,000, beam tick 200, hook 100),
 // and the views add the beam cut key. The tree with only the old HP / hit values (oldhp) prints every HEAD value here except the kit
 // boss; the tree and oldhp have the same positions, actions, mob HP and kills at every sample (only HP numbers differ).
-const KIT_GOLDEN={noSkills:'b920a13fd4fdeeb181bae65d2dc2df8a99f72ae9adc27a9852c95989c96ca80e'};
+// combo6 (2026-11-30, maintenance/phone-feedback-20261130/work-combo6-boundary/tools/record.mts head|kitonly|tree, the digest functions
+// verbatim): rows 3-6 are the PG_c6 clips (33/19/14/35 frames, six rows). A `git archive HEAD src/lib` (f54d97ed) copy prints the old
+// value; the tree and the tree without the boss-arena storm edge both print the new one. b920a13f (room 2, kills 90) -> 3fa0b980
+// (room 3, kills 90); first difference tick 242: the 33-frame iai3 is over (recover) where PG_iai3 (54 frames) still ran.
+const KIT_GOLDEN={noSkills:'3fa0b9809c6a514b87ce87ff6efa07d4bedcc4c8eb2b33d19a08724a1355993e'};
 test('kit on, no skill presses: the kit path is the recorded one (kit golden digest of 6000 ticks)',()=>{
- const k=kitNoSkillDigest();assert.equal(k.room,2);assert.equal(k.kills,90);assert.equal(k.digest,KIT_GOLDEN.noSkills);
+ const k=kitNoSkillDigest();assert.equal(k.room,3);assert.equal(k.kills,90);assert.equal(k.digest,KIT_GOLDEN.noSkills);
 });
 
 test('kit table holds the E-3 times and the k-converted distances in one measured block',()=>{
@@ -134,41 +138,49 @@ test('kit table holds the E-3 times and the k-converted distances in one measure
  // T1: activeFrom = the clip frame where the blade comes in front (was the trial hit start ENTRY+F(10) / F(11) / F(23)).
  near(r.iai1.duration,.12+32/60,1e-9,'iai1');near(r.iai1.activeFrom,.12+18/60);near(r.iai1.activeTo,.12+21/60);near(r.iai1.inputFrom,.12+2/60);near(r.iai1.cancelAt,.12+23/60);near(r.iai1.grace,.25);
  near(r.iai2.duration,33/60);near(r.iai2.activeFrom,18/60);near(r.iai2.activeTo,20/60);near(r.iai2.inputFrom,2/60);near(r.iai2.cancelAt,23/60);near(r.iai2.grace,.25);
- // pinkglass-combo45 (2026-11-30): row 3 saves a press from F(2) and hands over to row 4 at F(40) (was: next null, grace 0).
- near(r.iai3.duration,54/60);near(r.iai3.activeFrom,32/60);near(r.iai3.activeTo,36/60);near(r.iai3.inputFrom as number,2/60);near(r.iai3.cancelAt as number,40/60);
- assert.equal(r.iai3.next,'iai4');near(r.iai3.grace,.25);
- near(r.iai4.duration,40/60);near(r.iai4.activeFrom,14/60);near(r.iai4.activeTo,17/60);near(r.iai4.inputFrom as number,2/60);near(r.iai4.cancelAt as number,25/60);
- assert.equal(r.iai4.next,'iai5');near(r.iai4.grace,.25);
- near(r.iai5.duration,64/60);near(r.iai5.activeFrom,13/60);near(r.iai5.activeTo,16/60);assert.equal(r.iai5.inputFrom,null);assert.equal(r.iai5.cancelAt,null);
- assert.equal(r.iai5.next,null);near(r.iai5.grace,0);
- assert.deepEqual(Object.values(r).map(x=>x.step),[1,2,3,4,5]);
- near(r.iai1.hitstop,.08);near(r.iai2.hitstop,.08);near(r.iai3.hitstop,.14);near(r.iai4.hitstop,.08);near(r.iai5.hitstop,.15);near(PINK_IAI.skill.hitstop,.20);
- assert.deepEqual([r.iai1.damage,r.iai2.damage,r.iai3.damage,r.iai4.damage,r.iai5.damage],[60,60,105,60,105]);
+ // combo6 (2026-11-30, BRIEF_COMBO6_BOUNDARY_KO.md): rows 3-6 are the PG_c6 clips: duration = clip frames, window = the clip's hit
+ // frames, a saved press hands over at the clip end, row 6 closes the chain (was: five rows, iai3 54 / iai4 40 / iai5 64 frames).
+ for(const [k,dur,from,to,next] of [['iai3',33,21,23,'iai4'],['iai4',19,8,11,'iai5'],['iai5',14,4,7,'iai6']] as const){const x=r[k];
+  near(x.duration,dur/60,1e-9,k);near(x.activeFrom,from/60);near(x.activeTo,to/60);near(x.inputFrom as number,2/60);near(x.cancelAt as number,dur/60);assert.equal(x.next,next);near(x.grace,.25);}
+ near(r.iai6.duration,35/60);near(r.iai6.activeFrom,13/60);near(r.iai6.activeTo,17/60);assert.equal(r.iai6.inputFrom,null);assert.equal(r.iai6.cancelAt,null);
+ assert.equal(r.iai6.next,null);near(r.iai6.grace,0);
+ assert.deepEqual(Object.values(r).map(x=>x.step),[1,2,3,4,5,6]);
+ // rows 1-5 keep the five-cut values row by row; row 6 starts at the old closing cut's 105 / 0.15 (brief: damage in the table, user tunes)
+ near(r.iai1.hitstop,.08);near(r.iai2.hitstop,.08);near(r.iai3.hitstop,.14);near(r.iai4.hitstop,.08);near(r.iai5.hitstop,.15);near(r.iai6.hitstop,.15);near(PINK_IAI.skill.hitstop,.20);
+ assert.deepEqual([r.iai1.damage,r.iai2.damage,r.iai3.damage,r.iai4.damage,r.iai5.damage,r.iai6.damage],[60,60,105,60,105,105]);
  near(PINK_IAI.recover.sheathe,56/60);near(PINK_IAI.recover.hold,.35);near(PINK_IAI.recover.release,.45);near(PINK_IAI.recover.duration,56/60+.35+.45);
  // measured totals (bake/measure.json travelRemovedGame_m x 100): 50.7 / 0.88 / 52.6 cm, recover -5.17 cm
  const adv=(k:'iai1'|'iai2'|'iai3')=>IAI_MEASURED.rows[k].advance.reduce((s,a)=>s+a.cm,0);
  near(adv('iai1'),50.70,.011);near(adv('iai2'),.88,.011);near(adv('iai3'),52.60,.011);near(IAI_MEASURED.recover.advance.reduce((s,a)=>s+a.cm,0),-5.17,1e-9);
- // rows 4-5: the clip build's travel (kernel_suggestion.json) 10 + 2 and 32.8 + 5.8 cm
+ // the five-cut rows 4-5 block stays (its contact is reused): the clip build's travel 10 + 2 and 32.8 + 5.8 cm
  const adv45=(k:'iai4'|'iai5')=>IAI_MEASURED_45.rows[k].advance.reduce((s,a)=>s+a.cm,0);near(adv45('iai4'),12,1e-9);near(adv45('iai5'),38.6,1e-9);
- assert.equal(r.iai4.advance,IAI_MEASURED_45.rows.iai4.advance);assert.equal(r.iai5.advance,IAI_MEASURED_45.rows.iai5.advance);
+ // rows 3-6: the export's travel_m at the clip end x 100 (pg_c6_kernel.json): 67.53 / 23.04 / 44.25 / 47.95 cm
+ const c6=(k:'iai3'|'iai4'|'iai5'|'iai6')=>IAI_MEASURED_C6.rows[k].advance.reduce((s,a)=>s+a.cm,0);
+ near(c6('iai3'),67.53,1e-9);near(c6('iai4'),23.04,1e-9);near(c6('iai5'),44.25,1e-9);near(c6('iai6'),47.95,1e-9);
+ for(const k of ['iai3','iai4','iai5','iai6'] as const)assert.equal(r[k].advance,IAI_MEASURED_C6.rows[k].advance,k);
  assert.equal(PINK_IAI.recover.advance,IAI_MEASURED.recover.advance);
  // advance segments lie inside the row and never straddle the kernel active window (the before/inside/after sums stay exact)
  // Rows 4-5 keep the clip build's segments as given (one eased push across the window); only "inside the row" applies to them.
  for(const [k,row] of Object.entries(r))for(const a of row.advance){assert.ok(a.from>=0&&a.to<=row.duration+1e-9&&a.from<a.to,k);
-  if(k in IAI_MEASURED.rows)for(const e of [row.activeFrom,row.activeTo])assert.ok(!(a.from<e-1e-9&&a.to>e+1e-9),k+' segment straddles '+e);}
+  if(row.advance===(IAI_MEASURED.rows as any)[k]?.advance)for(const e of [row.activeFrom,row.activeTo])assert.ok(!(a.from<e-1e-9&&a.to>e+1e-9),k+' segment straddles '+e);}
  // measured contact: reach far end = tip forward max, height = tip+guard band (measure.json); sweep/width are design values
- assert.deepEqual([r.iai1.contact.reach,r.iai2.contact.reach,r.iai3.contact.reach],[[20,137.2],[20,114.3],[20,91.5]]);
- assert.deepEqual([r.iai1.contact.height,r.iai2.contact.height,r.iai3.contact.height],[[25.9,101.2],[9.3,182.6],[42.4,118.6]]);
- // rows 4-5: the same rule sampled on the v2b clips (work-game/tools/ClipMeasure45.cs; it gives rows 1-3 above back exactly)
- assert.deepEqual([r.iai4.contact.reach,r.iai5.contact.reach],[[20,112.7],[20,110.7]]);
- assert.deepEqual([r.iai4.contact.height,r.iai5.contact.height],[[14.2,183.3],[23.9,161.6]]);
- for(const row of [...Object.values(IAI_MEASURED.rows),...Object.values(IAI_MEASURED_45.rows)])assert.deepEqual(Object.keys(row.contact).sort(),['height','reach'],'sweep/width are not in the measured block');
- assert.deepEqual([r.iai1.contact.sweep,r.iai2.contact.sweep,r.iai3.contact.sweep,r.iai1.contact.width],[[-60,60],[45,-45],[100,-100],9]);
- assert.deepEqual([r.iai4.contact.sweep,r.iai5.contact.sweep,r.iai4.contact.width,r.iai5.contact.width],[[-45,45],[45,-45],9,9]);
+ assert.deepEqual([r.iai1.contact.reach,r.iai2.contact.reach],[[20,137.2],[20,114.3]]);
+ assert.deepEqual([r.iai1.contact.height,r.iai2.contact.height],[[25.9,101.2],[9.3,182.6]]);
+ // rows 3-6: the rows 4-5 rule sampled on PG_c6_3..6 (work-combo6-boundary/tools/M6.cs); row 4 (= PG_iai4 F12-) reads iai4's numbers
+ const C=IAI_MEASURED_C6.rows;assert.equal(C.iai4.contact,IAI_MEASURED_45.rows.iai4.contact);
+ assert.deepEqual([C.iai3.contact.reach,C.iai5.contact.reach,C.iai6.contact.reach],[[20,106.7],[20,89.5],[20,95.3]]);
+ assert.deepEqual([C.iai3.contact.height,C.iai5.contact.height,C.iai6.contact.height],[[12.9,78.1],[56.4,176.9],[42.9,115.2]]);
+ for(const k of ['iai3','iai4','iai5','iai6'] as const){assert.deepEqual(r[k].contact.reach,C[k].contact.reach,k);assert.deepEqual(r[k].contact.height,C[k].contact.height,k);}
+ for(const row of [...Object.values(IAI_MEASURED.rows),...Object.values(IAI_MEASURED_45.rows),...Object.values(C)])assert.deepEqual(Object.keys(row.contact).sort(),['height','reach'],'sweep/width are not in the measured block');
+ assert.deepEqual([r.iai1.contact.sweep,r.iai2.contact.sweep,r.iai3.contact.sweep,r.iai1.contact.width],[[-60,60],[45,-45],[-60,60],9]);
+ assert.deepEqual([r.iai4.contact.sweep,r.iai5.contact.sweep,r.iai6.contact.sweep],[[-45,45],[45,-45],[100,-100]]);
+ for(const row of Object.values(r))assert.equal(row.contact.width,9);
  near(PINK_IAI.switches.heightFloor as number,-40);
  const st=PINK_IAI.skill.overrides['storm-call'];assert.deepEqual([st.reach,st.radius,st.ahead],[407,163,88]);assert.equal('ahead' in PINK_IAI.skill,false,'ahead is storm-call only');
  near(PINK_IAI.skill.duration,58/60);near(PINK_IAI.skill.hitAt,28/60);
  // no per-frame trajectory is carried: only a few spec numbers per row
+ // rows 3-6 carry the export travel as linear pieces within 0.25 cm of every clip frame (at most one per frame)
+ for(const [k,row] of Object.entries(IAI_MEASURED_C6.rows))assert.ok(row.advance.length<=Math.round((PINK_IAI.rows as any)[k].duration*60),k+' at most one piece per frame');
  for(const row of [...Object.values(IAI_MEASURED.rows),...Object.values(IAI_MEASURED_45.rows)]){assert.ok(row.advance.length<=5,'a few advance segments');/* T1b: iai2 has 5 (its back step is cut at the window start F(18)) */for(const v of Object.values(row.contact))assert.ok(typeof v==='number'||(Array.isArray(v)&&v.length===2),'contact holds spec numbers only');}
  assert.ok(IAI_MEASURED.recover.advance.length<=2);
  // the module tables are frozen (one shared object per bundle)
@@ -202,7 +214,8 @@ test('heightFloor -40: a slime 41 cm downhill is still cut (zone 5 slope); floor
   assert.ok(us.some(u=>iaiContact(c,u,hero,down)),k+' the iaiContact default is the kit floor');
   assert.equal(us.some(u=>iaiContact(c,u,hero,down,0)),false,k+' floor 0 misses it');
   assert.equal(us.some(u=>iaiContact(c,u,hero,{...down,elevation:-75},PINK_IAI.switches.heightFloor)),false,k+' 75 cm below is out');}
- assert.equal(us.some(u=>iaiContact(PINK_IAI.rows.iai3.contact,u,hero,{...down,elevation:0},null)),false,'null: the measured band (42.4 cm up) misses a ground slime');
+ // combo6: the old iai3 cut is row 6 now (PG_c6_6 band from 42.9 cm up; PG_iai3 read 42.4)
+ assert.equal(us.some(u=>iaiContact(PINK_IAI.rows.iai6.contact,u,hero,{...down,elevation:0},null)),false,'null: the measured band (42.9 cm up) misses a ground slime');
 });
 
 test('AUTO reach (iaiCanReach) uses the same advance and contact numbers as the row: it agrees with a real press',()=>{
@@ -214,48 +227,49 @@ test('AUTO reach (iaiCanReach) uses the same advance and contact numbers as the 
  console.log(JSON.stringify({iai1AutoReach:{lastTrue,firstFalse}}));assert.ok(lastTrue>=150&&firstFalse>lastTrue,'reach edge after the advance');
 });
 
-test('input save: early press ignored; saved press starts the next row at its cancel point; iai3 chains to iai4 (2026-11-30)',()=>{
+test('input save: early press ignored; saved press starts the next row at its cancel point; iai3 chains to iai4 at its clip end (combo6)',()=>{
  {const g=make(KIT0);g.command({...idle,attack:true});steps(g,5);assert.equal(g.command({...idle,attack:true}),false,'before inputFrom');until(g,()=>g.hero.action!=='iai1');assert.equal(g.hero.action,'iai_recover');}
  const g=make(KIT0),e0=g.elapsed;g.command({...idle,attack:true});steps(g,15);assert.equal(g.command({...idle,attack:true}),true);assert.equal(g.hero.motion.saved,true);
  until(g,()=>g.hero.action!=='iai1');assert.equal(g.hero.action,'iai2');near(g.elapsed-e0,.52,1e-6,'iai2 at first tick past 0.503');
  const m2=g.hero.motion;near(m2.clipFrom,0);near(m2.duration,33/60);near(clip(g),0);assert.equal(m2.comboStep,2);
  steps(g,1);assert.equal(g.command({...idle,attack:true}),false,'iai2 before 0.033');steps(g,1);assert.equal(g.command({...idle,attack:true}),true);
  const e2=g.elapsed-.04;until(g,()=>g.hero.action!=='iai2');assert.equal(g.hero.action,'iai3');near(g.elapsed-e2,.40,1e-6,'iai3 at first tick past 0.383');
- // pinkglass-combo45: before, iai3 had no follow-up (a press here returned false, then the recover had no grace).
- steps(g,25);const e3=g.hero.motion.start;assert.equal(g.command({...idle,attack:true}),true,'iai3 saves a press for iai4');
- until(g,()=>g.hero.action!=='iai3');assert.equal(g.hero.action,'iai4');near(g.elapsed-e3,40/60,.02+1e-6,'iai4 at the first tick past F(40)');
+ // combo6: iai3 = PG_c6_3 (33 frames) hands over at its clip end (five-cut: PG_iai3 at F(40); before that: no follow-up).
+ steps(g,20);const e3=g.hero.motion.start;assert.equal(g.command({...idle,attack:true}),true,'iai3 saves a press for iai4');
+ until(g,()=>g.hero.action!=='iai3');assert.equal(g.hero.action,'iai4');near(g.elapsed-e3,33/60,.02+1e-6,'iai4 at the first tick past F(33)');
 });
 
-// pinkglass-combo45 (2026-11-30): the whole chain 1 -> 5 by presses, each row at its hand-over; iai5 closes it.
+// combo6 (2026-11-30): the whole chain 1 -> 6 by presses, each row at its hand-over; iai6 closes it (five-cut: iai5 closed it).
 const pressNext=(g:any,row:string)=>{const r=(PINK_IAI.rows as any)[g.hero.action];until(g,()=>clip(g)>=r.inputFrom+1e-9);assert.equal(g.command({...idle,attack:true}),true);until(g,()=>g.hero.action===row);};
-test('chain 1-5: saved presses hand over at each cancel point; iai5 has no next; the recover after it has no grace',()=>{
+test('chain 1-6: saved presses hand over at each cancel point; iai6 has no next; the recover after it has no grace',()=>{
  const g=make(KIT0);g.command({...idle,attack:true});const at:Record<string,number>={iai1:g.hero.motion.start};
- for(const [i,row] of ['iai2','iai3','iai4','iai5'].entries()){pressNext(g,row);at[row]=g.elapsed;
+ for(const [i,row] of ['iai2','iai3','iai4','iai5','iai6'].entries()){pressNext(g,row);at[row]=g.elapsed;
   const m=g.hero.motion;assert.equal(m.comboStep,i+2);near(m.clipFrom,0);assert.equal(m.definitionId,'pink-iai-'+row);}
  // a row hands over at its cancel point (kernel seconds = clip seconds at stage 0), within one tick
- for(const [a,b] of [['iai2','iai3'],['iai3','iai4'],['iai4','iai5']] as const){const c=(PINK_IAI.rows as any)[a].cancelAt,d=at[b]-at[a];
+ for(const [a,b] of [['iai2','iai3'],['iai3','iai4'],['iai4','iai5'],['iai5','iai6']] as const){const c=(PINK_IAI.rows as any)[a].cancelAt,d=at[b]-at[a];
   assert.ok(d>=c-1e-9&&d<c+.02+1e-6,`${a} -> ${b} after ${d} (cancelAt ${c})`);}
- steps(g,10);assert.equal(g.command({...idle,attack:true}),false,'iai5 has no follow-up');
- until(g,()=>g.hero.action!=='iai5');assert.equal(g.hero.action,'iai_recover');assert.equal(g.hero.motion.after,'iai5');near(g.hero.motion.grace,0);assert.equal(g.hero.motion.next,null);
- // after iai5 a press waits for the sheathe and starts iai1 (the chain starts over)
+ steps(g,10);assert.equal(g.command({...idle,attack:true}),false,'iai6 has no follow-up');
+ until(g,()=>g.hero.action!=='iai6');assert.equal(g.hero.action,'iai_recover');assert.equal(g.hero.motion.after,'iai6');near(g.hero.motion.grace,0);assert.equal(g.hero.motion.next,null);
+ // after iai6 a press waits for the sheathe and starts iai1 (the chain starts over)
  assert.equal(g.command({...idle,attack:true}),true);until(g,()=>g.hero.action!=='iai_recover');assert.equal(g.hero.action,'iai1');
 });
 
-test('chain 1-5: the recover after iai3 and iai4 keeps the combo grace (the next row); after iai4 it names iai4',()=>{
- for(const [row,next] of [['iai3','iai4'],['iai4','iai5']] as const){const g=make(KIT0);g.command({...idle,attack:true});
-  pressNext(g,'iai2');pressNext(g,'iai3');if(row==='iai4')pressNext(g,'iai4');
+test('chain 1-6: the recover after iai3, iai4 and iai5 keeps the combo grace (the next row) and names the row it follows',()=>{
+ for(const [row,next] of [['iai3','iai4'],['iai4','iai5'],['iai5','iai6']] as const){const g=make(KIT0);g.command({...idle,attack:true});
+  for(const r of ['iai2','iai3','iai4','iai5']){pressNext(g,r);if(r===row)break;}
   until(g,()=>g.hero.action==='iai_recover');assert.equal(g.hero.motion.after,row);assert.equal(g.hero.motion.next,next);near(g.hero.motion.grace,.25);
   steps(g,5);assert.equal(g.command({...idle,attack:true}),true);assert.equal(g.hero.action,next,'inside the grace: '+next);near(clip(g),0);}
 });
 
-test('chain 1-5: a dodge cuts rows 4 and 5 on the press tick, a skill press after 0.04 s, at any point of the row (input first)',()=>{
- for(const row of ['iai4','iai5'] as const)for(const at of [1,8,20])for(const cut of ['dodge','skill'] as const){
+// combo6: rows 3-6 (the new clips), at the first tick, the middle and the last tick of each row (rows 4-5 are 19 / 14 frames now)
+test('chain 1-6: a dodge cuts rows 3-6 on the press tick, a skill press after 0.04 s, at any point of the row (input first)',()=>{
+ for(const row of ['iai3','iai4','iai5','iai6'] as const){const n=Math.floor(PINK_IAI.rows[row].duration/.02+1e-9);for(const at of [1,Math.floor(n/2),n-1])for(const cut of ['dodge','skill'] as const){
   const g=make(KIT0);g.skillEnabled[0]=true;g.skillIds[0]='stormcall';g.command({...idle,attack:true});
-  for(const r of ['iai2','iai3','iai4','iai5']){pressNext(g,r);if(r===row)break;}
+  for(const r of ['iai2','iai3','iai4','iai5','iai6']){pressNext(g,r);if(r===row)break;}
   steps(g,at);assert.equal(g.hero.action,row);const id=g.hero.motion.attackId;
   assert.equal(g.command(cut==='dodge'?{...idle,dodge:true}:{...idle,skill:0}),true,`${row} ${cut} at ${at}`);
   assert.notEqual(g.hero.motion.kind,'attack');assert.equal(g.hero.motion.cancelledAttackId,id);
-  if(cut==='skill'){assert.equal(g.hero.motion.kind,'cancel');steps(g,2);assert.equal(g.hero.motion.kind,'skill');}}
+  if(cut==='skill'){assert.equal(g.hero.motion.kind,'cancel');steps(g,2);assert.equal(g.hero.motion.kind,'skill');}}}
 });
 
 test('grace after a row continues the chain; a later press waits for the sheathe and starts iai1 without the entry',()=>{
@@ -280,7 +294,7 @@ test('the advance moves the hero by the measured travel (rows, then the sheathe 
  // the hero starts at the left edge of the zone: +400 gives room to step left
  for(const face of [1,-1]){const g=make(KIT0);g.hero.x+=400;const x0=g.hero.x;g.command({...idle,x:face,attack:true});steps(g,15);g.command({...idle,attack:true});until(g,()=>g.hero.action==='iai2');steps(g,3);g.command({...idle,attack:true});
   until(g,()=>g.hero.action==='iai_recover');const r0=g.hero.x;until(g,()=>g.hero.action!=='iai_recover');
-  near((g.hero.x-r0)*face,-5.17,1e-6,'step back along the facing '+face);near((r0-x0)*face,104.70,.05,'rows 1-3 forward (iai1 cut at its 0.52 hand-over, iai2 at 0.40, iai3 whole) '+face);}
+  near((g.hero.x-r0)*face,-5.17,1e-6,'step back along the facing '+face);near((r0-x0)*face,104.70-52.60+67.53,.05,'rows 1-3 forward (iai1 cut at its 0.52 hand-over, iai2 at 0.40, iai3 whole = PG_c6_3 67.53 cm) '+face);}
  const g=make(KIT0),x0=g.hero.x,s=slime(g,45);g.command({...idle,attack:true});until(g,()=>g.hero.action!=='iai1');
  // T1: the body rule is 2D (the hero's y follows the lane centre as x changes); the x gap alone can read 6e-5 cm short.
  assert.ok(g.hero.x-x0<adv-5,'stopped early');assert.ok(Math.hypot(s.x-g.hero.x,s.y-g.hero.y)>=20+12.5-1e-6,'no overlap: '+(s.x-g.hero.x)+','+(s.y-g.hero.y));
@@ -429,9 +443,9 @@ test('training bundle: boot heroKit selects the kit (mount, and the boss mode un
 // rule (>= SWEEP_SAMPLES points per window) and missed with 120 per clip second alone (qa_T1b/work/probe/oblique.mts).
 const T1B_OBLIQUE:Record<string,string[]>={
  'iai1 s0':['-40@188','-16@200','8@200'],'iai1 s1':['-40@188','-16@200','8@200'],'iai1 s2':['-32@196','0@204','28@196'],
- 'iai2 s0':['-36@136','0@136','20@136'],'iai2 s1':['-36@136','0@136','20@136'],'iai2 s2':['-24@136','8@136','24@140'],
- 'iai3 s0':['-52@136','-8@156','36@140'],'iai3 s1':['-48@136','0@156','40@136'],'iai3 s2':['-52@136','-12@156','36@140']};
-test('T1 short windows lose no contact: rows 1-3 at stages 0-2 cut a standing slime at every distance up to the edge',()=>{
+ 'iai2 s0':['-36@136','0@136','20@136'],'iai2 s1':['-36@136','0@136','20@136'],'iai2 s2':['-24@136','8@136','24@140'],};
+// combo6: the old iai3 cells (its PG_iai3 window) left with that row; rows 3-6 (the PG_c6 windows) take the distance sweep below.
+test('T1 short windows lose no contact: rows 1-6 at stages 0-2 cut a standing slime at every distance up to the edge',()=>{
  const rowHit=(kit:any,row:string,dx:number,deg=0)=>{const g=make(kit);g.command({...idle,x:1,attack:true});let s:any=null;
   for(let i=0;i<400;i++){if(!s&&g.hero.action===row){const a=deg*Math.PI/180,f=g.hero.motion.facing||1;s=slime(g,f*dx*Math.cos(a));s.y=g.hero.y+dx*Math.sin(a);s.frozenUntil=1e9;}if(s&&g.hero.action!==row)break;
    if(g.hero.motion?.kind==='attack'&&g.hero.action!==row)g.command({...idle,x:1,attack:true});g.step(.02,idle);}
@@ -440,9 +454,10 @@ test('T1 short windows lose no contact: rows 1-3 at stages 0-2 cut a standing sl
   for(const cell of cells){const [deg,d]=cell.split('@').map(Number);assert.ok(rowHit(kit,row,d,deg),`${key} off-axis ${cell}: missed (contact samples per window)`);}}
  const edges:any={};
  for(const st of [0,1,2]){const kit={...PINK_IAI,switches:{...PINK_IAI.switches,tempo:st}};
-  for(const row of ['iai1','iai2','iai3']){let last=-1;
+  for(const row of ['iai1','iai2','iai3','iai4','iai5','iai6']){let last=-1;
    for(let dx=20;dx<=280;dx+=2){if(rowHit(kit,row,dx)){assert.equal(last,dx-2<20?-1:dx-2,`stage ${st} ${row}: a gap before ${dx}`);last=dx;}}
    edges[`s${st}${row}`]=last;}}
  console.log(JSON.stringify({T1reachEdges:edges}));
- for(const st of [0,1,2]){assert.ok(edges[`s${st}iai1`]>=200,'iai1 edge');assert.ok(edges[`s${st}iai2`]>=138,'iai2 edge');assert.ok(edges[`s${st}iai3`]>=142,'iai3 edge');}
+ for(const st of [0,1,2]){assert.ok(edges[`s${st}iai1`]>=200,'iai1 edge');assert.ok(edges[`s${st}iai2`]>=138,'iai2 edge');
+  for(const row of ['iai3','iai4','iai5','iai6'])assert.ok(edges[`s${st}${row}`]>=100,row+' edge');}
 });

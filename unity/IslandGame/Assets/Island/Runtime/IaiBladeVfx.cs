@@ -48,7 +48,9 @@ namespace IslandGame {
   // tempo clipMap and the hitstop hold. Stars, hitstop and sound stay on the kernel values (contactAt, hitstopUntil).
   // A row without a value (NaN) falls back to the kernel active window (timeline.active[0]).
   // First values: tip 40 cm or more in front of the body (T0 / REVIEW_T1 3). Final values: REPORT_V2b.
-  static readonly float[] ArcClipFrom = { .330f, .200f, .470f }, ArcClipTo = { .430f, .310f, .545f };
+  // combo6 (2026-11-30): row 3 is PG_c6_3 (new level cut), window F20-F23 as the profile; the old row 3 values (.470/.545 of
+  // PG_iai3) moved with that cut to row 6 (profile motions.iai6, re-timed to PG_c6_6).
+  static readonly float[] ArcClipFrom = { .330f, .200f, .3333f }, ArcClipTo = { .430f, .310f, .3833f };
   // Band from this fraction of the blade to just past the tip, per hit.
   static readonly float[] ArcInner = { .70f, .60f, .45f };
   // Least band width across the path on screen (H), per hit; the mask then tapers it (thin tail, full head).
@@ -574,7 +576,7 @@ namespace IslandGame {
    if (!f.growing) return; f.growing = false; f.bornAt = clock;
    if (f.isEmber) return;
    if (flashes != null && slash.cFlashAt == "hold") { var c = slash.cFlashCenter[f.arc - 1]; SpawnFlash(ground + f.Forward * (c.x * H) + new Vector3(0, c.y * H, 0), Vector3.zero, H, 1); }
-   if (extras.finish && f.key == "iai3") SpawnFinish(f.attack, tip, ground, f.facing, H);
+   if (extras.finish && f.key == "iai6") SpawnFinish(f.attack, tip, ground, f.facing, H); // the closing cut (combo6: row 6)
   }
   void SpawnFlash(Vector3 at, Vector3 camPos, float H, float size) {
    ref var x = ref flashPool[nextFlash++ % flashPool.Length];

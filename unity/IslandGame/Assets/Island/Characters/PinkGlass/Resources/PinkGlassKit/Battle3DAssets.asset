@@ -46,16 +46,17 @@ MonoBehaviour:
   heightBone: mixamorig:HeadTop_End
   iai1: {fileID: 7400000, guid: 3f2951f7a96213a4584acf8c410b8dba, type: 2}
   iai2: {fileID: 7400000, guid: e4a03c1d9d39aac4e88a28a47d73feef, type: 2}
-  iai3: {fileID: 7400000, guid: ad36d02fec3639543b675025e91fc3bd, type: 2}
+  iai3: {fileID: 7400000, guid: 756c28abbb2581249b7369b476ac12b9, type: 2}
   iaiRecover: {fileID: 7400000, guid: 9435f0adf107f1543a1f1e851c8d102d, type: 2}
   iaiRecoverFrom1: {fileID: 7400000, guid: eb7902d56a717cc408d3d0ede093aba6, type: 2}
   iaiRecoverFrom2: {fileID: 7400000, guid: 595087811141a0847a13432cfcff0344, type: 2}
   skill: {fileID: 7400000, guid: bc246b892aa3d454191f29ac77e5bc70, type: 2}
   avoid: {fileID: 7400000, guid: 4ea4ac978ec270c4980bcc9b442ca947, type: 2}
   knockback: {fileID: 7400000, guid: 68daab953039dd140b884993d858edfb, type: 2}
-  iai4: {fileID: 7400000, guid: 58186c12536b8d145a06709e152775f0, type: 2}
-  iai5: {fileID: 7400000, guid: 24b5a9a9132164849a354c50aca7db6d, type: 2}
-  iaiRecoverFrom4: {fileID: 7400000, guid: cb1f40db1fcfbf14291bdbec9cfd0fa1, type: 2}
+  iai4: {fileID: 7400000, guid: 9645b897b82ccb04db4a492237c0a5ef, type: 2}
+  iai5: {fileID: 7400000, guid: 182bfb9b5474772409e90d95b3c1cd40, type: 2}
+  iaiRecoverFrom4: {fileID: 0}
+  iai6: {fileID: 7400000, guid: e128b6451469bc649b2a7f7103986ffc, type: 2}
   groundedClips:
   - {fileID: 7400000, guid: f34ec55cae65f68458929a17621dd4fd, type: 2}
   - {fileID: 7400000, guid: 73d841b13ac7d2445a7565d7d06559ed, type: 2}

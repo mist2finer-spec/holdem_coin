@@ -3,7 +3,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {CHAPTER1_DEF,CHAPTER_LANE_Y,compileChapter,validateChapter,chapterOne,tileGround} from '../../src/lib/chapter/chapter-data';
 import type {ChapterDef} from '../../src/lib/chapter/chapter-types';
-import {corridorExcess} from '../../src/lib/chapter/region-walk';
+import {corridorExcess,RegionWalk} from '../../src/lib/chapter/region-walk';
 import natureMap from '../../src/lib/generated/unity-nature-map.json';
 
 const copy=():ChapterDef=>JSON.parse(JSON.stringify(CHAPTER1_DEF));
@@ -180,11 +180,15 @@ test('2안: tile_props.A -> chapter1.json: props (fence rails as circle chains),
 });
 
 // ---- visible walk boundary (#4, data.json tile_props.A.boundary, level_A_v2/BOUNDARY_A_KO.md) ----
-test('경계: 246 boundary placements reach the dressing; the 32 kernel ones are circles at the pivot (A obstacles 265 -> 297)',()=>{
+// Boundary fill (2026-11-30, BRIEF_COMBO6_BOUNDARY_KO.md 2부): level_A_v2/boundary_fill_A.json adds FILL placements (ids bf-NNN) after the
+// design's 246, every one a kernel circle (all are 0.4 m or taller): A obstacles 297 -> 297 + FILL.
+const FILL=CHAPTER1_DEF.tiles.find(t=>t.id==='A')!.dressing!.boundary.filter(b=>b.id.startsWith('bf-')).length;
+test('경계: 246 design + the fill placements reach the dressing; the kernel ones are circles at the pivot (A obstacles 265 -> 297 + fill)',()=>{
  const a=A(),c=chapterOne(),d=c.tiles.A.dressing!;
- assert.equal(d.boundary.length,246);assert.equal(new Set(d.boundary.map(b=>b.id)).size,246);
- const circles=a.props.filter(p=>p.kind==='boundary');assert.equal(circles.length,32);
- assert.equal(c.tiles.A.obstacles.length,297);assert.equal(natureMap.obstacles.length+a.props.length-circles.length,265);
+ assert.equal(d.boundary.length,246+FILL);assert.equal(new Set(d.boundary.map(b=>b.id)).size,246+FILL);
+ assert.equal(d.boundary.filter(b=>b.id.startsWith('bd-')).length,246);assert.ok(FILL>0);
+ const circles=a.props.filter(p=>p.kind==='boundary');assert.equal(circles.length,32+FILL);
+ assert.equal(c.tiles.A.obstacles.length,297+FILL);assert.equal(natureMap.obstacles.length+a.props.length-circles.length,265);
  const bd10=circles.find(p=>p.id==='bd-010')!;assert.deepEqual([bd10.xz_m,bd10.radius_m,bd10.height_m],[[68.431,.055],.429,.515]);
  const o=c.tiles.A.obstacles.find(o=>Math.abs(o.x-(a.origin_m![0]+68.431)*100)<1e-6&&Math.abs(o.y-(CHAPTER_LANE_Y+(a.origin_m![1]+.055)*100))<1e-6)!;
  assert.equal(o.radius,42.9);assert.equal(o.height,51.5);
@@ -194,6 +198,20 @@ test('경계: 246 boundary placements reach the dressing; the 32 kernel ones are
  for(const b of circles)for(const r of ['ridge','a1','a2','a3','joinA']){const q={x:(a.origin_m![0]+b.xz_m[0])*100,y:CHAPTER_LANE_Y+(a.origin_m![1]+b.xz_m[1])*100};
   assert(corridorExcess(c.corridors[r],q.x,q.y,-b.radius_m*100)>=0,b.id+' on '+r);}
  assert.deepEqual(validateChapter(copy()).errors,[]);
+});
+// The fill never takes walkable ground: each fill circle lies wholly outside the walk area (base band and margin) in every open-region
+// state of tile A, so walking and AUTO are unchanged (the walk area is the boundary the hero already stopped at).
+test('경계 채움: every fill circle is outside the walk area in every route state of tile A, and no orchard gate is crossed',()=>{
+ const c=chapterOne(),t=c.tiles.A,a=A();
+ const states=[['ridge'],['ridge','a1'],['ridge','a2'],['ridge','a3'],['a1'],['a2'],['a3'],['joinA','a1'],['joinA','a2'],['joinA','a3'],['joinA']];
+ const fills=c.tiles.A.dressing!.boundary.filter(b=>b.id.startsWith('bf-'));assert.equal(fills.length,FILL);
+ const fillCircles=a.props.filter(p=>p.id.startsWith('bf-'));assert.equal(fillCircles.length,FILL,'every fill is a kernel circle');
+ for(const s of states){const w=new RegionWalk(c.corridors,t.obstacles,()=>s,{tile:'A',cuts:t.marginCuts,bounds:t.bounds});
+  for(const f of fillCircles){const q={x:(a.origin_m![0]+f.xz_m[0])*100,y:CHAPTER_LANE_Y+(a.origin_m![1]+f.xz_m[1])*100},r=f.radius_m*100;
+   for(let k=0;k<16;k++){const u=k*Math.PI/8;assert.ok(w.excess(q.x+Math.cos(u)*r,q.y+Math.sin(u)*r,0)>0,f.id+' rim in the walk area of '+s.join('+'));}
+   assert.ok(w.excess(q.x,q.y,0)>0,f.id+' centre in '+s.join('+'));}}
+ const seg=(p:number[],a:number[],b:number[])=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,u=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l));return Math.hypot(p[0]-a[0]-dx*u,p[1]-a[1]-dz*u);};
+ for(const g of a.dressing!.gates)for(const f of fillCircles)assert.ok(seg(f.xz_m,g.a_xz_m,g.b_xz_m)>f.radius_m,f.id+' on the gate of '+g.at);
 });
 
 test('2안: a chapter prop on a road is refused (check 3); the A props all stay off the base bands',()=>{

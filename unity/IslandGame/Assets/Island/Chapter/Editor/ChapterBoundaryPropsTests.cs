@@ -19,8 +19,12 @@ namespace IslandGame.Tests {
    }
   }
 
-  [Test] public void Kernel_map_carries_246_placements_and_32_boundary_circles(){
-   var map=new ChapterMapView(KernelMap());var b=map.Edits.Boundary;Assert.AreEqual(246,b.Count);
+  // Boundary fill (combo6-boundary 2026-11-30, level_A_v2/boundary_fill_A.json): 142 more placements bf-001..142 of the same plain
+  // sources, every one a kernel circle, appended after the design's 246.
+  [Test] public void Kernel_map_carries_246_design_and_142_fill_placements_with_their_circles(){
+   var map=new ChapterMapView(KernelMap());var b=map.Edits.Boundary;Assert.AreEqual(246+142,b.Count);
+   Assert.AreEqual(246,b.FindAll(x=>x.id.StartsWith("bd-")).Count);Assert.AreEqual(142,b.FindAll(x=>x.id.StartsWith("bf-")).Count);
+   foreach(var f in b.FindAll(x=>x.id.StartsWith("bf-")))Assert.IsTrue(map.Obstacles.Exists(x=>Mathf.Abs(x.position.x-f.at.x)<1e-3f&&Mathf.Abs(x.position.z-f.at.z)<1e-3f),f.id+" has its circle");
    // bd-001 PT_Pine_Tree_03_green at tile (44.837, 54.203), yaw 72, scale 0.619 (tile origin -10.07671, -42.186172)
    var p=b.Find(x=>x.id=="bd-001");Assert.AreEqual("PT_Pine_Tree_03_green",p.source);Assert.AreEqual(72,p.yaw,1e-4f);Assert.AreEqual(.619f,p.scale,1e-5f);
    Assert.AreEqual(44.837f-10.07671f,p.at.x,1e-3f);Assert.AreEqual(54.203f-42.186172f,p.at.z,1e-3f);

@@ -24,6 +24,9 @@ namespace IslandGame {
   public AnimationClip iai1, iai2, iai3, iaiRecover, iaiRecoverFrom1, iaiRecoverFrom2, skill, avoid, knockback;
   // Rows 4-5 (pinkglass-combo45, 2026-11-30) and the recover after row 4. Optional: a kit without them shows row 3 / the plain recover.
   public AnimationClip iai4, iai5, iaiRecoverFrom4;
+  // Row 6 (combo6, 2026-11-30: PG_c6_6 = the old row 3 cut, faster wind-up). Optional: a kit without it shows row 3.
+  // The six-cut kit sets rows 3-5 to PG_c6_3..5 and leaves iaiRecoverFrom4 empty (PG_c6_4 does not end in PG_iai4's last pose).
+  public AnimationClip iai6;
   // Clips that keep their feet on the ground by the lowest bone (body clips, kernel owns height and travel).
   public AnimationClip[] groundedClips;
   // quarter-run-v1 (2026-11-23): the run of the QuarterView (Planar) display. Side25D keeps run (PG_dash_loop). Empty = run in both views.
@@ -108,7 +111,8 @@ namespace IslandGame {
    if(action.StartsWith("defeat")||action.StartsWith("damage"))return hit;
    return idle;
   }
-  // The recover clip after a row: rows 1, 2 and 4 end in their own pose; rows 3 and 5 end in the plain recover's first pose.
+  // The recover clip after a row: rows 1, 2 (and 4 when iaiRecoverFrom4 is set) end in their own pose; the others take the plain
+  // recover (row 6 ends in its first pose; rows 3-5 of the six-cut kit blend into it).
   AnimationClip KitRecover(string after){
    if(after=="iai1"&&iaiRecoverFrom1)return iaiRecoverFrom1;
    if(after=="iai2"&&iaiRecoverFrom2)return iaiRecoverFrom2;
@@ -119,7 +123,7 @@ namespace IslandGame {
   AnimationClip KitClip(string action,string after){
    if(string.IsNullOrEmpty(action)||action.StartsWith("stay"))return idle;
    if(action=="iai1")return iai1;if(action=="iai2")return iai2;if(action=="iai3")return iai3;
-   if(action=="iai4")return iai4?iai4:iai3;if(action=="iai5")return iai5?iai5:iai3;
+   if(action=="iai4")return iai4?iai4:iai3;if(action=="iai5")return iai5?iai5:iai3;if(action=="iai6")return iai6?iai6:iai3;
    if(action=="iai_recover")return KitRecover(after);
    if(action.StartsWith("run"))return run;
    if(action=="walk")return walk?walk:run;

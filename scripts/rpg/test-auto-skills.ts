@@ -140,8 +140,8 @@ test('7b. kit, cancel default: AUTO never cuts its rows (before, inside or after
  for(let i=0;i<300&&!from;i++){const before=g.hero.motion;g.step(.02,auto);const n=g.hero.motion;if(before.kind==='attack')rows.add(before.row);
   if(n?.kind==='cancel'||n?.kind==='skill'){from=before;assert.equal(n.kind,'cancel');assert.equal(n.cancelledAttackId,before.attackId);}}
  assert.ok(from,'AUTO cut');assert.equal(from.kind,'recover','the cut is in the flick/sheathe, not in a row');
- // pinkglass-combo45 (2026-11-30): the AUTO chain is five rows now (was iai1-3, 225 damage)
- assert.deepEqual([...rows].sort(),['iai1','iai2','iai3','iai4','iai5'],'the chain was finished first');assert.ok(s.hp<=100000-60-60-105-60-105,'all five rows landed');
+ // combo6 (2026-11-30): the AUTO chain is six rows now (five-cut: iai1-5; before: iai1-3)
+ assert.deepEqual([...rows].sort(),['iai1','iai2','iai3','iai4','iai5','iai6'],'the chain was finished first');assert.ok(s.hp<=100000-60-60-105-60-105-105,'all six rows landed');
  steps(g,2);assert.equal(g.hero.action,'skill2');assert.equal(g.hero.motion.slot,0);
 });
 

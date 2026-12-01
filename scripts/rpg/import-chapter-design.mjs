@@ -45,7 +45,13 @@ function propCircles(o){
 // plain source prop (display, Unity); kernel=true entries also block with one circle of radius r at the pivot (body and projectiles).
 const BOUNDARY_SOURCES=new Set(['PT_Generic_Shrub_01_green','PT_Generic_Shrub_01_dead','PT_Ore_Rock_01','PT_Ore_Rock_01_split','PT_Menhir_Rock_02',
  'PT_Fruit_Tree_01_logs','PT_Fruit_Tree_01_dead','PT_Pine_Tree_03_stump','PT_Pine_Tree_03_green','PT_River_Rock_Pile_02']);
-const boundary=tileProps.boundary??fail('data.json tile_props.A.boundary');
+// Boundary fill (2026-11-30, BRIEF_COMBO6_BOUNDARY_KO.md 2부, user: "grass that stops you like a wall: block it with props so the boundary
+// is certain"): level_A_v2/boundary_fill_A.json, made by maintenance/phone-feedback-20261130/work-combo6-boundary/fill.py where the walk
+// area's edge had no visible prop within 0.45 m. Same schema as data.json boundary (ids bf-NNN); appended after the design's entries.
+const fill=read('level_A_v2/boundary_fill_A.json');
+if(!Array.isArray(fill)||fill.some(f=>!/^bf-\d{3}$/.test(f.id)))fail('boundary_fill_A.json ids');
+const boundary=[...(tileProps.boundary??fail('data.json tile_props.A.boundary')),...fill];
+if(new Set(boundary.map(b=>b.id)).size!==boundary.length)fail('boundary ids repeat');
 for(const b of boundary){if(!BOUNDARY_SOURCES.has(b.source))fail('boundary '+b.id+' source '+b.source);
  if(!(b.scale>0)||!(b.r>0)||typeof b.kernel!=='boolean')fail('boundary '+b.id+' scale / r / kernel');}
 const aBoundaryProps=boundary.filter(b=>b.kernel).map(b=>({id:b.id,kind:'boundary',height_m:b.height_m,xz_m:[b.x,b.z],radius_m:b.r}));
@@ -157,7 +163,7 @@ const regions=design.regions.map(r=>{
 const chapter={
  id:design.chapter.id,revision:1,name:design.chapter.name,number:design.chapter.number,
  entry:design.chapter.entry,boss:design.chapter.boss,hub:design.chapter.terminal,
- source:{design:'maintenance/chapter1-design-20261129',files:['data.json','level_A_v2/coordinates.json','level_A_v2/packs.json',
+ source:{design:'maintenance/chapter1-design-20261129',files:['data.json','level_A_v2/coordinates.json','level_A_v2/packs.json','level_A_v2/boundary_fill_A.json',
   SURVEY+'props_near_roads_A.json',SURVEY+'fences_A.json'],schema:design.schema_version},
  units:{space:'tile-local XZ m (X east, Z north)',time:'s'},
  heroRadius_m:.2,

@@ -191,7 +191,12 @@ test('1b: training kernel mode:"chapter" runs the same engine (snapshot = engine
  const g=new ChapterRunEngine(111,SEED[2]);g.traversal=SOURCE_TRAVERSAL;g.setKitTempo(1);g.autoSkills=true;g.skillIds=ids;g.skillEnabled=ids.map(a=>!!a);g.skillSupportCounts=ids.map(()=>0);let maps=0;
  for(let t=0;t<20000&&g.status==='playing';t++){const commands=t%89===3?[{dash:true}]:[];tick(g,AUTO,commands);const s=JSON.parse(c.stageAdvance(JSON.stringify({steps:1,input:AUTO,commands,snapshot:true})));if(s.map)maps++;
   if(t%50===0||g.status!=='playing'){const v=JSON.parse(JSON.stringify(g.view()));for(const k of Object.keys(v))assert.deepEqual(s[k],v[k],k+' @'+t);}}
- assert.equal(g.status,'won');assert.equal(maps,0);
+ // combo6 (2026-11-30): this drive also forces a dash every 89 ticks. At f54d97ed it ended won with 10 of 500 HP (490 taken); the
+ // six-cut chain takes one more slime hit (525) and the hero falls at the 50th kill. Parity is the point here (the views above match
+ // to the last tick); survival of the boot AUTO drive (no forced dash) is checked below.
+ assert.notEqual(g.status,'playing');assert.equal(maps,0);
+ for(const fork of [SEED[1],SEED[2],SEED[3]]){const h=new ChapterRunEngine(111,fork);h.traversal=SOURCE_TRAVERSAL;h.setKitTempo(1);h.autoSkills=true;h.skillIds=ids;h.skillEnabled=ids.map(a=>!!a);h.skillSupportCounts=ids.map(()=>0);
+  for(let t=0;t<20000&&h.status==='playing';t++)tick(h,AUTO);assert.equal(h.status,'won','boot AUTO drive, fork seed '+fork+', HP left '+h.hero.hp);}
  for(const mode of ['mount','boss'])assert.equal(JSON.parse(c.stageInitialize(JSON.stringify({mode,seed:111}))).localProtocol,'island-training-local-v1');
  assert.throws(()=>c.stageInitialize('{"mode":"unknown"}'));
 });
