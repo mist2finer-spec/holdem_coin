@@ -57,16 +57,16 @@ namespace IslandGame.Tests {
    }finally{Object.DestroyImmediate(a);}
   }
 
-  [Test] public void Kit_walks_are_seamless_80_frame_loops_on_the_run_tracks(){
+  [Test] public void Kit_walks_are_seamless_77_frame_loops_on_the_run_tracks(){
    var kit=Battle3DAssets.LoadKit();if(!kit)Assert.Ignore("no kit asset");
-   Assert.AreEqual(.9806f,kit.walkStrideMeters,1e-4f);
+   Assert.AreEqual(1.0836f,kit.walkStrideMeters,1e-4f);
    var run=AnimationUtility.GetCurveBindings(kit.run).Select(b=>b.path+"|"+b.propertyName).OrderBy(x=>x).ToArray();
    foreach(var w in new[]{kit.walk,kit.walkSide}){
-    Assert.IsNotNull(w);Assert.AreEqual(80/60f,w.length,1e-3f,w.name+" 1.3333 s");Assert.IsTrue(AnimationUtility.GetAnimationClipSettings(w).loopTime,w.name+" loops");
+    Assert.IsNotNull(w);Assert.AreEqual(77/60f,w.length,1e-3f,w.name+" 1.2833 s");Assert.IsTrue(AnimationUtility.GetAnimationClipSettings(w).loopTime,w.name+" loops");
     var bw=AnimationUtility.GetCurveBindings(w).Select(b=>b.path+"|"+b.propertyName).OrderBy(x=>x).ToArray();
     CollectionAssert.AreEqual(run,bw,w.name+": same tracks as the run (blend without missing curves)");
    }
-   Assert.AreEqual("PG_walk_loop",kit.walk.name);Assert.AreEqual("PG_walk_loop_side",kit.walkSide.name);
+   Assert.AreEqual("PG_walk_loop_mb2b",kit.walk.name);Assert.AreEqual("PG_walk_loop_side_mb2b",kit.walkSide.name);
   }
  }
 }

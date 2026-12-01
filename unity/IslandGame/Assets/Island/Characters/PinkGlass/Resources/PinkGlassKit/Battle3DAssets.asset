@@ -18,7 +18,7 @@ MonoBehaviour:
   slimeMaterial: {fileID: 2100000, guid: 565c9bf00ef54d146959d279de3a3c65, type: 2}
   idle: {fileID: 7400000, guid: 1a321bd174680cc4085f799148c8cc08, type: 2}
   run: {fileID: 7400000, guid: 05414d2a3359f1a409302aec14a483e4, type: 2}
-  walk: {fileID: 7400000, guid: 1a113b31219a41388d580c772bb2d296, type: 2}
+  walk: {fileID: 7400000, guid: 4e5c52095db740a4b38cc16580657d22, type: 2}
   jumpStart: {fileID: 7400000, guid: f34ec55cae65f68458929a17621dd4fd, type: 2}
   jumpLoop: {fileID: 7400000, guid: 73d841b13ac7d2445a7565d7d06559ed, type: 2}
   jumpLand: {fileID: 7400000, guid: 5fc1a8aaee4ab9b43a7c61c40570c0c2, type: 2}
@@ -67,5 +67,5 @@ MonoBehaviour:
   - {fileID: 7400000, guid: 68daab953039dd140b884993d858edfb, type: 2}
   runQuarter: {fileID: 7400000, guid: 52630128c6d2c0747b71626274f95cdf, type: 2}
   runQuarterStrideMeters: 2.2103
-  walkSide: {fileID: 7400000, guid: c7e9731ec0bf4d1fb7728b9b930e76cb, type: 2}
-  walkStrideMeters: 0.9806
+  walkSide: {fileID: 7400000, guid: 10870873589e494e9ddb8749c18d960f, type: 2}
+  walkStrideMeters: 1.0836

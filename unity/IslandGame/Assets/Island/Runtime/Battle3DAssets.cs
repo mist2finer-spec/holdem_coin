@@ -32,7 +32,8 @@ namespace IslandGame {
   // quarter-run-v1 (2026-11-23): the run of the QuarterView (Planar) display. Side25D keeps run (PG_dash_loop). Empty = run in both views.
   // PG_quarter_run = art #32 v3 (legs, hips, torso) + reference-jog arms, baked on the kit tracks; one cycle = runQuarterStrideMeters (game metres).
   public AnimationClip runQuarter;public float runQuarterStrideMeters;
-  // Walk (phone feedback #1, U3): walk = PG_walk_loop (QuarterView), walkSide = PG_walk_loop_side (Side25D, scabbard in hand).
+  // Walk (2026-12-01, MotionBricks b): walk = PG_walk_loop_mb2b (QuarterView), walkSide = PG_walk_loop_side_mb2b (Side25D, same motion);
+  // body = MB 50% walk, katana/scabbard at the waist as in PG_walk_loop, both hands free (scabbard-grip walk archived).
   // One cycle of either = walkStrideMeters (game metres). Picked over the run by HeroGait from the stick's requested speed.
   public AnimationClip walkSide;public float walkStrideMeters;
   public bool IsKit=>!string.IsNullOrEmpty(kit);
