@@ -9,23 +9,35 @@ namespace IslandGame.Tests {
   const float Dt=1/60f;
   static AnimationClip Timed(string n,float len){var c=new AnimationClip{name=n};c.SetCurve("",typeof(Transform),"localPosition.x",AnimationCurve.Linear(0,0,len,0));return c;}
 
+  // Phone feedback 2026-12-01: the walk speeds up with the stick before the run (field run speed 3.855 m/s = traversal run).
+  const float Full=3.855f;
   [Test] public void Enters_walk_or_run_by_the_requested_speed(){
-   Assert.IsTrue(new HeroGait().Step(true,.5f,Dt),"half stick or less (0.5 m/s): walk");
-   Assert.IsTrue(new HeroGait().Step(true,1.0f,Dt),"1.0 m/s from a stand: walk (below 1.05)");
-   Assert.IsFalse(new HeroGait().Step(true,1.05f,Dt),"1.05 m/s: run");
-   Assert.IsFalse(new HeroGait().Step(true,2.1f,Dt),"full stick: run");
+   Assert.IsTrue(new HeroGait().Step(true,.2f*Full,Dt),"stick 0.2 (0.77 m/s): walk");
+   Assert.IsTrue(new HeroGait().Step(true,1.05f,Dt),"1.05 m/s (the old run line): a faster walk now");
+   Assert.IsTrue(new HeroGait().Step(true,.4f*Full,Dt),"stick 0.4 (1.54 m/s): walk");
+   Assert.IsFalse(new HeroGait().Step(true,.6f*Full,Dt),"stick 0.6: run");
+   Assert.IsFalse(new HeroGait().Step(true,Full,Dt),"full stick: run");
    Assert.IsFalse(new HeroGait().Step(true,0,Dt),"no stick (AUTO): run");
    Assert.IsFalse(new HeroGait().Step(false,.5f,Dt),"not a run clip: never the walk");
   }
 
-  [Test] public void Hysteresis_between_095_and_105(){
-   var g=new HeroGait();Assert.IsTrue(g.Step(true,.9f,Dt));
-   Assert.IsTrue(g.Step(true,1.0f,Dt),"walking at 1.0: stays walking");
-   Assert.IsTrue(g.Step(true,1.049f,Dt));
-   Assert.IsFalse(g.Step(true,1.05f,Dt),"1.05: run");
-   Assert.IsFalse(g.Step(true,1.0f,Dt),"running at 1.0: stays running");
-   Assert.IsFalse(g.Step(true,.95f,Dt));
-   Assert.IsTrue(g.Step(true,.949f,Dt),"below 0.95: walk again");
+  [Test] public void Run_line_and_hysteresis(){
+   Assert.That(HeroGait.RunFrom,Is.InRange(1.5f,1.69f),"above the old 1.05, within the walk's foot speed");
+   Assert.That(HeroGait.RunFrom-HeroGait.WalkBelow,Is.InRange(.1f,.25f),"a hysteresis band of 0.1-0.25 m/s (2.6-6.5% of the field stick)");
+   var g=new HeroGait();Assert.IsTrue(g.Step(true,1.2f,Dt));
+   Assert.IsTrue(g.Step(true,HeroGait.RunFrom-.001f,Dt),"walking just below the run line: stays walking");
+   Assert.IsFalse(g.Step(true,HeroGait.RunFrom,Dt),"at the run line: run");
+   Assert.IsFalse(g.Step(true,HeroGait.WalkBelow+.05f,Dt),"running inside the band: stays running");
+   Assert.IsFalse(g.Step(true,HeroGait.WalkBelow,Dt));
+   Assert.IsTrue(g.Step(true,HeroGait.WalkBelow-.001f,Dt),"below WalkBelow: walk again");
+  }
+
+  [Test] public void Kit_walk_feet_keep_up_to_the_run_line(){
+   var kit=Battle3DAssets.LoadKit();if(!kit)Assert.Ignore("no kit asset");
+   float natural=kit.StridePerClipSecond(kit.walk);
+   Assert.AreEqual(.8444f,natural,1e-3f,"the walk clip's own speed (m/s at 1x)");
+   Assert.That(natural*HeroGait.MaxGaitRate,Is.GreaterThanOrEqualTo(HeroGait.RunFrom),"the fastest walk plays within the rate cap: no foot slide");
+   Assert.That(HeroGait.MaxGaitRate,Is.InRange(1.5f,2f),"cadence cap (rate x clip speed)");
   }
 
   [Test] public void Release_tail_keeps_the_walk_and_auto_runs_after_the_hold(){

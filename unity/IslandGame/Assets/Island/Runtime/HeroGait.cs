@@ -4,8 +4,11 @@ namespace IslandGame {
  // requested = stick strength x movementSpeed (m/s, NativeBattle.HeroRequestedSpeed); 0 = no stick (AUTO, or the kernel's last
  // frames after a release). Pure: one per hero view, stepped once per drawn hero frame.
  public sealed class HeroGait {
-  // m/s (walk_suggestion.json: 1.05 = half stick at 2.1 m/s; back to the walk below 0.95).
-  public const float RunFrom=1.05f,WalkBelow=.95f;
+  // m/s. The walk speeds up with the stick up to the fastest walk whose feet still match the ground: the walk clip's own speed is
+  // 0.844 m/s, x MaxGaitRate = 1.69 m/s. Field run speed 3.855 m/s: run from 43% of the stick, back to the walk below 38%.
+  public const float RunFrom=1.66f,WalkBelow=1.45f;
+  // Gait clips play at most this many clip seconds per second (Battle3DView gait sync; above it the feet slide).
+  public const float MaxGaitRate=2f;
   // The walk <-> run swap blends this long with the normalized gait phase kept (RuntimeAnimationPlayer, CombatPoseBlend.Gait).
   public const float BlendSeconds=.2f;
   // No stick for this long while the kernel still runs = AUTO or a run without the pad: the run. Shorter = a release tail, gait kept.
