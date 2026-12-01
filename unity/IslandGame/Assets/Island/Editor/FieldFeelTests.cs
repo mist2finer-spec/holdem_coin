@@ -136,5 +136,26 @@ namespace IslandGame.Tests {
     Shader.SetGlobalVector("_MountOcclusionHero",Vector4.zero);
    }
   }
+   // Phone ch1d (2026-12-01, "the dust on the dirt road comes and goes"): the frame budget level flips 2 <-> 3 on the device every few
+  // seconds (logcat IslandPerf budget=2/3), and level 3 turned the foot dust off, level 2 halved it. The dust no longer follows the level.
+  [Test] public void Foot_dust_does_not_follow_the_budget_level(){
+   var a=RunPuffs(0);var b=RunPuffs(2);var c=RunPuffs(3);
+   Assert.Greater(a.puffs,3,"a run on the road puffs at the plants");Assert.Greater(a.shreds,a.puffs,"several shreds per plant");
+   Assert.AreEqual(a,b,"level 2: same plants, same shreds");Assert.AreEqual(a,c,"level 3: same plants, same shreds");
+  }
+  // 3.5 s of a run on full earth: two feet in opposite phase (.7 s cycle) at budget level `level`. Foot puffs and emitted shreds.
+  static (int puffs,int shreds) RunPuffs(int level){
+   var world=new GameObject("feel test world");
+   try{
+    var feel=new FieldFeel(world.transform);var model=new GameObject("model").transform;model.SetParent(world.transform);
+    var root=new GameObject("root").transform;root.SetParent(world.transform);
+    var l=new GameObject("l").transform;l.SetParent(world.transform);var r=new GameObject("r").transform;r.SetParent(world.transform);
+    const float dt=1/60f;
+    for(int i=0;i<210;i++){float t=i*dt;
+     l.position=new Vector3(0,.09f+.12f*Mathf.Max(0,Mathf.Sin(2*Mathf.PI*t/.7f)),0);r.position=new Vector3(0,.09f+.12f*Mathf.Max(0,-Mathf.Sin(2*Mathf.PI*t/.7f)),0);
+     feel.AfterHeroPose(model,null,root,l,r,new FieldFeel.Frame("",true,0,dt,1,level));}
+    return (feel.FootPuffs,feel.DustVfx.LiveParticles);
+   }finally{Object.DestroyImmediate(world);}
+  }
  }
 }

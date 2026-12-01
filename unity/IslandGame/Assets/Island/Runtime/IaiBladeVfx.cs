@@ -61,6 +61,25 @@ namespace IslandGame {
   // start of the window starts its arc where the real swing starts).
   const float ArcStartStep = .12f;
   static float RowV(int row) => 1 - (row + .5f) / 4; // 0 = 1st hit, 1 = 2nd, 2 = 3rd, 3 = hit row
+  // Kit rows iai1..iai6 (combo6). "The pose shows row r" = the clip on screen is the kit's clip for r (UseKit). Phone ch1d 2026-12-01:
+  // the old rule (clip name ends in the row key) held for PG_iai1..5 but not for PG_c6_3..6, so rows 3-6 drew no slash.
+  public const int Rows = 6;
+  string[] rowClips;
+  public void UseKit(Battle3DAssets kit) => rowClips = RowClipNames(kit);
+  public static string[] RowClipNames(Battle3DAssets kit) {
+   if (!kit) return null; var names = new string[Rows];
+   for (int i = 0; i < Rows; i++) { var c = kit.HeroClip("iai" + (i + 1)); names[i] = c ? c.name : null; }
+   return names;
+  }
+  // 0-based row of a kernel row key ("iai1".."iai6"), -1 for anything else.
+  public static int RowIndex(string row) => row != null && row.Length == 4 && row.StartsWith("iai", StringComparison.Ordinal) && row[3] >= '1' && row[3] <= '9' ? row[3] - '1' : -1;
+  public static bool ShowsRow(string heroClip, string row, string[] rowClips) {
+   if (heroClip == null || row == null) return false; int i = RowIndex(row);
+   if (rowClips != null && i >= 0 && i < rowClips.Length && rowClips[i] != null) return string.Equals(heroClip, rowClips[i], StringComparison.Ordinal);
+   return heroClip.EndsWith(row, StringComparison.Ordinal); // no kit table
+  }
+  // The closing cut of the chain (definitionId "<kit>-iai6"): the finish line + pool. Rows 3-5 keep the heavy star only.
+  public static bool ClosingRow(string definitionId) => !string.IsNullOrEmpty(definitionId) && definitionId[definitionId.Length - 1] - '0' == Rows;
 
   // DBFZ-style arc life (2026-11-21), values in Resources/IaiVfx/IaiSlashProfile.json. Read from the DBFZ Trunks standing K
   // particle (reverse_eng): one sweep face spawned once at the contact pose, a cols x rows flipbook advanced linearly over
@@ -461,7 +480,7 @@ namespace IslandGame {
      if (attack != mapAttack) { mapAttack = attack; mapCount = NativeCombatPresentation.ReadClipMap(motion["clipMap"] as JArray, ref mapAge, ref mapClip); }
      clipFrom = NativeCombatPresentation.ClipAt(mapAge, mapClip, mapCount, duration * from); clipTo = NativeCombatPresentation.ClipAt(mapAge, mapClip, mapCount, duration * to);
     }
-    shownRow = r != null && heroClip != null && heroClip.EndsWith(r, StringComparison.Ordinal);
+    shownRow = ShowsRow(heroClip, r, rowClips);
    }
    if (slash.c || slash.ember) UpdateFixed(motion, kind, kit, attacking, attack, row, clipFrom, clipTo, shownRow, held, facing, H, ground, tip, heroClip, heroSample);
    else {
@@ -505,7 +524,7 @@ namespace IslandGame {
     starCount++;
     var tangent = Vector3.zero; foreach (var a in arcs) if (a.live && a.attack == hitAttack) tangent = a.TipTangent;
     if (extras.embers) HitEmbers(point, point - new Vector3(ground.x, point.y, ground.z), tangent, hitRow == 2 ? 14 : 8, eventId, H);
-    if (extras.finish && hitRow == 2) SpawnFinish(hitAttack, tip, ground, facing, H);
+    if (extras.finish && ClosingRow(def)) SpawnFinish(hitAttack, tip, ground, facing, H);
    }
 
    // Sheathe glint at the scabbard mouth: small at the start of recover (flick), brightest once at sheatheAt.

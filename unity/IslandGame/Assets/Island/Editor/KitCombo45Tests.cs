@@ -63,5 +63,48 @@ namespace IslandGame.Tests {
     Assert.IsNotNull(motions[key]["ember"], key + " ember pose"); Assert.IsNotNull(motions[key]["C"], key + " C pose");
    }
   }
+   // Phone ch1d (2026-12-01): no slash on rows 3-6. IaiBladeVfx took "the pose shows this row" from the clip name ending in the row key
+  // (PG_iai3 ends in "iai3"); PG_c6_3..6 do not. The row is now matched with the kit's own clip for it (Battle3DAssets.HeroClip).
+  [Test] public void Every_kit_row_counts_as_shown_with_its_own_clip() {
+   var k = Battle3DAssets.LoadKit(); Assert.IsNotNull(k, "kit asset");
+   var rows = IaiBladeVfx.RowClipNames(k); Assert.AreEqual(IaiBladeVfx.Rows, rows.Length);
+   for (int i = 1; i <= IaiBladeVfx.Rows; i++) { string r = "iai" + i; Assert.IsTrue(IaiBladeVfx.ShowsRow(k.HeroClip(r).name, r, rows), r); }
+   Assert.IsFalse(IaiBladeVfx.ShowsRow(k.HeroClip("iai3").name, "iai4", rows), "row 4 just began while the pose still holds row 3's clip");
+   Assert.IsFalse(IaiBladeVfx.ShowsRow(k.iaiRecover.name, "iai6", rows), "the recover is not row 6");
+   Assert.IsFalse(IaiBladeVfx.ShowsRow(null, "iai1", rows)); Assert.IsFalse(IaiBladeVfx.ShowsRow(k.iai1.name, null, rows));
+   Assert.IsTrue(IaiBladeVfx.ShowsRow("PG_iai3", "iai3", null), "no kit table: the old name rule");
+  }
+
+  // 2026-12-01 user: row 4 is an upward cut (PG_c6_4: the tip goes from in front at the waist up over the head), but its Ember slash was
+  // drawn as a downward chop. The Ember path (EmberCommon.cginc emberPath) is lit from u = 0 (tail) to u = 1 (head); placed with the
+  // FixedSlot.Place transforms (root on the feet, facing / quarter yaw, H / heightM; body = pivot, rotation x roll about its Y, X mirror),
+  // the head end must sit above the tail end for row 4 and below it for the downward rows 2 and 5, and the bright bend (u .59) in front.
+  static Vector3 EmberPath(float u) { float a = .39f + 4.55f * u, r = (1.66f + .17f * Mathf.Sin(4.3f * u - .35f)) * 1.014f; return new Vector3(r * Mathf.Cos(a) + .075f * u, .10f * Mathf.Sin(a - .45f) + .068f * Mathf.Cos(a * 1.61f), r * .85f * Mathf.Sin(a)); }
+  static Vector3 V3(JToken t) => new Vector3((float)t[0], (float)t[1], (float)t[2]);
+  [Test] public void Ember_slash_of_each_vertical_row_sweeps_the_way_the_blade_goes() {
+   var profile = JObject.Parse(Resources.Load<TextAsset>("IaiVfx/IaiSlashProfile").text); float heightM = (float)profile["C"]["heightM"], H = 1.2172658f;
+   var root = new GameObject("ember root"); var body = new GameObject("ember body"); body.transform.SetParent(root.transform, false);
+   try {
+    foreach (var (key, up) in new[] { ("iai2", false), ("iai4", true), ("iai5", false) })
+     foreach (float yaw in new[] { float.NaN, 35f }) foreach (float facing in new[] { 1f, -1f }) {
+      if (!float.IsNaN(yaw) && facing < 0) continue;
+      var em = profile["motions"][key]["ember"]; float k = H / heightM, size = (float)em["size"];
+      root.transform.rotation = float.IsNaN(yaw) ? Quaternion.identity : Quaternion.Euler(0, yaw, 0); root.transform.localScale = new Vector3((float.IsNaN(yaw) ? facing : 1) * k, k, k);
+      body.transform.localPosition = V3(em["pivotH"]) * heightM; body.transform.localRotation = Quaternion.Euler(V3(em["rotDeg"])) * Quaternion.AngleAxis((float)em["rollDeg"], Vector3.up);
+      body.transform.localScale = new Vector3((bool)em["mirror"] ? -1 : 1, 1, 1);
+      Vector3 P(float u) => body.transform.TransformPoint(EmberPath(u) * size);
+      var forward = float.IsNaN(yaw) ? new Vector3(facing, 0, 0) : Quaternion.Euler(0, yaw, 0) * Vector3.right; var pivot = body.transform.position;
+      float rise = P(.885f).y - P(.08f).y; string tag = key + " facing " + facing + " yaw " + yaw + ": rise " + rise.ToString("F2");
+      if (up) Assert.Greater(rise, .5f * H, tag + " (head above the tail: an upward cut)"); else Assert.Less(rise, -.5f * H, tag + " (head below the tail: a downward cut)");
+      Assert.Greater(Vector3.Dot(P(.59f) - pivot, forward), 0, tag + ": the bright bend is in front of the hero");
+     }
+   } finally { Object.DestroyImmediate(root); }
+  }
+
+  // The finish line + pool belongs to the closing cut only (combo6: row 6); rows 3-5 keep the heavy star but no finish.
+  [Test] public void Only_the_closing_row_spawns_the_finish() {
+   for (int i = 1; i < IaiBladeVfx.Rows; i++) Assert.IsFalse(IaiBladeVfx.ClosingRow("pink-iai-iai" + i), "row " + i);
+   Assert.IsTrue(IaiBladeVfx.ClosingRow("pink-iai-iai6")); Assert.IsFalse(IaiBladeVfx.ClosingRow(null)); Assert.IsFalse(IaiBladeVfx.ClosingRow(""));
+  }
  }
 }

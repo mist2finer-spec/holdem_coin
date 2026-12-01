@@ -12,6 +12,8 @@ namespace IslandGame {
   public const float LandAir=.15f,GroundAir=.02f;
   public readonly struct Frame {
    // kind: hero motion kind ("" when none). locomotion: no motion kind (run / walk / idle clip). run: a run clip.
+   // budgetLevel: IslandFrameBudget level, kept for QA logs only. The dust does not follow it (phone ch1d 2026-12-01: the level flips
+   // 2 <-> 3 every few seconds on the device, and level 3 = no foot dust / level 2 = half read as dust that comes and goes on the road).
    public readonly string kind;public readonly bool run,locomotion;public readonly float air,dt,earth;public readonly int budgetLevel;
    public Frame(string kind,bool run,float air,float dt,float earth,int budgetLevel){
     this.kind=kind??"";this.run=run;locomotion=string.IsNullOrEmpty(kind);this.air=air;this.dt=Mathf.Max(0,dt);this.earth=earth;this.budgetLevel=budgetLevel;}
@@ -48,22 +50,22 @@ namespace IslandGame {
    var ground=root.position-Vector3.up*f.air;
    if(hasRoot&&f.dt>1e-4f){var v=(root.position-lastRoot)/f.dt;v.y=0;velocity=Vector3.Lerp(velocity,v,.5f);}lastRoot=root.position;hasRoot=true;
    if(Dust&&root){
-    bool lean=f.budgetLevel>=2;
-    if((f.locomotion||f.kind=="rush")&&f.air<GroundAir&&f.budgetLevel<3){
+    // One emitter, at most MaxParticles (256) shreds, one draw: kept at every budget level.
+    if((f.locomotion||f.kind=="rush")&&f.air<GroundAir){
      var gait=f.kind=="rush"?DustGait.Dash:f.run?DustGait.Run:DustGait.Walk;
-     if(leftFoot&&left.Step(leftFoot.position.y-ground.y,f.dt))Foot(leftFoot.position,ground.y,gait,f,lean);
-     if(rightFoot&&right.Step(rightFoot.position.y-ground.y,f.dt))Foot(rightFoot.position,ground.y,gait,f,lean);
+     if(leftFoot&&left.Step(leftFoot.position.y-ground.y,f.dt))Foot(leftFoot.position,ground.y,gait,f);
+     if(rightFoot&&right.Step(rightFoot.position.y-ground.y,f.dt))Foot(rightFoot.position,ground.y,gait,f);
     }
-    if(airborne&&f.air<GroundAir){dust.Play(ground,FootDustVfx.Land,f.earth,Vector3.zero,true,lean?.5f:1);LandPuffs++;}
-    if(f.kind=="rush"&&lastKind!="rush"){dust.Play(ground,FootDustVfx.DashEdge,f.earth,velocity,false,lean?.5f:1);DashPuffs++;}
-    else if(lastKind=="rush"&&f.kind!="rush"&&f.air<GroundAir){dust.Play(ground,FootDustVfx.DashEdge,f.earth,velocity,true,lean?.4f:.7f);DashPuffs++;}
+    if(airborne&&f.air<GroundAir){dust.Play(ground,FootDustVfx.Land,f.earth,Vector3.zero,true);LandPuffs++;}
+    if(f.kind=="rush"&&lastKind!="rush"){dust.Play(ground,FootDustVfx.DashEdge,f.earth,velocity,false);DashPuffs++;}
+    else if(lastKind=="rush"&&f.kind!="rush"&&f.air<GroundAir){dust.Play(ground,FootDustVfx.DashEdge,f.earth,velocity,true,.7f);DashPuffs++;}
    }
    if(f.air>LandAir)airborne=true;else if(f.air<GroundAir)airborne=false;lastKind=f.kind;
   }
-  void Foot(Vector3 foot,float groundY,DustGait gait,in Frame f,bool lean){
+  void Foot(Vector3 foot,float groundY,DustGait gait,in Frame f){
    // DUST2: walking puffs every DustRules.WalkEvery plants only; no dust on grass (DustRules.EarthAmount inside Play).
-   if(gait==DustGait.Walk&&(lean||!DustRules.WalkPuff(walkPlants++)))return;
-   foot.y=groundY;dust.Play(foot,FootDustVfx.Foot(gait),f.earth,velocity,false,lean?.5f:1);FootPuffs++;
+   if(gait==DustGait.Walk&&!DustRules.WalkPuff(walkPlants++))return;
+   foot.y=groundY;dust.Play(foot,FootDustVfx.Foot(gait),f.earth,velocity,false);FootPuffs++;
   }
   void ApplyHeroShadow(){
    if(heroShadowApplied==HeroShadow)return;heroShadowApplied=HeroShadow;
