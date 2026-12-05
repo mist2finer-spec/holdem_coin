@@ -1,6 +1,6 @@
 {
   "id": "windward_field",
-  "revision": 1,
+  "revision": 2,
   "name": "바람이 누운 들",
   "number": 1,
   "entry": "ridge",
@@ -1913,9 +1913,9 @@
     },
     {
       "id": "B",
-      "status": "planned",
-      "source": null,
-      "origin_m": null,
+      "status": "built",
+      "source": "chapter-meadow-v1",
+      "origin_m": [0,0],
       "extent_m": [100,100],
       "camera": {"mode":"QuarterView","fixed":true},
       "markers": [
@@ -1941,35 +1941,58 @@
     },
     {
       "id": "C",
-      "status": "planned",
-      "source": null,
-      "origin_m": null,
-      "extent_m": [100,100],
-      "camera": {"mode":"Side25D","fixed":true},
+      "status": "built",
+      "source": "chapter-meadow-v1",
+      "origin_m": [0,0],
+      "extent_m": [128,40],
+      "camera": {"mode":"QuarterView","fixed":true},
       "markers": [
-        {"id":"J","xz_m":[74,20]},
-        {"id":"P6","xz_m":[85,22]},
-        {"id":"R","xz_m":[87,32]},
-        {"id":"U","xz_m":[87,54]},
-        {"id":"P7","xz_m":[75,54]},
-        {"id":"P8","xz_m":[63,54]},
-        {"id":"P9","xz_m":[52,54]},
-        {"id":"T","xz_m":[43,52]},
-        {"id":"G","xz_m":[43.6,47.6]},
-        {"id":"H","xz_m":[45,46.8]},
-        {"id":"B","xz_m":[46,41]},
-        {"id":"OUT","xz_m":[47,33]}
+        {"id":"J","xz_m":[4,20]},
+        {"id":"P6","xz_m":[15.1803,20]},
+        {"id":"R","xz_m":[25.3784,20]},
+        {"id":"U","xz_m":[47.3784,20]},
+        {"id":"P7","xz_m":[59.3784,20]},
+        {"id":"P8","xz_m":[71.3784,20]},
+        {"id":"P9","xz_m":[82.3784,20]},
+        {"id":"T","xz_m":[91.5979,20]},
+        {"id":"G","xz_m":[96.0386,20]},
+        {"id":"H","xz_m":[97.6511,20]},
+        {"id":"OUT","xz_m":[111.5953,20]},
+        {"id":"B","xz_m":[103.5367,20]}
       ],
       "props": []
     },
     {
       "id": "hub",
-      "status": "planned",
-      "source": null,
-      "origin_m": null,
-      "extent_m": [0,0],
+      "status": "built",
+      "source": "willowford-v1",
+      "origin_m": [-45,-37],
+      "extent_m": [97,74],
       "camera": {"mode":"QuarterView","fixed":true},
-      "markers": [],
+      "markers": [
+        {"id":"street-0","xz_m":[13,37]},
+        {"id":"street-1","xz_m":[18.3,37]},
+        {"id":"street-2","xz_m":[24.6,37]},
+        {"id":"street-3","xz_m":[28.3,36.9]},
+        {"id":"street-4","xz_m":[31.55,37.44]},
+        {"id":"street-5","xz_m":[36.9,38.43]},
+        {"id":"street-6","xz_m":[40.75,38.13]},
+        {"id":"street-7","xz_m":[42.79,35.77]},
+        {"id":"street-8","xz_m":[45.12,35.52]},
+        {"id":"street-9","xz_m":[47.66,35.62]},
+        {"id":"street-10","xz_m":[49.77,36.11]},
+        {"id":"street-11","xz_m":[51.07,36.09]},
+        {"id":"street-12","xz_m":[53.42,35.53]},
+        {"id":"street-13","xz_m":[56.4,34.07]},
+        {"id":"street-14","xz_m":[60.09,33.8]},
+        {"id":"street-15","xz_m":[63.43,34.2]},
+        {"id":"street-16","xz_m":[67.87,34.84]},
+        {"id":"street-17","xz_m":[70,35.71]},
+        {"id":"street-18","xz_m":[72.49,37.48]},
+        {"id":"street-19","xz_m":[75.42,38.11]},
+        {"id":"street-20","xz_m":[78.5,37.94]},
+        {"id":"street-21","xz_m":[82.5,37.31]}
+      ],
       "props": []
     }
   ],
@@ -1981,6 +2004,7 @@
       "role": "common",
       "shape": "갈림",
       "mobLevel": 2,
+      "baseMobHP": 500,
       "choice": null,
       "via": ["S","P1","P2","F"],
       "halfWidth_m": 1.9,
@@ -2001,6 +2025,7 @@
       "role": "branch",
       "shape": "좁은 길",
       "mobLevel": 2,
+      "baseMobHP": 450,
       "choice": 1,
       "via": ["F","P4","D1","J"],
       "halfWidth_m": 1.6,
@@ -2020,6 +2045,7 @@
       "role": "branch",
       "shape": "방 묶음",
       "mobLevel": 3,
+      "baseMobHP": 390,
       "choice": 2,
       "via": ["F","W0","P3","E","P3b","J"],
       "halfWidth_m": 1.85,
@@ -2040,6 +2066,7 @@
       "role": "branch",
       "shape": "좁은 길",
       "mobLevel": 5,
+      "baseMobHP": 1120,
       "choice": 3,
       "via": ["F","R0","P5","R1","R2","J"],
       "halfWidth_m": 1.7,
@@ -2059,6 +2086,7 @@
       "role": "merge",
       "shape": "마당",
       "mobLevel": 4,
+      "baseMobHP": 165,
       "choice": null,
       "via": ["J","P6","X"],
       "halfWidth_m": 2.2,
@@ -2078,11 +2106,14 @@
       "role": "common",
       "shape": "갈림",
       "mobLevel": 5,
+      "baseMobHP": 910,
       "choice": null,
       "via": ["S","P0","F"],
       "halfWidth_m": 1.9,
-      "clearings": [],
-      "packs": [],
+      "clearings": [
+        {"marker":"P0","halfWidth_m":2.75}
+      ],
+      "packs": ["hollow-P0"],
       "event": null,
       "exit": {"kind":"fork","fork":"B"},
       "reward": {"xp":720,"gold":18,"rolls":1,"itemP":0.25,"rareP":0.08},
@@ -2095,11 +2126,14 @@
       "role": "branch",
       "shape": "좁은 길",
       "mobLevel": 4,
+      "baseMobHP": 735,
       "choice": 1,
       "via": ["F","Q1","Q2","J"],
       "halfWidth_m": 1.6,
-      "clearings": [],
-      "packs": [],
+      "clearings": [
+        {"marker":"Q2","halfWidth_m":2.75}
+      ],
+      "packs": ["b1-Q2"],
       "event": null,
       "exit": {"kind":"region","to":"joinB","marker":"J","radius_m":1.4},
       "reward": {"fromBranch":"B"},
@@ -2112,12 +2146,16 @@
       "role": "branch",
       "shape": "다리",
       "mobLevel": 5,
+      "baseMobHP": 480,
       "choice": 2,
       "via": ["F","L0","Q3","EV","Q4","L1","J"],
       "halfWidth_m": 1.6,
-      "clearings": [],
-      "packs": [],
-      "event": null,
+      "clearings": [
+        {"marker":"Q3","halfWidth_m":2.75},
+        {"marker":"Q4","halfWidth_m":2.75}
+      ],
+      "packs": ["b2-Q3","b2-Q4"],
+      "event": "b2-bridge",
       "exit": {"kind":"region","to":"joinB","marker":"J","radius_m":1.4},
       "reward": {"fromBranch":"B"},
       "alignmentSlot": null
@@ -2129,11 +2167,14 @@
       "role": "branch",
       "shape": "좁은 길",
       "mobLevel": 7,
+      "baseMobHP": 1080,
       "choice": 3,
       "via": ["F","R0","Q5","R1","R2","J"],
       "halfWidth_m": 1.6,
-      "clearings": [],
-      "packs": [],
+      "clearings": [
+        {"marker":"Q5","halfWidth_m":2.75}
+      ],
+      "packs": ["b3-Q5"],
       "event": null,
       "exit": {"kind":"region","to":"joinB","marker":"J","radius_m":1.4},
       "reward": {"fromBranch":"B"},
@@ -2146,11 +2187,15 @@
       "role": "merge",
       "shape": "마당",
       "mobLevel": 6,
+      "baseMobHP": 165,
       "choice": null,
       "via": ["J","X","OUT"],
       "halfWidth_m": 1.9,
-      "clearings": [],
-      "packs": [],
+      "clearings": [
+        {"marker":"X","halfWidth_m":2.75},
+        {"marker":"OUT","halfWidth_m":2.75}
+      ],
+      "packs": ["joinB-X","joinB-OUT"],
       "event": null,
       "exit": {"kind":"tile","to":"terrace","marker":"OUT","radius_m":1.4},
       "reward": {"xp":440,"gold":14,"rolls":1,"itemP":0.3,"rareP":0.08},
@@ -2163,11 +2208,16 @@
       "role": "common",
       "shape": "관문",
       "mobLevel": 7,
+      "baseMobHP": 250,
       "choice": null,
       "via": ["J","P6","R","U","P7","P8","P9","T"],
       "halfWidth_m": 1.9,
-      "clearings": [],
-      "packs": [],
+      "clearings": [
+        {"marker":"P6","halfWidth_m":2.75},
+        {"marker":"P7","halfWidth_m":2.75},
+        {"marker":"P9","halfWidth_m":2.75}
+      ],
+      "packs": ["terrace-P6","terrace-P7","terrace-P9"],
       "event": null,
       "exit": {"kind":"boss","to":"boss","marker":"T","radius_m":1.4},
       "reward": {"xp":900,"gold":24,"rolls":2,"itemP":0.25,"rareP":0.08},
@@ -2180,26 +2230,92 @@
       "role": "boss",
       "shape": "투기장",
       "mobLevel": 8,
+      "baseMobHP": 5700,
       "choice": null,
       "via": ["T","G","H","OUT"],
       "halfWidth_m": 1.9,
-      "clearings": [],
-      "packs": [],
+      "clearings": [
+        {"marker":"B","halfWidth_m":7}
+      ],
+      "packs": ["boss-B"],
       "event": null,
-      "exit": {"kind":"hub","to":"hub"},
+      "exit": {"kind":"hub","to":"hub","marker":"OUT","radius_m":1.4},
       "reward": {"xp":900,"gold":40,"rolls":2,"itemP":0.55,"rareP":0.1},
       "alignmentSlot": null
     },
     {
       "id": "hub",
-      "name": "볕가림 쉼터",
+      "name": "별가림쉼터",
       "tile": "hub",
       "role": "hub",
       "shape": "마당",
       "mobLevel": null,
       "choice": null,
-      "via": [],
-      "halfWidth_m": 1.9,
+      "via": [
+        "street-0",
+        "street-1",
+        "street-2",
+        "street-3",
+        "street-4",
+        "street-5",
+        "street-6",
+        "street-7",
+        "street-8",
+        "street-9",
+        "street-10",
+        "street-11",
+        "street-12",
+        "street-13",
+        "street-14",
+        "street-15",
+        "street-16",
+        "street-17",
+        "street-18",
+        "street-19",
+        "street-20",
+        "street-21"
+      ],
+      "halfWidth_m": 0.85,
+      "sidePaths_m": [
+        [
+          [40.75,38.13],
+          [42.9,39.73],
+          [44.76,39.76],
+          [46.3,39.75],
+          [48.1,38.29],
+          [49.77,36.11]
+        ],
+        [
+          [29,37],
+          [29.54,40.9],
+          [28.3,43.1],
+          [27.5,45.83],
+          [27.2,47.6]
+        ],
+        [
+          [40.75,38.13],
+          [40.81,42.1],
+          [39.31,45.15],
+          [37.8,47.4]
+        ],
+        [
+          [31.55,36.9],
+          [33.25,33.95],
+          [34.63,30.17],
+          [35.7,27.7]
+        ],
+        [
+          [42.9,39.73],
+          [43.8,41.29],
+          [44.37,43.01],
+          [44.1,44.6]
+        ],
+        [
+          [60.09,33.8],
+          [57.88,32.25],
+          [55.9,30.1]
+        ]
+      ],
       "clearings": [],
       "packs": [],
       "event": null,
@@ -2415,6 +2531,211 @@
         {"kind":"large","contact_m":[0.93,0.45],"approach_m":[2.18,0.45]},
         {"kind":"large","contact_m":[1.21,0.15],"approach_m":[2.46,0.15]}
       ]
+    },
+    {
+      "id": "hollow-P0",
+      "region": "hollow",
+      "center": "P0",
+      "activation_m": 5.5,
+      "after": [],
+      "mobLevel": 5,
+      "members": [
+        {"kind":"small","contact_m":[1.1,0],"approach_m":[1.1,0]},
+        {"kind":"small","contact_m":[1.4562,1.058],"approach_m":[1.4562,1.058]},
+        {"kind":"small","contact_m":[0.3399,1.0462],"approach_m":[0.3399,1.0462]},
+        {"kind":"small","contact_m":[-0.5562,1.7119],"approach_m":[-0.5562,1.7119]},
+        {"kind":"small","contact_m":[-0.8899,0.6466],"approach_m":[-0.8899,0.6466]},
+        {"kind":"small","contact_m":[-1.8,0],"approach_m":[-1.8,0]},
+        {"kind":"small","contact_m":[-0.8899,-0.6466],"approach_m":[-0.8899,-0.6466]},
+        {"kind":"small","contact_m":[-0.5562,-1.7119],"approach_m":[-0.5562,-1.7119]},
+        {"kind":"small","contact_m":[0.3399,-1.0462],"approach_m":[0.3399,-1.0462]},
+        {"kind":"small","contact_m":[1.4562,-1.058],"approach_m":[1.4562,-1.058]}
+      ]
+    },
+    {
+      "id": "b1-Q2",
+      "region": "b1",
+      "center": "Q2",
+      "activation_m": 5.5,
+      "after": [],
+      "mobLevel": 4,
+      "members": [
+        {"kind":"small","contact_m":[1.1,0],"approach_m":[1.1,0]},
+        {"kind":"small","contact_m":[1.2728,1.2728],"approach_m":[1.2728,1.2728]},
+        {"kind":"small","contact_m":[0,1.1],"approach_m":[0,1.1]},
+        {"kind":"small","contact_m":[-1.2728,1.2728],"approach_m":[-1.2728,1.2728]},
+        {"kind":"small","contact_m":[-1.1,0],"approach_m":[-1.1,0]},
+        {"kind":"small","contact_m":[-1.2728,-1.2728],"approach_m":[-1.2728,-1.2728]},
+        {"kind":"small","contact_m":[0,-1.1],"approach_m":[0,-1.1]},
+        {"kind":"small","contact_m":[1.2728,-1.2728],"approach_m":[1.2728,-1.2728]}
+      ]
+    },
+    {
+      "id": "b2-Q3",
+      "region": "b2",
+      "center": "Q3",
+      "activation_m": 5.5,
+      "after": [],
+      "mobLevel": 5,
+      "members": [
+        {"kind":"small","contact_m":[1.1,0],"approach_m":[1.1,0]},
+        {"kind":"small","contact_m":[1.4562,1.058],"approach_m":[1.4562,1.058]},
+        {"kind":"small","contact_m":[0.3399,1.0462],"approach_m":[0.3399,1.0462]},
+        {"kind":"small","contact_m":[-0.5562,1.7119],"approach_m":[-0.5562,1.7119]},
+        {"kind":"small","contact_m":[-0.8899,0.6466],"approach_m":[-0.8899,0.6466]},
+        {"kind":"small","contact_m":[-1.8,0],"approach_m":[-1.8,0]},
+        {"kind":"small","contact_m":[-0.8899,-0.6466],"approach_m":[-0.8899,-0.6466]},
+        {"kind":"small","contact_m":[-0.5562,-1.7119],"approach_m":[-0.5562,-1.7119]},
+        {"kind":"small","contact_m":[0.3399,-1.0462],"approach_m":[0.3399,-1.0462]},
+        {"kind":"small","contact_m":[1.4562,-1.058],"approach_m":[1.4562,-1.058]}
+      ]
+    },
+    {
+      "id": "b2-Q4",
+      "region": "b2",
+      "center": "Q4",
+      "activation_m": 5.5,
+      "after": ["b2-bridge"],
+      "mobLevel": 5,
+      "members": [
+        {"kind":"small","contact_m":[1.1,0],"approach_m":[1.1,0]},
+        {"kind":"small","contact_m":[1.5143,0.9732],"approach_m":[1.5143,0.9732]},
+        {"kind":"small","contact_m":[0.457,1.0006],"approach_m":[0.457,1.0006]},
+        {"kind":"small","contact_m":[-0.2562,1.7817],"approach_m":[-0.2562,1.7817]},
+        {"kind":"small","contact_m":[-0.7203,0.8313],"approach_m":[-0.7203,0.8313]},
+        {"kind":"small","contact_m":[-1.7271,0.5071],"approach_m":[-1.7271,0.5071]},
+        {"kind":"small","contact_m":[-1.0554,-0.3099],"approach_m":[-1.0554,-0.3099]},
+        {"kind":"small","contact_m":[-1.1787,-1.3603],"approach_m":[-1.1787,-1.3603]},
+        {"kind":"small","contact_m":[-0.1565,-1.0888],"approach_m":[-0.1565,-1.0888]},
+        {"kind":"small","contact_m":[0.7477,-1.6373],"approach_m":[0.7477,-1.6373]},
+        {"kind":"elite","contact_m":[0.9254,-0.5947],"approach_m":[0.9254,-0.5947]}
+      ]
+    },
+    {
+      "id": "b3-Q5",
+      "region": "b3",
+      "center": "Q5",
+      "activation_m": 5.5,
+      "after": [],
+      "mobLevel": 7,
+      "members": [
+        {"kind":"small","contact_m":[1.1,0],"approach_m":[1.1,0]},
+        {"kind":"small","contact_m":[1.4562,1.058],"approach_m":[1.4562,1.058]},
+        {"kind":"small","contact_m":[0.3399,1.0462],"approach_m":[0.3399,1.0462]},
+        {"kind":"small","contact_m":[-0.5562,1.7119],"approach_m":[-0.5562,1.7119]},
+        {"kind":"small","contact_m":[-0.8899,0.6466],"approach_m":[-0.8899,0.6466]},
+        {"kind":"small","contact_m":[-1.8,0],"approach_m":[-1.8,0]},
+        {"kind":"small","contact_m":[-0.8899,-0.6466],"approach_m":[-0.8899,-0.6466]},
+        {"kind":"small","contact_m":[-0.5562,-1.7119],"approach_m":[-0.5562,-1.7119]},
+        {"kind":"small","contact_m":[0.3399,-1.0462],"approach_m":[0.3399,-1.0462]},
+        {"kind":"large","contact_m":[1.4562,-1.058],"approach_m":[1.4562,-1.058]}
+      ]
+    },
+    {
+      "id": "joinB-X",
+      "region": "joinB",
+      "center": "X",
+      "activation_m": 5.5,
+      "after": [],
+      "mobLevel": 6,
+      "members": [
+        {"kind":"small","contact_m":[1.1,0],"approach_m":[1.1,0]},
+        {"kind":"small","contact_m":[1.2728,1.2728],"approach_m":[1.2728,1.2728]},
+        {"kind":"small","contact_m":[0,1.1],"approach_m":[0,1.1]},
+        {"kind":"small","contact_m":[-1.2728,1.2728],"approach_m":[-1.2728,1.2728]},
+        {"kind":"small","contact_m":[-1.1,0],"approach_m":[-1.1,0]},
+        {"kind":"small","contact_m":[-1.2728,-1.2728],"approach_m":[-1.2728,-1.2728]},
+        {"kind":"small","contact_m":[0,-1.1],"approach_m":[0,-1.1]},
+        {"kind":"small","contact_m":[1.2728,-1.2728],"approach_m":[1.2728,-1.2728]}
+      ]
+    },
+    {
+      "id": "joinB-OUT",
+      "region": "joinB",
+      "center": "OUT",
+      "activation_m": 5.5,
+      "after": ["joinB-X"],
+      "mobLevel": 6,
+      "members": [
+        {"kind":"small","contact_m":[1.1,0],"approach_m":[1.1,0]},
+        {"kind":"small","contact_m":[1.3789,1.157],"approach_m":[1.3789,1.157]},
+        {"kind":"small","contact_m":[0.191,1.0833],"approach_m":[0.191,1.0833]},
+        {"kind":"small","contact_m":[-0.9,1.5588],"approach_m":[-0.9,1.5588]},
+        {"kind":"small","contact_m":[-1.0337,0.3762],"approach_m":[-1.0337,0.3762]},
+        {"kind":"small","contact_m":[-1.6914,-0.6156],"approach_m":[-1.6914,-0.6156]},
+        {"kind":"small","contact_m":[-0.55,-0.9526],"approach_m":[-0.55,-0.9526]},
+        {"kind":"small","contact_m":[0.3126,-1.7727],"approach_m":[0.3126,-1.7727]},
+        {"kind":"small","contact_m":[0.8426,-0.7071],"approach_m":[0.8426,-0.7071]}
+      ]
+    },
+    {
+      "id": "terrace-P6",
+      "region": "terrace",
+      "center": "P6",
+      "activation_m": 5.5,
+      "after": [],
+      "mobLevel": 7,
+      "members": [
+        {"kind":"small","contact_m":[1.1,0],"approach_m":[1.1,0]},
+        {"kind":"small","contact_m":[1.3789,1.157],"approach_m":[1.3789,1.157]},
+        {"kind":"small","contact_m":[0.191,1.0833],"approach_m":[0.191,1.0833]},
+        {"kind":"small","contact_m":[-0.9,1.5588],"approach_m":[-0.9,1.5588]},
+        {"kind":"small","contact_m":[-1.0337,0.3762],"approach_m":[-1.0337,0.3762]},
+        {"kind":"small","contact_m":[-1.6914,-0.6156],"approach_m":[-1.6914,-0.6156]},
+        {"kind":"small","contact_m":[-0.55,-0.9526],"approach_m":[-0.55,-0.9526]},
+        {"kind":"small","contact_m":[0.3126,-1.7727],"approach_m":[0.3126,-1.7727]},
+        {"kind":"small","contact_m":[0.8426,-0.7071],"approach_m":[0.8426,-0.7071]}
+      ]
+    },
+    {
+      "id": "terrace-P7",
+      "region": "terrace",
+      "center": "P7",
+      "activation_m": 5.5,
+      "after": ["terrace-P6"],
+      "mobLevel": 7,
+      "members": [
+        {"kind":"small","contact_m":[1.1,0],"approach_m":[1.1,0]},
+        {"kind":"small","contact_m":[1.4562,1.058],"approach_m":[1.4562,1.058]},
+        {"kind":"small","contact_m":[0.3399,1.0462],"approach_m":[0.3399,1.0462]},
+        {"kind":"small","contact_m":[-0.5562,1.7119],"approach_m":[-0.5562,1.7119]},
+        {"kind":"small","contact_m":[-0.8899,0.6466],"approach_m":[-0.8899,0.6466]},
+        {"kind":"small","contact_m":[-1.8,0],"approach_m":[-1.8,0]},
+        {"kind":"small","contact_m":[-0.8899,-0.6466],"approach_m":[-0.8899,-0.6466]},
+        {"kind":"small","contact_m":[-0.5562,-1.7119],"approach_m":[-0.5562,-1.7119]},
+        {"kind":"small","contact_m":[0.3399,-1.0462],"approach_m":[0.3399,-1.0462]},
+        {"kind":"small","contact_m":[1.4562,-1.058],"approach_m":[1.4562,-1.058]}
+      ]
+    },
+    {
+      "id": "terrace-P9",
+      "region": "terrace",
+      "center": "P9",
+      "activation_m": 5.5,
+      "after": ["terrace-P7"],
+      "mobLevel": 7,
+      "members": [
+        {"kind":"small","contact_m":[1.1,0],"approach_m":[1.1,0]},
+        {"kind":"small","contact_m":[1.3789,1.157],"approach_m":[1.3789,1.157]},
+        {"kind":"small","contact_m":[0.191,1.0833],"approach_m":[0.191,1.0833]},
+        {"kind":"small","contact_m":[-0.9,1.5588],"approach_m":[-0.9,1.5588]},
+        {"kind":"small","contact_m":[-1.0337,0.3762],"approach_m":[-1.0337,0.3762]},
+        {"kind":"small","contact_m":[-1.6914,-0.6156],"approach_m":[-1.6914,-0.6156]},
+        {"kind":"small","contact_m":[-0.55,-0.9526],"approach_m":[-0.55,-0.9526]},
+        {"kind":"small","contact_m":[0.3126,-1.7727],"approach_m":[0.3126,-1.7727]},
+        {"kind":"elite","contact_m":[0.8426,-0.7071],"approach_m":[0.8426,-0.7071]}
+      ]
+    },
+    {
+      "id": "boss-B",
+      "region": "boss",
+      "center": "B",
+      "activation_m": 7.2,
+      "after": [],
+      "mobLevel": 8,
+      "members": [
+        {"kind":"elite","contact_m":[0,0],"approach_m":[0,0]}
+      ]
     }
   ],
   "events": [
@@ -2427,6 +2748,17 @@
       "clock": "started",
       "seconds": 12,
       "after": ["P3"],
+      "bonusFlaskPoints": 4
+    },
+    {
+      "id": "b2-bridge",
+      "region": "b2",
+      "marker": "EV",
+      "radius_m": 1.4,
+      "kind": "hold",
+      "clock": "started",
+      "seconds": 14,
+      "after": ["b2-Q3"],
       "bonusFlaskPoints": 4
     }
   ],

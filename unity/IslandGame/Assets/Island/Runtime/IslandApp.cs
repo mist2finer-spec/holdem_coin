@@ -7,19 +7,34 @@ namespace IslandGame {
  // Native Unity presentation. Authoritative rules, AI, settlement and growth stay on the existing backend.
  public sealed partial class IslandApp : MonoBehaviour {
   public string server="https://holdem-coin-tavern.onrender.com",soloServer="http://127.0.0.1:8081";
+  public bool localChapterPreview;
+  public bool chapterHitboxReview;
+  bool? previewBackground;
+  void OnEnable(){
+   if(localChapterPreview&&Application.isEditor){
+    previewBackground=Application.runInBackground;
+    Application.runInBackground=true;
+   }
+  }
   PollingSocket socket;RpgSession rpg;NativeBattle battle;JObject table,account,tournament;string page="lobby",notice="",playerName="Player",custom="",growthAction="train-attack";IslandAudio sound;RpgAudio rpgAudio;string lastDeal="";bool online,campaign;double multiplier=2;float nextStatus;
   readonly Dictionary<string,Texture2D> textures=new Dictionary<string,Texture2D>();
   static readonly Vector2[] six={new Vector2(.5f,.83f),new Vector2(.88f,.61f),new Vector2(.88f,.36f),new Vector2(.5f,.12f),new Vector2(.12f,.36f),new Vector2(.12f,.61f)};
   static readonly Vector2[] eight={new Vector2(.5f,.84f),new Vector2(.89f,.66f),new Vector2(.89f,.46f),new Vector2(.89f,.28f),new Vector2(.5f,.1f),new Vector2(.11f,.28f),new Vector2(.11f,.46f),new Vector2(.11f,.66f)};
   void Awake(){
-   if(TutorialFlow.RedirectAtLaunch(this))return; // first launch: tutorial scene (Assets/Island/Tutorial/TutorialFlow.cs)
-   PlayerPrefs.DeleteKey("island-mount-server");InitializePrototype();server=PlayerPrefs.GetString("island-server",server);soloServer=PlayerPrefs.GetString("island-solo-server",soloServer);sound=gameObject.AddComponent<IslandAudio>();sound.Music("lobby_jazz");Application.targetFrameRate=60;Screen.orientation=ScreenOrientation.Portrait;playerName=PlayerPrefs.GetString("island-name","Player");socket=gameObject.AddComponent<PollingSocket>();rpg=gameObject.AddComponent<RpgSession>();battle=gameObject.AddComponent<NativeBattle>();battle.session=rpg;
+   if(!localChapterPreview){
+    if(TutorialFlow.RedirectAtLaunch(this))return;
+    PlayerPrefs.DeleteKey("island-mount-server");
+   }
+   InitializePrototype();server=PlayerPrefs.GetString("island-server",server);soloServer=PlayerPrefs.GetString("island-solo-server",soloServer);sound=gameObject.AddComponent<IslandAudio>();sound.Music("lobby_jazz");Application.targetFrameRate=60;Screen.orientation=ScreenOrientation.Portrait;playerName=PlayerPrefs.GetString("island-name","Player");socket=gameObject.AddComponent<PollingSocket>();rpg=gameObject.AddComponent<RpgSession>();battle=gameObject.AddComponent<NativeBattle>();battle.session=rpg;
    socket.Ready+=()=>{online=true;socket.Emit("LOBBY_HELLO",new JObject{{"token",PlayerPrefs.GetString("island-lobby-token","")}},a=>{if(a?["error"]!=null){notice=(string)a["error"];return;}account=a as JObject;if(a?["token"]!=null){PlayerPrefs.SetString("island-lobby-token",(string)a["token"]);PlayerPrefs.Save();}if(page.StartsWith("poker"))Join();});};
    socket.Message+=(eventName,data)=>{if(eventName=="TABLE_STATE"){table=data as JObject;pokerReceivedAt=Time.unscaledTime;sound.DealStage((string)table?["dealStage"],N(table,"handNumber").ToString());}else if(eventName=="PLAYER_ACTION"){sound.PlayerAction(data?.Value<string>("action"));}else if(eventName=="ROOM_EXIT"||eventName=="ROOM_DENIED"){notice=(string)data?["message"];Lobby();}else if(eventName=="ACTION_REJECTED"){notice=(string)data?["message"];pokerHud?.RejectAction();}else if(eventName=="SYSTEM_NOTICE")notice=string.Join("\n",data?["messages"]?.ToObject<string[]>()??new string[0]);else if(eventName=="HAND_HISTORY")SaveHistory(data);};
-   socket.Failed+=message=>{online=false;notice=message;};rpg.Failed+=message=>notice=message;Connect(server);InitializeBattleHud();InitializePokerHud();
+   socket.Failed+=message=>{online=false;notice=message;};rpg.Failed+=message=>notice=message;
+   if(!localChapterPreview)Connect(server);
+   InitializeBattleHud();InitializePokerHud();
+   if(localChapterPreview)StartChapterTrial();
   }
   void SaveHistory(JToken hand){try{var dir=Path.Combine(Application.persistentDataPath,"hands");Directory.CreateDirectory(dir);var id=hand.Value<string>("id")??Guid.NewGuid().ToString("N");File.WriteAllText(Path.Combine(dir,Uri.EscapeDataString(id)+".json"),hand.ToString());var files=new DirectoryInfo(dir).GetFiles("*.json");Array.Sort(files,(a,b)=>a.LastWriteTimeUtc.CompareTo(b.LastWriteTimeUtc));for(int i=0;i<files.Length-1000;i++)files[i].Delete();}catch(Exception e){notice="History save: "+e.Message;}}
-  void Connect(string url){online=false;socket.Open(url);}
+  void Connect(string url){online=false;if(!localChapterPreview)socket.Open(url);}
   void Join(){socket.Emit("JOIN_ROOM",new JObject{{"name",playerName},{"tableSize",page=="poker6"?6:8},{"tournament",page=="pokerTournament"}});}
   void Lobby(){sound.EndTable();page="lobby";rpg.Close();battle.Clear();table=null;Connect(server);}
   void Poker(string mode){sound.BeginTable();page=mode;table=null;Connect(mode=="pokerSolo"?soloServer:server);}
@@ -54,7 +69,7 @@ namespace IslandGame {
    Text("01  사냥을 시작하세요",20,230,350,30);
    Button("마을길 사냥 입장",20,267,350,58,()=>StartRpg(false));
    Button("성장 사냥 / 장비 관리",20,337,350,48,()=>StartRpg(true));
-   if(Debug.isDebugBuild||Application.isEditor){Button("1구역 연습",20,397,113,42,()=>StartReferenceTraining(0));Button("10구역 보스 연습",138,397,113,42,()=>StartReferenceTraining(9));Button("1장 A 시험",256,397,114,42,()=>StartChapterTrial());}
+   if(Debug.isDebugBuild||Application.isEditor){Button("1구역 연습",20,397,113,42,()=>StartReferenceTraining(0));Button("10구역 보스 연습",138,397,113,42,()=>StartReferenceTraining(9));Button("1장 바람이 누운 들",256,397,114,42,()=>StartChapterTrial());}
    else Text("기본 액티브 6칸은 비어 있습니다.\n장비에 액티브 젬을 장착하면 스킬을 쓸 수 있습니다.",22,397,346,48);
    Text("이동 A/D · 공격 Space · 점프 W/J · 스킬 1~6",22,452,346,28);
    Text("02  홀덤 테이블",20,499,350,30);
@@ -122,6 +137,9 @@ namespace IslandGame {
    growthAction=GUI.TextField(new Rect(5,y,210,35),growthAction);Button("Apply",220,y,100,35,()=>rpg.Command(growthAction));y+=45;
    Text(state["development"]?.ToString(Newtonsoft.Json.Formatting.Indented)??"",5,y,320,500);GUI.EndScrollView();
   }
-  void OnDisable(){socket?.Close();rpg?.Close();}
+  void OnDisable(){
+   if(previewBackground.HasValue){Application.runInBackground=previewBackground.Value;previewBackground=null;}
+   socket?.Close();rpg?.Close();
+  }
  }
 }

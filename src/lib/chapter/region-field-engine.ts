@@ -10,14 +10,14 @@ import {cancelAttack,stepAttackCancel} from '../rpg-action-cancel';
 import {DashCooldown,dashInput,dashMotionTo,planDashPlanar} from '../rpg-hero-dash';
 import {type TraversalProfile,jumpDuration,jumpHeight,actionDistance,beginJump,sampleJump,landJump,JUMP_LANDING_SECONDS} from '../rpg-traversal-profile';
 import {settleLanding} from '../rpg-traversal';
-import {PINK_IAI,type HeroKit,type IaiHost,iaiCommand,iaiPress,iaiStep,iaiCanReach,iaiSkill} from '../rpg-hero-kit-iai';
+import {PINK_IAI,type HeroKit,type IaiHost,type HitboxReviewMode,iaiCommand,iaiPress,iaiStep,iaiCanReach,iaiSkill} from '../rpg-hero-kit-iai';
 import {MOUNT_RULES} from '../rpg-mount-sunday-engine';
 import type {UnityInput} from '../rpg-unity-boss-engine';
 import type {CompiledChapter,Pt,RegionId} from './chapter-types';
 import type {ChapterRoute} from './chapter-route';
 import {tileGround} from './chapter-data';
 import {RegionWalk,pointAt,polylineLength,project} from './region-walk';
-import {type FieldMob,spawnRegionPacks,stepRegionPacks,pendingEvent} from './region-packs';
+import {CHAPTER_SPECIES,FIELD_ATTACKS,DOUBLE_PINCH,HILLOCK_DRAW_SECONDS,HILLOCK_DEATH_SECONDS,type FieldAttack,type FieldMob,spawnRegionPacks,stepRegionPacks,pendingEvent} from './region-packs';
 
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 // AUTO walk (cm): the hero aims `lookahead` ahead of its projection on the region centerline (so a push in a fight never
@@ -25,23 +25,26 @@ const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 export const FIELD_RULES=Object.freeze({lookahead:100,arrive:50});
 
 export class RegionFieldEngine {
- readonly walk:RegionWalk;
+ walk!:RegionWalk;
  elapsed=0;kills=0;dead=false;
  // Set by the run engine while a fork waits: the hero stands (motions still finish).
  hold=false;
- hero={x:0,y:0,elevation:0,airHeight:0,facing:1,direction:{x:1,y:0},hp:HERO_VITALS.chapterHP,maxHP:HERO_VITALS.chapterHP,action:'stay1',serial:0,motion:null as any};
+ hero={x:0,y:0,elevation:0,airHeight:0,facing:1,direction:{x:1,y:0},hp:HERO_VITALS.chapterHP as number,maxHP:HERO_VITALS.chapterHP as number,action:'stay1',serial:0,motion:null as any};
  mobs:FieldMob[]=[];fx:any[]=[];
  resources={mana:1000,maxMana:1000,potions:{health:3,mana:3},potionCooldowns:{health:0,mana:0}};
  skillSupportCounts=Array<number>(6).fill(0);skillIds=Array<string>(6).fill('');skillEnabled=Array<boolean>(6).fill(false);cooldowns=Array<number>(6).fill(0);cooldownTotals=Array<number>(6).fill(4);
- heroKit:HeroKit=PINK_IAI;kitTempo?:number;autoSkills=false;ertel:Ertel=null;traversal?:TraversalProfile;
+ heroKit:HeroKit=PINK_IAI;hitboxReview?:HitboxReviewMode;kitTempo?:number;autoSkills=false;ertel:Ertel=null;traversal?:TraversalProfile;
  // AUTO walk metrics (tests): ticks AUTO walked toward the path and ticks it moved less than 30% of a run step there.
  autoWalkTicks=0;walkStuckTicks=0;
  private elemental=new ElementalCombat();private dashCooldown=new DashCooldown();
  private attackSerial=0;private effectSerial=0;private mobSerial=0;private nextDodge=0;
- constructor(readonly chapter:CompiledChapter,readonly route:ChapterRoute,readonly room:number){
-  const tile=chapter.tiles[route.tile];
+ constructor(readonly chapter:CompiledChapter,readonly route:ChapterRoute,public room:number){this.enterTile(room);}
+ enterTile(room:number){
+  this.room=room;const {chapter,route,hero:h,tile}=this;
   this.walk=new RegionWalk(chapter.corridors,tile.obstacles,()=>route.openRegions(),{tile:tile.id,cuts:tile.marginCuts,bounds:tile.bounds});
-  const pts=chapter.corridors[route.region].points,h=this.hero;h.x=pts[0].x;h.y=pts[0].y;if(pts.length>1)this.face(pts[1].x-pts[0].x,pts[1].y-pts[0].y);
+  this.mobs=[];this.fx=[];this.elemental.clear();h.motion=null;h.action='stay1';h.airHeight=0;
+  const pts=chapter.corridors[route.region].points;
+  h.x=pts[0].x;h.y=pts[0].y;if(pts.length>1)this.face(pts[1].x-pts[0].x,pts[1].y-pts[0].y);
   h.elevation=this.groundAt(h.x,h.y);this.enterRegion(route.region);
  }
  get tile(){return this.chapter.tiles[this.route.tile];}
@@ -68,7 +71,7 @@ export class RegionFieldEngine {
  private kitHost():IaiHost{const h=this.hero;return {hero:h,mobs:this.activeMobs(),elapsed:this.elapsed,planar:true,heroRadius:this.heroRadius,nextAttackId:()=>++this.attackSerial,
   face:(x,y)=>this.face(x,y),advance:(dx,dy=0)=>this.moveHero(dx,dy),strike:(m,d,p,at)=>this.hit(m,d,p,at),
   clear:m=>this.sees(m),command:i=>this.command(i),
-  skillReady:s=>this.castSpec(s)!==null,...(this.autoSkills?{autoSkill:()=>this.autoSkillSlot()}:{}),tempo:this.kitTempo};}
+  skillReady:s=>this.castSpec(s)!==null,...(this.autoSkills?{autoSkill:()=>this.autoSkillSlot()}:{}),tempo:this.kitTempo,hitboxReview:this.hitboxReview};}
  private castSpec(s:number){if(!Number.isInteger(s)||s<0||s>5||!this.skillEnabled[s]||this.cooldowns[s]>0||this.resources.mana<50)return null;const spec=iaiSkill(this.heroKit,referenceSkill(this.skillIds[s]));return this.resources.mana>=spec.mana?spec:null;}
  // The hero's sight line to a body (sword gate, skill aim): no obstacle between them (rpg-elemental-combat elementLineClear).
  private sees=(m:{x:number;y:number;elevation:number})=>elementLineClear({...this.hero,elevation:this.hero.elevation+30},{...m,elevation:m.elevation+30},this.tile.obstacles);
@@ -102,7 +105,11 @@ export class RegionFieldEngine {
  private hit(m:any,damage:number,point:any,contactAt:number){m.hp=Math.max(0,m.hp-damage);const motion=this.hero.motion,element=motion?.kind==='attack'&&this.ertel?this.ertel:undefined;
   this.fx.push({id:++this.effectSerial,kind:'damage',room:this.room,born:this.elapsed,x:point.x,value:damage,target:'mob'+m.id,damageKind:motion?.kind??'attack',attackId:motion?.attackId,definitionId:motion?.definitionId,strike:0,contactAt,point,...(motion?.kind==='attack'?{contactRevision:this.heroKit.revision,part:'iai-edge'}:{}),...(element?{element}:{}),...(element&&!m.hp?{killElement:element}:{})});
   if(!m.hp)this.kill(m,element);}
- private kill(m:FieldMob,element?:string){m.state='death';m.until=this.elapsed;this.kills++;if(element)m.killElement=element;}
+ private kill(m:FieldMob,element?:string){
+  m.state='death';m.until=this.elapsed;this.kills++;if(element)m.killElement=element;
+  const potions=this.resources.potions;
+  if(this.kills%14===0)potions.health=Math.min(5,potions.health+1);
+ }
  private elementWorld(){return {targets:this.activeMobs(),obstacles:this.tile.obstacles,ground:(x:number,y:number)=>this.groundAt(x,y),
   emit:(f:any)=>this.fx.push({...f,id:++this.effectSerial,room:this.room}),
   damage:(m:any,damage:number,attackId:number,at:number,element:string,p:any)=>{m.hp=Math.max(0,m.hp-damage);const k=m.hp?undefined:killElementOf(element);this.fx.push({id:++this.effectSerial,kind:'damage',room:this.room,born:at,x:p.x,value:damage,target:'mob'+m.id,damageKind:'skill',element,attackId,definitionId:element,contactAt:at,point:{x:p.x,y:p.elevation,z:p.y},...(k?{killElement:k}:{})});if(!m.hp)this.kill(m,k);},
@@ -111,7 +118,8 @@ export class RegionFieldEngine {
  // ---- AUTO path ----
  // Where AUTO walks when no active mob is alive: along the current region's centerline, to a pending event mark (and stand
  // there), else to the region end (the exit / fork point; standing there while the gate is shut). null = stand.
- autoGoal():Pt|null{const h=this.hero,pts=this.chapter.corridors[this.route.region]?.points;if(!pts?.length)return null;
+ autoGoal():Pt|null{const h=this.hero,pts=this.chapter.corridors[this.route.region]?.points;
+  if(!pts?.length||this.route.region===this.chapter.def.hub||this.mobs.some(m=>m.species===CHAPTER_SPECIES.hillock&&m.state==='death'))return null;
   const s=project(pts,h).s,ev=pendingEvent(this.chapter,this.route);
   if(ev){if(Math.hypot(h.x-ev.at.x,h.y-ev.at.y)<=FIELD_RULES.arrive)return null;const es=project(pts,ev.at).s;return s+FIELD_RULES.lookahead>=es?{...ev.at}:pointAt(pts,s+FIELD_RULES.lookahead);}
   const end=polylineLength(pts),goal=s+FIELD_RULES.lookahead>=end?{...pts[pts.length-1]}:pointAt(pts,s+FIELD_RULES.lookahead);
@@ -141,25 +149,101 @@ export class RegionFieldEngine {
   else h.action='stay1';
  }
  private settle(m:any){settleLanding(this.hero,m.from,this.activeMobs() as any,this.tile.obstacles,this.bounds(),(x,y)=>this.groundAt(x,y),true);}
- // The plain slime rules (MountSundayEngine.step): chase beyond 65 cm, else hit the hero (35) every 1.4 s.
+ private hurtHero(damage:number){
+  const h=this.hero;if(h.motion?.kind==='dodge'||h.motion?.kind==='dash'||h.airHeight>=40)return;
+  h.hp=Math.max(0,h.hp-damage);if(h.hp===0)this.dead=true;
+ }
+ // Neighbours sharing an approach fan out along the hero's perimeter. Obstacles and body radii still own movement.
+ private approachMelee(m:FieldMob,dx:number,dy:number,d:number,reach:number,dt:number){
+  const nx=dx/d,ny=dy/d,boss=m.species===CHAPTER_SPECIES.hillock;
+  let side=0,speed=boss?76:83;
+  if(!boss){
+   for(const other of this.mobs){
+    if(other===m||other.dormant||other.hp<=0)continue;
+    const ox=m.x-other.x,oy=m.y-other.y,spacing=m.radius+other.radius+26,dist=Math.hypot(ox,oy);
+    if(dist>=spacing)continue;
+    const lateral=-ny*ox+nx*oy;
+    side+=(Math.abs(lateral)>.5?Math.sign(lateral):m.id<other.id?-1:1)*(1-dist/spacing);
+   }
+   // Close to the ring, clear the neighbour's flank before closing the last few centimetres.
+   side=clamp(side*(d<reach+80?1.5:.8),-.85,.85);
+   if(m.species===CHAPTER_SPECIES.sandSpitter){
+    const beat=(this.elapsed+(m.id%11)*.127)%1.08;
+    speed=148*clamp(beat/.10,0,1)*clamp((.86-beat)/.12,0,1);
+   }
+  }
+  const x=m.x,y=m.y,step=Math.min(speed*dt,Math.max(0,d-reach+12));
+  const length=Math.hypot(1,side);
+  this.moveMob(m,(nx-ny*side)*step/length,(ny+nx*side)*step/length);
+  if(side!==0&&m.x===x&&m.y===y)this.moveMob(m,nx*step,ny*step);
+  m.state=Math.hypot(m.x-x,m.y-y)>.015?'walk':'idle';
+ }
+ private playMelee(m:FieldMob,dt:number){
+  const attack=m.attack!,hit=m.hitAt!,a=FIELD_ATTACKS[attack],small=m.species!==CHAPTER_SPECIES.hillock;
+  const ax=m.aimX!,ay=m.aimY!;
+  if(small){
+   // Travel during the last part of the tell and the first part of recovery, clipped to this simulation step.
+   const overlap=(from:number,to:number)=>Math.max(0,Math.min(this.elapsed,to)-Math.max(this.elapsed-dt,from));
+   const stride=m.species===CHAPTER_SPECIES.sandSpitter?17:12;
+   const distance=Math.hypot(this.hero.x-m.x,this.hero.y-m.y);
+   const forward=Math.min(stride*overlap(hit-.20,hit)/.20,Math.max(0,distance-this.heroRadius-m.radius-2));
+   const back=stride*overlap(hit+.06,hit+.40)/.34;
+   this.moveMob(m,ax*(forward-back),ay*(forward-back));
+  }
+  if(m.state!=='windup'||this.elapsed<hit)return;
+  m.state='attack';
+  const dx=this.hero.x-m.x,dy=this.hero.y-m.y,d=Math.hypot(dx,dy);
+  if(d<=a.reach+this.heroRadius*.5&&(attack==='slam'||d<1||(ax*dx+ay*dy)/d>=.15))this.hurtHero(a.damage);
+ }
+ private stepMelee(m:FieldMob,dt:number,dx:number,dy:number,d:number){
+  if(m.attack&&m.until!==undefined&&this.elapsed<m.until){this.playMelee(m,dt);return;}
+  const boss=m.species===CHAPTER_SPECIES.hillock,drowned=m.species===CHAPTER_SPECIES.drowned;
+  const count=m.attackCount??0;
+  const sequence=boss?['punch','sweep','slam'] as const:drowned?['drownedSweep','drownedSlam'] as const:['claw'] as const;
+  const attack:FieldAttack=sequence[count%sequence.length];
+  const clip=boss?(attack==='slam'?6:attack==='sweep'?10:4+(count%2)):drowned?(attack==='drownedSlam'?4:3):3+count%3;
+  const a=!boss&&!drowned&&clip===5?DOUBLE_PINCH:FIELD_ATTACKS[attack];
+  const targetAngle=d>.001?Math.atan2(dy,dx):m.heading??(m.facing<0?Math.PI:0);
+  if(boss){
+   let heading=m.heading??targetAngle;
+   const error=Math.atan2(Math.sin(targetAngle-heading),Math.cos(targetAngle-heading));
+   heading+=clamp(error,-Math.PI*.5*dt,Math.PI*.5*dt);m.heading=heading;
+   if(m.drawStart!==undefined&&this.elapsed<m.drawStart+HILLOCK_DRAW_SECONDS){m.state='draw';return;}
+  }
+  m.facing=dx<0?-1:1;
+  // A final clipped step can end a fraction of a millimetre outside the approach ring.
+  if(d>a.reach-12+.01){this.approachMelee(m,dx,dy,d,a.reach,dt);return;}
+  m.state='idle';
+  if(this.elapsed<m.nextAttack||(boss&&Math.cos(targetAngle-m.heading!)<.998))return;
+  const aim=boss?m.heading!:targetAngle;
+  m.attack=attack;m.attackClip=clip;m.clipHit=a.clipHit;m.attackCount=count+1;
+  m.attackStart=this.elapsed;m.hitAt=this.elapsed+a.hit;m.until=this.elapsed+a.duration;m.nextAttack=m.until+.30;
+  m.aimX=Math.cos(aim);m.aimY=Math.sin(aim);m.state='windup';
+  if(boss&&attack!=='punch'){
+   m.warningRadius=a.reach+this.heroRadius*.5;
+   m.warningHalfAngle=attack==='slam'?180:Math.acos(.15)*180/Math.PI;
+  }
+ }
  private stepMobs(dt:number){const h=this.hero;
   for(const m of this.mobs){if(m.dormant||m.hp<=0||(m.frozenUntil??-1)>this.elapsed+1e-9)continue;const dx=h.x-m.x,dy=h.y-m.y,d=Math.hypot(dx,dy);
+   if(m.species!==CHAPTER_SPECIES.slime){this.stepMelee(m,dt,dx,dy,d);m.elevation=this.groundAt(m.x,m.y);continue;}
    if(d>65){this.moveMob(m,dx/d*MOUNT_RULES.slimeSpeed*dt,dy/d*MOUNT_RULES.slimeSpeed*dt);m.state='walk';}
-   else{m.state='attack';if(this.elapsed>=m.nextAttack){m.nextAttack=this.elapsed+1.4;if(h.motion?.kind!=='dodge'&&h.airHeight<40){h.hp=Math.max(0,h.hp-35);if(!h.hp)this.dead=true;}}}
+   else{m.state='attack';if(this.elapsed>=m.nextAttack){m.nextAttack=this.elapsed+1.4;this.hurtHero(12);}}
    m.facing=dx<0?-1:1;m.elevation=this.groundAt(m.x,m.y);}}
  private separate(){const list=this.mobs;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];if(a.hp<=0||b.hp<=0||a.dormant||b.dormant)continue;
   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),r=a.radius+b.radius;if(d>=r)continue;const nx=d>.001?dx/d:(a.id<b.id?1:-1),ny=d>.001?dy/d:0,push=Math.min(4,(r-d)*.5);
   this.moveMob(a,-nx*push,-ny*push);this.moveMob(b,nx*push,ny*push);}}
 
  step(dt:number,input:UnityInput){
+  if(input.auto&&this.hero.hp>0&&this.hero.hp<this.hero.maxHP*.42)this.command({...input,potion:'health'});
   this.elapsed+=dt;this.stepHero(dt,input);this.hero.elevation=this.groundAt(this.hero.x,this.hero.y);this.stepMobs(dt);
   this.elemental.step(this.elapsed,dt,this.elementWorld());this.separate();for(const m of this.mobs)if(m.hp>0)m.elevation=this.groundAt(m.x,m.y);
   this.route.flaskBonus+=stepRegionPacks(this.chapter,this.route,this.hero,this.mobs,dt,this.elapsed);
-  this.mobs=this.mobs.filter(m=>m.hp>0||this.elapsed-(m.until??this.elapsed)<.6);this.fx=this.fx.filter(f=>this.elapsed-f.born<1.5).slice(-48);
+  this.mobs=this.mobs.filter(m=>m.hp>0||this.elapsed-(m.until??this.elapsed)<(m.species===CHAPTER_SPECIES.hillock?HILLOCK_DEATH_SECONDS:.6));this.fx=this.fx.filter(f=>this.elapsed-f.born<1.5).slice(-48);
   this.cooldowns=this.cooldowns.map(v=>Math.max(0,v-dt));for(const k of ['health','mana'] as const)this.resources.potionCooldowns[k]=Math.max(0,this.resources.potionCooldowns[k]-dt);
  }
  // Snapshot parts the run engine puts in its view.
- view(){const h=this.hero;return {hero:JSON.parse(JSON.stringify(h)),mobs:this.mobs.map(m=>({...m})),fx:this.fx.map(f=>({...f})),
+ view(){const h=this.hero;return {...(this.hitboxReview?{hitboxReview:this.hitboxReview}:{}),hero:JSON.parse(JSON.stringify(h)),mobs:this.mobs.map(m=>({...m})),fx:this.fx.map(f=>({...f})),
   elementalProjectiles:this.elemental.view(this.elapsed),resources:JSON.parse(JSON.stringify(this.resources)),cooldowns:[...this.cooldowns],cooldownTotals:[...this.cooldownTotals],
   jumpReady:this.elapsed>=this.nextDodge,dodgeReady:this.elapsed>=this.nextDodge,slideReady:this.elapsed>=this.nextDodge,...this.dashCooldown.view(this.elapsed,!this.hold),
   movementSpeed:this.heroKit.runSpeed??this.traversal?.run??MOUNT_RULES.speed,...this.ertelView()};}

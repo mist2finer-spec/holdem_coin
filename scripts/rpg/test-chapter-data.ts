@@ -9,16 +9,20 @@ import natureMap from '../../src/lib/generated/unity-nature-map.json';
 const copy=():ChapterDef=>JSON.parse(JSON.stringify(CHAPTER1_DEF));
 const A=()=>CHAPTER1_DEF.tiles.find(t=>t.id==='A')!;
 
-test('1a: chapter1.json is the A step: 13 regions, A built with 5 regions, fork A, 7 packs, 1 event; B/C graph only',()=>{
+test('chapter 1 contains four playable tiles, both branch events and the single boss pack',()=>{
  const d=CHAPTER1_DEF;assert.equal(d.id,'windward_field');assert.equal(d.regions.length,13);assert.equal(d.edges.length,16);
- assert.deepEqual(d.tiles.map(t=>[t.id,t.status]),[['A','built'],['B','planned'],['C','planned'],['hub','planned']]);
+ assert.deepEqual(d.tiles.map(t=>[t.id,t.status]),[['A','built'],['B','built'],['C','built'],['hub','built']]);
  assert.deepEqual(d.regions.filter(r=>r.tile==='A').map(r=>r.id),['ridge','a1','a2','a3','joinA']);
- assert.deepEqual(d.packs.map(p=>p.id),['P1','P2','P4','P3','P3b','P5','P6']);assert.deepEqual(d.events.map(e=>[e.id,e.region,e.seconds]),[['a2-brace','a2',12]]);
+ const aPacks=d.packs.filter(p=>d.regions.find(r=>r.id===p.region)!.tile==='A');
+ assert.equal(d.packs.length,18);assert.deepEqual(aPacks.map(p=>p.id),['P1','P2','P4','P3','P3b','P5','P6']);
+ assert.deepEqual(d.events.map(e=>[e.id,e.region,e.seconds]),[['a2-brace','a2',12],['b2-bridge','b2',14]]);
+ assert.equal(d.packs.find(p=>p.region==='boss')!.members.length,1);
  assert.deepEqual(d.forks.find(f=>f.id==='A')!.choices,['a1','a2','a3']);
  // pack order inside a region follows its path: P1 -> P2, P3 -> event -> P3b (packs.json "직전 무리·사건을 정리한 진행선 위")
- assert.deepEqual(d.packs.map(p=>[p.id,p.after]),[['P1',[]],['P2',['P1']],['P4',[]],['P3',[]],['P3b',['a2-brace']],['P5',[]],['P6',[]]]);
+ assert.deepEqual(aPacks.map(p=>[p.id,p.after]),[['P1',[]],['P2',['P1']],['P4',[]],['P3',[]],['P3b',['a2-brace']],['P5',[]],['P6',[]]]);
+ assert.deepEqual(d.packs.find(p=>p.id==='b2-Q4')!.after,['b2-bridge']);assert.deepEqual(d.events[1].after,['b2-Q3']);
  assert.deepEqual(d.events[0].after,['P3']);
- assert.equal(d.packs.reduce((n,p)=>n+p.members.length,0),9+10+8+10+9+9+12);
+ assert.equal(aPacks.reduce((n,p)=>n+p.members.length,0),9+10+8+10+9+9+12);
  // alignment slots exist and are empty
  assert(d.regions.every(r=>r.alignmentSlot===null)&&d.branchRules.every(b=>b.alignmentSlot===null));
  // a branch region's reward is computed from the fork (not copied numbers)
@@ -36,7 +40,7 @@ test('1a: metres -> kernel cm in one place (x = world X x 100, y = 5000 + world 
  assert(Object.isFrozen(c)&&Object.isFrozen(c.packs.P1.members[0].approach)&&Object.isFrozen(c.tiles.A.terrain!.heights));
  assert(!Object.isFrozen(natureMap.heights),'the shared terrain JSON is copied, not frozen');
  // the source trunks plus the chapter props of A (map collision plan 2: 8 circles + 5 fence rails as circle chains)
- assert.equal(c.tiles.A.obstacles.length,natureMap.obstacles.length+A().props.length);assert.equal(c.tiles.B.built,false);
+ assert.equal(c.tiles.A.obstacles.length,natureMap.obstacles.length+A().props.length);assert.equal(c.tiles.B.built,true);
  // the kernel ground is the boss engine's grid: (0,0) of the tile is the grid's first sample
  assert.equal(tileGround(c.tiles.A,c.tiles.A.markers.S.x,c.tiles.A.markers.S.y),tileGround(c.tiles.A,(o[0]+39)*100,CHAPTER_LANE_Y+(o[1]+53)*100));
 });
@@ -146,7 +150,11 @@ test('1c: every region exit, the event clock and the mob bodies follow data.json
   if(to===d.hub){assert.equal(out.kind,'hub');continue;}
   assert.equal(out.marker,e.marker_id,r.id);assert.equal(out.radius_m,e.radius_m,r.id);
   const tile=d.tiles.find(t=>t.id===d.regions.find(x=>x.id===r.id)!.tile)!;
-  if(tile.markers.length)assert.deepEqual(tile.markers.find(m=>m.id===e.marker_id)!.xz_m,e.position_xz_m,r.id+' exit marker = position');}
+  if(tile.id==='C'){
+   const region=d.regions.find(x=>x.id===r.id)!;
+   const points=region.via.map(id=>tile.markers.find(m=>m.id===id)!.xz_m);
+   assert(points.every(p=>p[1]===20));assert(Math.abs(points.at(-1)![0]-points[0][0]-r.centerline_m)<.01);
+  }else assert.deepEqual(tile.markers.find(m=>m.id===e.marker_id)!.xz_m,e.position_xz_m,r.id+' exit marker = position');}
  assert.deepEqual(d.forks.find(f=>f.id==='A')!.at,'F');assert.deepEqual(A().markers.find(m=>m.id==='F')!.xz_m,[62,32]);
  const ev=design.event_clock.events.find((e:any)=>e.marker_id==='E'),E=d.events[0];
  assert.equal(design.event_clock.mode,'latch_on_first_entry');assert.equal(E.clock,'started');assert.equal(E.radius_m,design.event_clock.trigger_radius_m);
@@ -182,7 +190,7 @@ test('2안: tile_props.A -> chapter1.json: props (fence rails as circle chains),
 // ---- visible walk boundary (#4, data.json tile_props.A.boundary, level_A_v2/BOUNDARY_A_KO.md) ----
 // Boundary fill (2026-11-30, BRIEF_COMBO6_BOUNDARY_KO.md 2부): level_A_v2/boundary_fill_A.json adds FILL placements (ids bf-NNN) after the
 // design's 246, every one a kernel circle (all are 0.4 m or taller): A obstacles 297 -> 297 + FILL.
-const FILL=CHAPTER1_DEF.tiles.find(t=>t.id==='A')!.dressing!.boundary.filter(b=>b.id.startsWith('bf-')).length;
+const FILL=CHAPTER1_DEF.tiles.find(t=>t.id==='A')!.dressing!.boundary!.filter(b=>b.id.startsWith('bf-')).length;
 test('경계: 246 design + the fill placements reach the dressing; the kernel ones are circles at the pivot (A obstacles 265 -> 297 + fill)',()=>{
  const a=A(),c=chapterOne(),d=c.tiles.A.dressing!;
  assert.equal(d.boundary.length,246+FILL);assert.equal(new Set(d.boundary.map(b=>b.id)).size,246+FILL);

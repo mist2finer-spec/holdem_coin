@@ -17,6 +17,7 @@ namespace IslandGame {
    var go=new GameObject("Island perf log"){hideFlags=HideFlags.HideInHierarchy};DontDestroyOnLoad(go);go.AddComponent<IslandPerfLog>();
   }
   readonly StringBuilder line=new StringBuilder(256);
+  Battle3DView chapterView;BattleCameraController chapterRig;BattleForegroundOcclusion chapterOcclusion;
   RpgSession session;double windowStart,lastArrival,maxGap,maxAge,lastDropped,nextLookup;object lastState;
   int frames,arrivals,capFrames,lastGc=-1;float maxFrame;long lastSteps=-1;
   void Update(){
@@ -57,8 +58,23 @@ namespace IslandGame {
     // 2 s window, hold = samples A waits after a level change before its next step down (120 = 2 s .. 1800 = 30 s).
     line.Append(" rule=").Append(budget.Rule==IslandBudgetRule.Old?"old":"A").Append(" win=").Append(budget.Policy.WindowOvers).Append(" hold=").Append(budget.Policy.HoldSamples);}
    else line.Append(" pin=- over=- under=- main=- wait=- render=- gpu=- load=- rule=- win=- hold=-");
+   if(local&&(bool?)session.State?["chapterRun"]==true)AppendChapterFrame();
    Debug.LogFormat(LogType.Log,LogOption.NoStacktrace,null,"{0}",line.ToString());
    lastGc=gc;windowStart=now;frames=0;maxFrame=0;arrivals=0;maxGap=0;maxAge=0;capFrames=0;
+  }
+  // Once per development log sample, record the actual draw camera and projected hero for device captures.
+  void AppendChapterFrame(){
+   if(!chapterView)chapterView=FindFirstObjectByType<Battle3DView>();
+   if(!chapterView||chapterView.Chapter==null||!chapterView.HeroTarget)return;
+   if(!chapterRig){chapterRig=chapterView.GetComponent<NativeBattle>().CameraRig;if(chapterRig)chapterOcclusion=chapterRig.GetComponent<BattleForegroundOcclusion>();}
+   if(!chapterRig||!chapterRig.view)return;
+   var camera=chapterRig.view;var foot=chapterView.HeroTarget.position;var head=foot+Vector3.up*chapterView.HeroHeight;
+   line.Append(" tile=").Append(chapterView.Chapter.Map.Tile).Append(" region=").Append((string)session.State["region"]?["id"])
+    .Append(" shot=").Append(chapterView.Chapter.Shot).Append(" eye=").Append(camera.transform.position.ToString("F3"))
+    .Append(" angles=").Append(camera.transform.eulerAngles.ToString("F2")).Append(" distance=").Append(chapterRig.CurrentDistance.ToString("F3"))
+    .Append(" fov=").Append(camera.fieldOfView.ToString("F3")).Append(" hero=").Append(foot.ToString("F3"))
+    .Append(" feetVP=").Append(camera.WorldToViewportPoint(foot).ToString("F4")).Append(" headVP=").Append(camera.WorldToViewportPoint(head).ToString("F4"))
+    .Append(" faded=").Append(chapterOcclusion?chapterOcclusion.FadedProps:0);
   }
  }
 }

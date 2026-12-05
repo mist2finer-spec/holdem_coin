@@ -7,6 +7,7 @@ namespace IslandGame {
  // Visual adapter only. The existing server, presentation clock and HUD own gameplay/time.
  public sealed class Battle3DView : MonoBehaviour {
   sealed class Actor {
+   public ChapterCreature creature;
    public GameObject root, model;public Transform presentationRoot,weapon;public RuntimeAnimationPlayer animation;
    public SkinnedMeshRenderer skin,occlusionSkin;
    public BattleGroundingProfile.Model grounding;
@@ -77,7 +78,12 @@ namespace IslandGame {
   CombatHitFeel hitFeel;public CombatHitFeel HitFeel=>hitFeel; // skill-vfx-hitfeel-20261129: mob hit / kill display (normal zones)
   FieldFeel feel;public FieldFeel Feel=>feel; // U1 2026-11-30: hero dust / sheath bob / real shadow switch (FieldFeel)
   // chapter1 1c: a chapter tile world (map chapterTile) uses ChapterFieldView instead of the boss arena / mount-zone stream; null otherwise.
-  ChapterFieldView chapter;public ChapterFieldView Chapter=>chapter;public bool ChapterTileReady(string tile)=>chapter!=null&&HeroTarget&&chapter.TileReady(tile,HeroTarget.position);
+  ChapterFieldView chapter;public ChapterFieldView Chapter=>chapter;
+  Material chapterSlimePaint;
+  public bool ChapterTileReady(string tile){
+   var hero=HeroTarget;if(chapter==null||!hero)return false;
+   chapter.Tile.Follow(hero);return chapter.TileReady(tile,hero.position);
+  }
   // ertel-electric-20261123 (ElectricErtelVfx): ertel sword charge / slash / hit / aura, the strike as Electric_StormSkill, ball and arc mines.
   // MobBurn: set by NativeBattle before a mob Draw (as MobDepth): the mob is dead with killElement "electric". Its visual then burns
   // (MobBurnSeconds) instead of the death squash and stays alive and active until the burn ends (ShowOnly keeps it).
@@ -154,6 +160,7 @@ namespace IslandGame {
    var fill=new GameObject("Battle 3D · cool fill");fill.transform.SetParent(root,false);fill.transform.rotation=Quaternion.Euler(35,150,0);var fl=fill.AddComponent<Light>();fl.type=LightType.Directional;fl.color=new Color(.58f,.75f,.84f);fl.intensity=.35f;fl.cullingMask=1<<30;
    var environmentAssets=Resources.Load<NatureEnvironmentAssets>("NatureEnvironmentAssets");
    mountMode=(bool?)map?["mountSunday"]==true;zoneTenArena=(bool?)map?["zoneTenArena"]==true;bool authoredMap=(bool?)map?["unityBossMode"]==true;chapter=ChapterFieldView.For(root,map);
+   chapterSlimePaint=chapter==null?null:Resources.Load<Material>("Chapter1Look/ToneB/B-Slime");
    if(chapter!=null)authored=chapter.BuildTile();else if(authoredMap&&!mountMode&&!zoneTenArena){var scenery=new GameObject("Authored Nature Free map");scenery.transform.SetParent(root,false);authored=scenery.AddComponent<NatureAuthoredEnvironment>();authored.Initialize();}
    if(!authoredMap&&environmentAssets)Stream=new NatureEnvironmentStream(root,map,environmentAssets);
    if(Stream==null&&!authoredMap){
@@ -176,7 +183,7 @@ namespace IslandGame {
    if((bool?)map?["unityBossMode"]==true&&bossAssets&&!mountMode&&chapter==null)bossView=new UnityBossPresentation(root,bossAssets,map);
    
    IslandFrameBudget.Current.BindScenery(null);
-   diorama=GetComponent<BattleDioramaLook>()??gameObject.AddComponent<BattleDioramaLook>();diorama.Initialize(world,camera);chapter?.Configure(camera.GetComponentInParent<BattleCameraController>());if(mountMode||zoneTenArena){var rig=camera.GetComponentInParent<BattleCameraController>();rig.side=new BattleCameraController.Preset(10,0,20,24,new Vector3(0,2,0));rig.quarter=zoneTenArena?(KitBoss?KitBossQuarter:new BattleCameraController.Preset(38,25,38,19,new Vector3(0,2.2f,.6f))):new BattleCameraController.Preset(40,35,35,17,new Vector3(0,1.2f,1.8f));rig.heroCentricBoss=zoneTenArena&&KitBoss;rig.fixedQuarterDistance=zoneTenArena&&KitBoss?KitBossQuarter.distance:0;rig.lookAheadDistanceX=1.6f;rig.maxVelocityLookAhead=.7f;rig.velocityLookAheadMultiplier=.10f;rig.playerEdgePadding=1.2f;rig.lookAheadAccelSmoothTime=.08f;rig.verticalSmoothTime=.10f;rig.GetComponent<BattleForegroundOcclusion>().protectSideView=true;if(!TutorialStageMap.IsActive(map))MountZoneStream.Ensure().Bind(camera,null,(int?)map["zone"]??0);}if(authored){authored.VisualChunkCreated+=OnVisualBranch;authored.VisualChunkRemoving+=OnVisualRemoving;}
+   diorama=GetComponent<BattleDioramaLook>()??gameObject.AddComponent<BattleDioramaLook>();diorama.Initialize(world,camera);chapter?.Configure(camera.GetComponentInParent<BattleCameraController>(),diorama);if(mountMode||zoneTenArena){var rig=camera.GetComponentInParent<BattleCameraController>();rig.side=new BattleCameraController.Preset(10,0,20,24,new Vector3(0,2,0));rig.quarter=zoneTenArena?(KitBoss?KitBossQuarter:new BattleCameraController.Preset(38,25,38,19,new Vector3(0,2.2f,.6f))):new BattleCameraController.Preset(40,35,35,17,new Vector3(0,1.2f,1.8f));rig.heroCentricBoss=zoneTenArena&&KitBoss;rig.fixedQuarterDistance=zoneTenArena&&KitBoss?KitBossQuarter.distance:0;rig.lookAheadDistanceX=1.6f;rig.maxVelocityLookAhead=.7f;rig.velocityLookAheadMultiplier=.10f;rig.playerEdgePadding=1.2f;rig.lookAheadAccelSmoothTime=.08f;rig.verticalSmoothTime=.10f;rig.GetComponent<BattleForegroundOcclusion>().protectSideView=true;if(!TutorialStageMap.IsActive(map))MountZoneStream.Ensure().Bind(camera,null,(int?)map["zone"]??0);}if(authored){authored.VisualChunkCreated+=OnVisualBranch;authored.VisualChunkRemoving+=OnVisualRemoving;}
   }
   void OnVisualBranch(Transform branch){if(diorama)diorama.ApplyBranch(branch);}
   void OnVisualRemoving(Transform branch){if(diorama)diorama.ForgetBranch(branch);}
@@ -202,7 +209,8 @@ namespace IslandGame {
    if(profile!=null)skin.localBounds=profile.Bounds;
    var a=new Actor{root=root,model=model,presentationRoot=visual.transform,skin=skin,animation=animation,grounding=profile,phase=Phase(id),scale=(hero?set.heroHeight:assets.slimeHeight*(mountMode||chapter!=null?.5f:1f))/height,set=set,kit=kit};CreatedModels++;
    foreach(var renderer in model.GetComponentsInChildren<Renderer>()){
-    if(!(kit&&set.keepModelMaterials))renderer.sharedMaterial=hero?set.heroMaterial:assets.slimeMaterial;
+    if(hero){if(!(kit&&set.keepModelMaterials))renderer.sharedMaterial=set.heroMaterial;}
+    else renderer.sharedMaterial=chapterSlimePaint?chapterSlimePaint:assets.slimeMaterial;
     renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;renderer.receiveShadows=true;
    }
    skin.updateWhenOffscreen=false;
@@ -279,8 +287,33 @@ namespace IslandGame {
   public bool ShouldPresent(float coreX)=>!battleCamera||chapter!=null||Mathf.Abs(coreX/100-battleCamera.transform.position.x)<14;
   public void BeginFrame(float heroX){if(authored)authored.Tick(new Vector3(heroX/100,0,HeroDepth),battleCamera);if(Stream!=null){var rig=battleCamera.GetComponentInParent<BattleCameraController>();Stream.ConfigureGround(rig&&rig.Mode!=ViewMode.Side25D?32:4,24,12);Stream.Tick(rig?rig.FocusWorldX:heroX/100,IslandFrameBudget.Current,rig?rig.VisibleGroundHalfWidth:6);}if(!battleCamera)return;GeometryUtility.CalculateFrustumPlanes(battleCamera,frustum);hasFrustum=true;}
   public float HeroRequestedSpeed;readonly HeroGait gait=new HeroGait();
+  public void DrawChapterCreature(string id,int species,JToken mob,Vector3 position,float now,float advance,float visualTime){
+   if(actors.TryGetValue(id,out var actor)&&(actor.creature==null||actor.creature.Species!=species)){
+    ForgetActor(id,actor);actor=null;
+   }
+   if(actor==null){
+    var root=new GameObject(id+" · "+(species==ChapterCreature.Hillock?"Hillock":species==ChapterCreature.Drowned?"Drowned":"Sand Spitter"));
+    root.layer=ChapterBoundaryProps.SceneryLayer;root.transform.SetParent(world,false);
+    var pivot=new GameObject("Hit reaction");pivot.transform.SetParent(root.transform,false);
+    var creature=new ChapterCreature(species,pivot.transform,Phase(id));
+    actor=new Actor{root=root,presentationRoot=pivot.transform,model=creature.Model,animation=creature.Animation,creature=creature};
+    actors[id]=actor;CreatedModels++;
+   }
+   actor.root.transform.position=position;
+   bool alive=NativeCombatPresentation.N(mob["hp"])>0;
+   actor.creature.Draw(actor.root.transform,HeroTarget,mob,visualTime,advance);
+   if(species==ChapterCreature.Hillock)chapter?.DrawHillockWarning(mob,position,visualTime);
+   if(alive||species!=ChapterCreature.Hillock)hitFeel?.Present(id,actor.presentationRoot,actor.model.transform,null,visualTime);
+   else actor.presentationRoot.localPosition=Vector3.zero;
+  }
+  void ForgetActor(string id,Actor actor){
+   actors.Remove(id);
+   if(diorama)diorama.ForgetBranch(actor.root.transform);
+   actor.animation?.Dispose();actor.root.SetActive(false);Destroy(actor.root);
+  }
   public float Draw(string id,string action,float x,float elevation,float facing,string serial,float age,float duration,float hitAt,string kind,float advance,float visualTime){
    bool hero=id=="hero";Actor a;
+   if(actors.TryGetValue(id,out a)&&a.creature!=null)ForgetActor(id,a);
    // A snapshot without heroKit (server path without the kit, or the boss with bossHero legacy) shows the original hero: swap the kit model, and back.
    if(hero&&actors.TryGetValue(id,out a)&&a.set!=HeroSet){actors.Remove(id);if(diorama)diorama.ForgetBranch(a.root.transform);a.animation?.Dispose();Destroy(a.root);}
    if(!actors.TryGetValue(id,out a))a=Create(id,hero);if(a==null)return 0;
@@ -400,7 +433,9 @@ namespace IslandGame {
   public int BurningMobs{get{int n=0;foreach(var a in actors.Values)if(a.burn!=null&&!a.burn.Finished)n++;return n;}}
   public void ShowOnly(HashSet<string> shown){
    retired.Clear();foreach(var pair in actors){if(shown.Contains(pair.Key)){if(!pair.Value.root.activeSelf)pair.Value.root.SetActive(true);continue;}if(pair.Key=="hero"){pair.Value.root.SetActive(false);continue;}if(pair.Value.burn!=null&&!pair.Value.burn.Finished||hitFeel!=null&&hitFeel.Dying(pair.Key))continue;retired.Add(pair.Key);}
-   foreach(var id in retired){var a=actors[id];actors.Remove(id);a.root.SetActive(false);if(slimePool.Count<MaximumPooledSlimes)slimePool.Push(a);else {if(diorama)diorama.ForgetBranch(a.root.transform);a.animation.Dispose();Destroy(a.root);}}
+   foreach(var id in retired){var a=actors[id];
+    if(a.creature!=null||slimePool.Count>=MaximumPooledSlimes){ForgetActor(id,a);continue;}
+    actors.Remove(id);a.root.SetActive(false);slimePool.Push(a);}
   }
   public void Follow(Camera camera,float x,float elevation,float delta){
    if(diorama)diorama.Tick(Planar?BossTarget:null);

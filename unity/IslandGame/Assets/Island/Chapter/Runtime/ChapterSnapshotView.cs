@@ -88,6 +88,7 @@ namespace IslandGame {
      return running?"사건 버티기 · 남은 "+seconds+"초":"표식으로 가서 버티기 · "+seconds+"초";
     case "fork":return auto?"갈림 · AUTO가 길을 고릅니다":"갈림 · 갈 길을 고르세요";
     case "exit":return "출구로";
+    case "shelter":return "1장 완주 · 버드나루 마을";
     case "complete":return status=="dead"?"전투 불능":ChapterSnapshotView.Tile(state)+" 시험 완주";
     default:return k??"";
    }

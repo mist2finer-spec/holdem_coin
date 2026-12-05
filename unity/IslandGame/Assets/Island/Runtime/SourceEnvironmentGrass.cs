@@ -10,7 +10,22 @@ namespace IslandGame {
   sealed class Batch{public int lod,count;public Matrix4x4[] matrices=new Matrix4x4[1023];public Vector4[] roots=new Vector4[1023],tips=new Vector4[1023];public float[] seeds=new float[1023];public MaterialPropertyBlock props=new MaterialPropertyBlock();}
   readonly Plane[] planes=new Plane[6];readonly Vector4[] contacts=new Vector4[4];readonly Vector3[] trail=new Vector3[3];readonly float[] trailTime={-100,-100,-100};int cursor;float next,nextTrail;Vector3 previousHero;
   static readonly int Wind=Shader.PropertyToID("_StudyWind"),Contact=Shader.PropertyToID("_StudyInteractor");
-  public void Initialize(SourceEnvironmentAssets data,TextAsset positions,Camera camera,Transform target){assets=data;view=camera;hero=target;if(cells.Count>0||!positions)return;using(var r=new BinaryReader(new MemoryStream(positions.bytes))){SourceCount=r.ReadInt32();for(int i=0;i<SourceCount;i++){var p=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());var key=new Vector2Int(Mathf.FloorToInt(p.x/4),Mathf.FloorToInt(p.z/4));if(!cells.TryGetValue(key,out var c)){c=new Cell{bounds=new Bounds(p,Vector3.one*2)};cells.Add(key,c);}c.points.Add(p);c.bounds.Encapsulate(p+Vector3.up);}}}
+  public void Initialize(SourceEnvironmentAssets data,TextAsset positions,Camera camera,Transform target){
+   assets=data;view=camera;hero=target;if(cells.Count>0||!positions)return;
+   using(var reader=new BinaryReader(new MemoryStream(positions.bytes))){
+    int count=reader.ReadInt32();
+    for(int i=0;i<count;i++)Add(new Vector3(reader.ReadSingle(),reader.ReadSingle(),reader.ReadSingle()));
+   }
+  }
+  public void InitializeMeadow(SourceEnvironmentAssets data,IEnumerable<Vector3> positions,Camera camera){
+   assets=data;view=camera;if(cells.Count>0)return;
+   foreach(var point in positions)Add(point);
+  }
+  void Add(Vector3 point){
+   var key=new Vector2Int(Mathf.FloorToInt(point.x/4),Mathf.FloorToInt(point.z/4));
+   if(!cells.TryGetValue(key,out var cell)){cell=new Cell{bounds=new Bounds(point,Vector3.one*2)};cells.Add(key,cell);}
+   cell.points.Add(point);cell.bounds.Encapsulate(point+Vector3.up);SourceCount++;
+  }
   // Points removed by a ground mask, kept with their cell so Restore puts them back (review before/after).
   readonly List<KeyValuePair<Cell,Vector3>> hidden=new List<KeyValuePair<Cell,Vector3>>();public int HiddenCount=>hidden.Count;
   public int Hide(IGrassMask mask){

@@ -24,13 +24,24 @@ namespace IslandGame {
   public Material Faded(Material source){
    if(!source||!shader)return source;
    if(copies.TryGetValue(source,out var known))return known;
-   var m=leaf&&leafTwin&&source.shader==leaf?LeafTwin(source):LitCopy(source);
+   Shader twin=leaf&&source.shader==leaf?leafTwin:null;
+   if(!twin){
+    string authored=source.GetTag("IslandOccluderTwin",false);
+    if(authored.Length>0)twin=Shader.Find(authored);
+   }
+   var m=twin?ShaderTwin(source,twin):LitCopy(source);
    m.SetFloat(AlphaId,OccluderFadeTiming.Alpha);
    copies.Add(source,m);return m;
   }
-  Material LeafTwin(Material source){
+  Material ShaderTwin(Material source,Shader twin){
    var m=new Material(source){name=source.name+" · occluder fade",enableInstancing=true};
-   m.shader=leafTwin;m.renderQueue=-1;
+   m.shader=twin;m.renderQueue=-1;
+   // The town twin reuses its solid forward pass with transparent render states.
+   if(twin!=leafTwin&&m.HasProperty("_WriteDepth")&&m.HasProperty("_SrcBlend")&&m.HasProperty("_DstBlend")){
+    m.SetFloat("_WriteDepth",0);
+    m.SetFloat("_SrcBlend",(float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+    m.SetFloat("_DstBlend",(float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+   }
    return m;
   }
   Material LitCopy(Material source){

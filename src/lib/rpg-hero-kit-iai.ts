@@ -11,6 +11,13 @@ const F=(n:number)=>n/60;// one 60 fps frame of the trial clip
 const ENTRY=.12;// trial readyIn: relaxed idle -> hand on the hilt, then row 1
 
 export type IaiContactSpec={reach:[number,number];height:[number,number];sweep:[number,number];width:number};
+export type HitboxReviewMode = 'line' | 'sector' | 'long-sector';
+export function isHitboxReviewMode(mode:unknown):mode is HitboxReviewMode {
+ return mode==='line'||mode==='sector'||mode==='long-sector';
+}
+function reviewSpec(base:IaiContactSpec,mode?:HitboxReviewMode):IaiContactSpec {
+ return mode==='long-sector'?{...base,reach:[base.reach[0],base.reach[1]*1.2]}:base;
+}
 // ease: out = u(2-u) (decelerating, the default), linear = u, smooth = u*u*(3-2u), in = u*u (accelerating, row 4).
 export type IaiAdvance={from:number;to:number;cm:number;ease?:'out'|'linear'|'smooth'|'in'};
 // K6: speed of each part of a row / the recover (1 = the trial clip clock, 1.5 = that part takes 1/1.5 of the time).
@@ -180,6 +187,7 @@ export interface IaiHost{hero:any;mobs:any[];elapsed:number;planar:boolean;heroR
  clear(mob:any):boolean;command(input:any):boolean;skillReady(slot:number):boolean;
  // K6: the engine's tempo stage override (boot / command); undefined = kit.switches.tempo.
  tempo?:number;
+ hitboxReview?:HitboxReviewMode;
  // Only when the engine's boot switch `autoSkills` is on: the AUTO skill pick (leftmost ready slot with a target), -1 = none.
  autoSkill?():number}
 
@@ -192,12 +200,21 @@ function advanceAt(list:ReadonlyArray<IaiAdvance>,t:number){let s=0;for(const a 
 // floor: the kit's switches.heightFloor (see there); the default is the kit's.
 // dir (planar boss arena only): the row's ground direction. The same fan is turned to it; the lateral axis follows the lane
 // mirror rule (facing -1 keeps +y as +y), so dir (+-1, 0) gives the lane numbers. No dir = the lane formula as before.
-export function iaiContact(c:IaiContactSpec,u:number,hero:{x:number;y:number;facing:number;elevation:number;airHeight:number;dir?:{x:number;y:number}},target:{x:number;y:number;elevation:number;radius:number;bodyHeight?:number},floor:number|null=PINK_IAI.switches.heightFloor){
+export function iaiContact(c:IaiContactSpec,u:number,hero:{x:number;y:number;facing:number;elevation:number;airHeight:number;dir?:{x:number;y:number}},target:{x:number;y:number;elevation:number;radius:number;bodyHeight?:number},floor:number|null=PINK_IAI.switches.heightFloor,filled=false){
  const lo=target.elevation-hero.elevation-hero.airHeight,hi=lo+(target.bodyHeight??62),h0=floor===null?c.height[0]:Math.min(c.height[0],floor);
  if(hi<h0||lo>c.height[1])return null;
- const a=(c.sweep[0]+(c.sweep[1]-c.sweep[0])*clamp01(u))*Math.PI/180,f=hero.dir;let ux=Math.cos(a)*hero.facing,uy=Math.sin(a);
+ const dx=target.x-hero.x,dy=target.y-hero.y,f=hero.dir;
+ let a=(c.sweep[0]+(c.sweep[1]-c.sweep[0])*clamp01(u))*Math.PI/180;
+ if(filled){
+  // The nearest sector point can lie on either arc, either radial side, or a corner.
+  const fx=f?.x??hero.facing,fy=f?.y??0,mirror=fx>=0?1:-1;
+  const bearing=Math.atan2((-dx*fy+dy*fx)*mirror,dx*fx+dy*fy);
+  const loAngle=Math.min(...c.sweep)*Math.PI/180,hiAngle=Math.max(...c.sweep)*Math.PI/180;
+  a=Math.max(loAngle,Math.min(hiAngle,bearing));
+ }
+ let ux=Math.cos(a)*hero.facing,uy=Math.sin(a);
  if(f){const lx=f.x>=0?-f.y:f.y,ly=f.x>=0?f.x:-f.x;ux=f.x*Math.cos(a)+lx*Math.sin(a);uy=f.y*Math.cos(a)+ly*Math.sin(a);}
- const dx=target.x-hero.x,dy=target.y-hero.y,along=Math.max(c.reach[0],Math.min(c.reach[1],dx*ux+dy*uy));
+ const along=Math.max(c.reach[0],Math.min(c.reach[1],dx*ux+dy*uy));
  return Math.hypot(dx-ux*along,dy-uy*along)<=target.radius+c.width?{point:{x:target.x,y:target.elevation+20,z:target.y},part:'iai-edge'}:null;
 }
 
@@ -235,6 +252,7 @@ function startRow(host:IaiHost,kit:HeroKit,name:RowName,clipFrom:number,x:number
   saved:false,savedX:0,pendingSkill,hitstop:r.hitstop*kit.switches.hitstopScale,hitstopLeft:0,hitstopUntil:null,
   timeline:{active:[{strike:0,from:A(r.activeFrom)/D,to:A(r.activeTo)/D}],inputFrom:r.inputFrom===null?null:A(r.inputFrom)/D,cancelFrom:r.cancelAt===null?1:A(r.cancelAt)/D,contactRevision:kit.revision},
   ...(map?{tempoStage:stage,clipMap:map}:{}),...(host.planar?{dir:{x:h.direction.x,y:h.direction.y},savedY:0}:{})};
+ if(host.hitboxReview)h.motion.review={mode:host.hitboxReview,...reviewSpec(r.contact,host.hitboxReview)};
  h.serial++;return true;
 }
 function startRecover(host:IaiHost,kit:HeroKit,row:any){
@@ -293,13 +311,14 @@ export function iaiCanReach(host:IaiHost,kit:HeroKit,target:any){
  // Same numbers as stepRow: the edge at fraction u of the window, from where the row's advance has put the hero by then
  // (a forward push stops at the body, a step back does not).
  const h=host.hero,r=kit.rows[rowFor(host,kit)],face=Math.sign(target.x-h.x)||1,gap=Math.max(0,Math.abs(target.x-h.x)-host.heroRadius-target.radius);
+ const contact=reviewSpec(r.contact,host.hitboxReview),filled=!!host.hitboxReview&&host.hitboxReview!=='line';
  // planar (boss arena): the same check along the ground direction to the target (the row faces it when pressed).
  if(host.planar){const dx=target.x-h.x,dy=target.y-h.y,d=Math.hypot(dx,dy),dir=d>1e-6?{x:dx/d,y:dy/d}:{x:h.facing<0?-1:1,y:0},pgap=Math.max(0,d-host.heroRadius-target.radius);
   for(let i=0;i<=12;i++){const u=i/12,adv=advanceAt(r.advance,r.activeFrom+(r.activeTo-r.activeFrom)*u),shift=adv>0?Math.min(adv,pgap):adv;
-   if(iaiContact(r.contact,u,{x:h.x+dir.x*shift,y:h.y+dir.y*shift,elevation:h.elevation,airHeight:h.airHeight,facing:dir.x<0?-1:1,dir},target,kit.switches.heightFloor))return true;}
+   if(iaiContact(contact,u,{x:h.x+dir.x*shift,y:h.y+dir.y*shift,elevation:h.elevation,airHeight:h.airHeight,facing:dir.x<0?-1:1,dir},target,kit.switches.heightFloor,filled))return true;}
   return false;}
  for(let i=0;i<=12;i++){const u=i/12,adv=advanceAt(r.advance,r.activeFrom+(r.activeTo-r.activeFrom)*u),shift=adv>0?Math.min(adv,gap):adv;
-  if(iaiContact(r.contact,u,{x:h.x+face*shift,y:h.y,elevation:h.elevation,airHeight:h.airHeight,facing:face},target,kit.switches.heightFloor))return true;}
+  if(iaiContact(contact,u,{x:h.x+face*shift,y:h.y,elevation:h.elevation,airHeight:h.airHeight,facing:face},target,kit.switches.heightFloor,filled))return true;}
  return false;
 }
 function autoTarget(host:IaiHost,kit:HeroKit){const h=host.hero,dist=(m:any)=>host.planar?Math.hypot(m.x-h.x,m.y-h.y):Math.abs(m.x-h.x);let best:any=null;for(const mob of host.mobs)if(mob.hp>0&&iaiCanReach(host,kit,mob)&&(!best||dist(mob)<dist(best)))best=mob;return best;}
@@ -319,10 +338,11 @@ function stepRow(host:IaiHost,kit:HeroKit,dt:number,m:any){
  // 0.05 s) and the edge fan turns 120-200 degrees in them; 120/s alone left 20-degree gaps that a far target fell through.
  // T1b (same results, cheaper): the hero copy is made once per tick, not per sample and mob, and a mob farther than the
  // edge can reach (reach end + its radius + edge half width, ground plane) is left out of the samples of this tick.
- if(hi>=lo){const n=Math.max(1,Math.ceil((hi-lo)*120),Math.ceil((hi-lo)/Math.max(1e-6,r.activeTo-r.activeFrom)*SWEEP_SAMPLES));
-  const edge=m.dir?{...h,facing:m.facing,dir:m.dir}:{...h,facing:m.facing},near=host.mobs.filter(mob=>Math.hypot(mob.x-h.x,mob.y-h.y)<=r.contact.reach[1]+mob.radius+r.contact.width+1e-6);
-  if(near.length)for(let i=0;i<=n;i++){const t=lo+(hi-lo)*i/n,u=(t-r.activeFrom)/Math.max(1e-6,r.activeTo-r.activeFrom);
-  for(const mob of near){if(mob.hp<=0||m.hitIds.includes(mob.id))continue;const hit=iaiContact(r.contact,u,edge,mob,kit.switches.heightFloor);
+ const contact:IaiContactSpec=m.review??r.contact,filled=!!m.review&&m.review.mode!=='line';
+ if(hi>=lo){const n=filled?0:Math.max(1,Math.ceil((hi-lo)*120),Math.ceil((hi-lo)/Math.max(1e-6,r.activeTo-r.activeFrom)*SWEEP_SAMPLES));
+  const edge=m.dir?{...h,facing:m.facing,dir:m.dir}:{...h,facing:m.facing},near=host.mobs.filter(mob=>Math.hypot(mob.x-h.x,mob.y-h.y)<=contact.reach[1]+mob.radius+contact.width+1e-6);
+  if(near.length)for(let i=0;i<=n;i++){const t=filled?lo:lo+(hi-lo)*i/n,u=(t-r.activeFrom)/Math.max(1e-6,r.activeTo-r.activeFrom);
+  for(const mob of near){if(mob.hp<=0||m.hitIds.includes(mob.id))continue;const hit=iaiContact(contact,u,edge,mob,kit.switches.heightFloor,filled);
    if(hit&&host.clear(mob)){m.hitIds.push(mob.id);host.strike(mob,r.damage,hit.point,m.start+ageAt(m.clipMap??null,t));struck.push(mob);}}}}
  m.lastClip=c;if(struck.length)freeze(host,m,m.hitstop,struck);
  if(m.saved&&r.next&&r.cancelAt!==null&&c>=r.cancelAt-1e-9)return startRow(host,kit,r.next,0,m.savedX,m.pendingSkill,m.savedY??0);

@@ -60,6 +60,31 @@ namespace IslandGame.Tests {
    }finally{Object.DestroyImmediate(go);Object.DestroyImmediate(camGo);}
   }
 
+  [TestCase(ChapterShot.Near)] [TestCase(ChapterShot.Mid)] [TestCase(ChapterShot.Far)]
+  public void Town_walk_keeps_the_field_shot_depth_and_hero_scale(ChapterShot shot){
+   var go=new GameObject("field and town camera");
+   try{
+    var camera=new GameObject("camera").AddComponent<Camera>();camera.rect=new Rect(0,0,1,RectHeight);camera.aspect=Aspect;
+    var rig=go.AddComponent<BattleCameraController>();rig.Bind(camera);rig.externallyDriven=true;
+    var foot=Vector3.zero;var head=Vector3.up*ChapterCameraShots.HeroHeight;
+    void Settle(string tile,Vector2 facing){
+     ChapterCamera.Configure(rig,tile,shot);rig.SetPose(foot,1,0,0);rig.FacingWorld=facing;rig.Tick(.05f);
+    }
+    float PixelHeight()=>camera.WorldToViewportPoint(head).y-camera.WorldToViewportPoint(foot).y;
+    Settle("A",Vector2.up);
+    var rotation=camera.transform.rotation;float scale=PixelHeight(),depth=camera.WorldToViewportPoint(foot).z,zoom=rig.CurrentDistance,fov=camera.fieldOfView;
+    foreach(var facing in new[]{Vector2.right,Vector2.left,Vector2.up,Vector2.down}){
+     Settle("hub",facing);
+     Assert.That(Quaternion.Angle(rotation,camera.transform.rotation),Is.LessThan(.001f));
+     Assert.AreEqual(zoom,rig.CurrentDistance,.001f);Assert.AreEqual(fov,camera.fieldOfView,.001f);
+     Assert.AreEqual(depth,camera.WorldToViewportPoint(foot).z,.001f);Assert.AreEqual(scale,PixelHeight(),.0001f);
+     Assert.AreEqual(facing.y*ChapterCameraShots.Values(shot).lead,rig.CurrentLead.z,.001f);
+    }
+    Settle("A",Vector2.right);
+    Assert.AreEqual(ChapterCameraShots.Values(shot).lead,rig.CurrentLead.x,.001f);
+   }finally{Object.DestroyImmediate(go);}
+  }
+
   static ChapterMapView KernelMap(){
    var source=Resources.Load<TextAsset>("TrainingCombatKernel.js");Assert.IsNotNull(source);
    using(var e=new Engine()){

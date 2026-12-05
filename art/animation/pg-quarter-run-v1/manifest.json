@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "asset": "pg-quarter-run-v1",
+  "author": "art-lead",
+  "source_animation_inputs": [],
+  "cycle_seconds": 0.6,
+  "cycle_distance_m": 1.8,
+  "files": {
+    "fbx_roundtrip_report.json": {
+      "bytes": 1906,
+      "sha256": "18d7dcb8436cec942dde08e92ee6d07003d4f9ee4b7f1d0050c72dec2f1edf7f"
+    },
+    "motion_validation.json": {
+      "bytes": 1102,
+      "sha256": "6f4987c95c2c9fb72e241e0f85497d394ce2818fa26e5905f687284ff26414dc"
+    },
+    "pg_quarter_run_v1.blend": {
+      "bytes": 4795756,
+      "sha256": "adbd74a509cb9ed6deb5c0cf32d42991d112d42794d053a67307df56ddea37f5"
+    },
+    "pg_quarter_run_v1.fbx": {
+      "bytes": 934700,
+      "sha256": "3bb0ab6aad7e14136e44bc8c9de13106388f6245952709d8e27a5e75dd94a57a"
+    },
+    "poses_quarter.png": {
+      "bytes": 420005,
+      "sha256": "779e01a12c6f5ef5327fa2227184b1a468d7d54df1163dee32747a899701016b"
+    },
+    "poses_side.png": {
+      "bytes": 239615,
+      "sha256": "5da7f38f4799634abfd2694cfa2b7f6f78aac96bda74591dc4feb7382f654c00"
+    },
+    "preview_quarter.gif": {
+      "bytes": 1408979,
+      "sha256": "a5d79a5b25633478e15ed4b7eaa5531dbcbb3ae4c8e4a30aa9a1fcfa97a22d56"
+    },
+    "preview_side.gif": {
+      "bytes": 944307,
+      "sha256": "e58adeb94ca3b4ef3063593a84d9f45e2333f226e0b9efb818c8835207824839"
+    },
+    "README_KO.md": {
+      "bytes": 7209,
+      "sha256": "1d0e3037c1a13882dcfe73e1126db7271e19824c60c53e7399ba0718f65bca00"
+    },
+    "review.html": {
+      "bytes": 14510140,
+      "sha256": "ea688416688490f3aa5283f3f6982d646f643574a07d610dfd15b0e749b85b0a"
+    }
+  }
+}

@@ -8,6 +8,7 @@ namespace IslandGame {
  public static class ChapterCamera {
   public static void Configure(BattleCameraController rig,string tile,ChapterShot shot){
    if(!rig)return;var p=ChapterCameraShots.Preset(shot,tile);rig.quarter=p;rig.fixedQuarterDistance=p.distance;rig.heroCentricBoss=false;
+   rig.LateralQuarterLead=tile=="hub";
    rig.quarterLead=ChapterCameraShots.Values(shot).lead;rig.SetViewMode(ViewMode.QuarterView);rig.ResetPose();
   }
   public static Quaternion Rotation(string tile,ChapterShot shot){var p=ChapterCameraShots.Preset(shot,tile);return Quaternion.Euler(p.pitch,p.yaw,0);}
@@ -29,9 +30,10 @@ namespace IslandGame {
   ChapterFieldView(Transform root,JObject map){this.root=root;Map=new ChapterMapView(map);Tile=new ChapterTileEnvironment(Map.Tile);}
   // null when the map is not a chapter tile map (every other mode keeps its path).
   public static ChapterFieldView For(Transform root,JObject map)=>ChapterSnapshotView.IsChapterMap(map)?new ChapterFieldView(root,map):null;
-  public NatureAuthoredEnvironment BuildTile(){scenery=Tile.Build(root,Map.TileSource);return scenery;}
+  public NatureAuthoredEnvironment BuildTile(){scenery=Tile.Build(root,Map.TileSource);if(scenery)ChapterLook.MuteGrass(scenery.Grass);return scenery;}
   // Called by Battle3DView after the diorama look swapped in its terrain data, so the road is painted on the data actually drawn.
-  public void Configure(BattleCameraController rig){
+  public void Configure(BattleCameraController rig,BattleDioramaLook look){
+   Tile.BuildLocal(root,Map,rig?rig.GetComponentInChildren<Camera>():null,look);
    this.rig=rig;ChapterCamera.Configure(rig,Map.Tile,Shot);TurnLights();shadowRange??=new FieldShadowRange();DebugLines?.FaceCamera(Rotation);
    if(Ground==null)Ground=ChapterGroundDressing.Apply(scenery,Map);
    if(Edits==null&&Map.Edits!=null&&scenery)AttachEdits();
@@ -63,7 +65,38 @@ namespace IslandGame {
    var ids=new List<string>();var packs=ChapterSnapshotView.RoutePacks(state);if(packs!=null)foreach(var p in packs.Properties())ids.Add(p.Name);
    DebugLines=new ChapterDebugLines(root,Map,ids);DebugLines.FaceCamera(Rotation);return DebugLines;
   }
+  LineRenderer hillockWarning;
+  Material warningMaterial;
+  public void DrawHillockWarning(JToken mob,Vector3 at,float now){
+   string attack=(string)mob["attack"],state=(string)mob["state"];
+   bool visible=(float?)mob["hp"]>0 && (attack=="sweep"||attack=="slam") &&
+    (state=="windup"||state=="attack"&&now<(float?)mob["hitAt"]+.10f) && mob["warningRadius"]!=null;
+   if(!visible){if(hillockWarning)hillockWarning.enabled=false;return;}
+   if(!hillockWarning){
+    var go=new GameObject("힐록 공격 예고");go.layer=ChapterDebugLines.Layer;go.transform.SetParent(root,false);
+    hillockWarning=go.AddComponent<LineRenderer>();warningMaterial=new Material(Resources.Load<Shader>("ChapterHitboxOverlay"));
+    hillockWarning.sharedMaterial=warningMaterial;hillockWarning.useWorldSpace=true;hillockWarning.loop=true;
+    hillockWarning.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;hillockWarning.receiveShadows=false;
+   }
+   float radius=(float)mob["warningRadius"]*.01f,half=(float)mob["warningHalfAngle"];
+   float yaw=Mathf.Atan2((float)mob["aimX"],(float)mob["aimY"])*Mathf.Rad2Deg;
+   bool circle=half>=179;const int segments=48;
+   hillockWarning.enabled=true;hillockWarning.positionCount=circle?segments:segments+2;
+   float progress=Mathf.InverseLerp((float)mob["attackStart"],(float)mob["hitAt"],now);
+   hillockWarning.startWidth=hillockWarning.endWidth=Mathf.Lerp(.035f,.080f,progress);
+   hillockWarning.startColor=hillockWarning.endColor=Color.Lerp(new Color(1,.69f,.22f,.64f),new Color(1,.28f,.09f,.98f),progress);
+   for(int i=0;i<(circle?segments:segments+1);i++){
+    float a=(yaw+Mathf.Lerp(-half,half,(float)i/segments))*Mathf.Deg2Rad;
+    float x=at.x+Mathf.Sin(a)*radius,z=at.z+Mathf.Cos(a)*radius;
+    hillockWarning.SetPosition(i,new Vector3(x,Map.Ground(x,z)+.055f,z));
+   }
+   if(!circle)hillockWarning.SetPosition(segments+1,new Vector3(at.x,Map.Ground(at.x,at.z)+.055f,at.z));
+  }
   public void Dispose(){
+   if(rig)rig.LateralQuarterLead=false;
+   if(hillockWarning)Object.Destroy(hillockWarning.gameObject);
+   if(warningMaterial)Object.Destroy(warningMaterial);
+   Tile.Dispose();
    DebugLines?.Dispose();DebugLines=null;Ground?.Dispose();Ground=null;shadowRange?.Dispose();shadowRange=null;
    if(Edits!=null){if(scenery){scenery.VisualChunkCreated-=Edits.AddRoot;scenery.VisualChunkRemoving-=Edits.RemoveRoot;}Edits.Dispose();Edits=null;}
    if(Boundary!=null){

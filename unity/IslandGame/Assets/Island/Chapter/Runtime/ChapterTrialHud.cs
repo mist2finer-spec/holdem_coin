@@ -9,10 +9,29 @@ namespace IslandGame {
  public sealed class ChapterTrialHud : MonoBehaviour {
   public const KeyCode DebugKey=KeyCode.F9,ShotKey=KeyCode.F8,RoadKey=KeyCode.F7;
   RpgSession session;NativeBattle battle;Battle3DView view;
-  GUIStyle button;Font font;
+  GUIStyle button,reviewButton,summaryStyle;Font font;
+  ChapterHitboxDisplay hitboxDisplay;
+  public bool HitboxVisible {get; private set;} = true;
+  public string ReviewMode => (string)State?["hitboxReview"];
+  public string LastSwing => hitboxDisplay?.LastSwing ?? "";
+  public void SelectHitbox(string mode){
+   if(ReviewMode==null||(mode!="line"&&mode!="sector"&&mode!="long-sector"))return;
+   session.Command("tick",new JObject{{"hitboxReview",mode}});
+  }
+  public void ToggleHitbox(){HitboxVisible=!HitboxVisible;}
+  public void RestartReview(){
+   var mode=ReviewMode;if(mode==null)return;
+   GetComponent<IslandApp>().StartChapterTrial(27,mode);
+  }
+  void LateUpdate(){
+   if(!Active||ReviewMode==null){hitboxDisplay?.Hide();return;}
+   if(hitboxDisplay==null)hitboxDisplay=new ChapterHitboxDisplay(transform);
+   hitboxDisplay.Draw(State,NativeCombatPresentation.N(session.Map?["laneY"],5000),HitboxVisible);
+  }
+  void OnDestroy(){hitboxDisplay?.Dispose();}
   public bool DebugLinesOn{get;private set;}
   public static ChapterTrialHud Attach(GameObject host,RpgSession session,NativeBattle battle){
-   var hud=host.GetComponent<ChapterTrialHud>();if(!hud)hud=host.AddComponent<ChapterTrialHud>();hud.session=session;hud.battle=battle;return hud;
+   var hud=host.GetComponent<ChapterTrialHud>();if(!hud)hud=host.AddComponent<ChapterTrialHud>();hud.hitboxDisplay?.Dispose();hud.hitboxDisplay=null;hud.session=session;hud.battle=battle;return hud;
   }
   JObject State=>session!=null?session.State:null;
   bool Active=>Battle3DAssets.DevControls&&session!=null&&session.Active&&ChapterSnapshotView.IsChapter(State);
@@ -38,13 +57,46 @@ namespace IslandGame {
   void OnGUI(){
    // The fork picture buttons of ChapterBattleHud take this corner while a fork waits: the review buttons step aside.
    if(!Active||ChapterHudRules.ShowForkButtons(State,session.Auto))return;Styles();float s=Mathf.Min(Screen.width/390f,Screen.height/844f),w=Screen.width;
+   if(ReviewMode!=null)DrawHitboxControls(s);
    if(GUI.Button(new Rect(w-58*s,150*s,50*s,30*s),DebugLinesOn?"선 끔":"선",button))SetDebugLines(!DebugLinesOn);
    if(GUI.Button(new Rect(w-58*s,184*s,50*s,30*s),ChapterCameraShots.Label(Shot),button))CycleShot();
-   if(GUI.Button(new Rect(w-58*s,218*s,50*s,30*s),RoadOn?"길 끔":"길",button))SetRoad(!RoadOn);
+   if(Field!=null&&(Field.Ground!=null||Field.Edits!=null)&&GUI.Button(new Rect(w-58*s,218*s,50*s,30*s),RoadOn?"길 끔":"길",button))SetRoad(!RoadOn);
+  }
+  const float ReviewWidth=209;
+  static Vector2 ReviewOrigin(float s){
+   var safe=Screen.safeArea;
+   return new Vector2(safe.xMax-(ReviewWidth+4)*s,Screen.height-safe.y-(IslandHudV5.PanelH-3)*s);
+  }
+  public bool CoversReviewControl(Vector2 screen){
+   if(!Active||ReviewMode==null||ChapterHudRules.ShowForkButtons(State,session.Auto))return false;
+   float s=Mathf.Min(Screen.width/390f,Screen.height/844f),w=Screen.width;
+   var p=new Vector2(screen.x,Screen.height-screen.y);
+   var origin=ReviewOrigin(s);var controls=new Rect(origin.x,origin.y,ReviewWidth*s,30*s);
+   return controls.Contains(p)||new Rect(w-58*s,150*s,50*s,98*s).Contains(p);
+  }
+  void DrawHitboxControls(float s){
+   var p=ReviewOrigin(s);
+   var mode=ReviewMode;
+   Rect Slot(float x,float width)=>new Rect(p.x+x*s,p.y,width*s,30*s);
+   ModeButton(Slot(0,45),s,"A 회전선","line",mode);
+   ModeButton(Slot(47,45),s,"B 부채꼴","sector",mode);
+   ModeButton(Slot(94,35),s,"C +20%","long-sector",mode);
+   if(GUI.Button(Slot(131,36),HitboxVisible?"표시 켬":"표시 끔",reviewButton))ToggleHitbox();
+   if(GUI.Button(Slot(169,40),"처음부터",reviewButton))RestartReview();
+   if(LastSwing.Length>0)GUI.Box(new Rect(p.x,p.y+32*s,143*s,21*s),LastSwing,summaryStyle);
+  }
+  void ModeButton(Rect rect,float s,string label,string mode,string selected){
+   if(GUI.Button(rect,label,reviewButton))SelectHitbox(mode);
+   if(mode==selected){
+    var tint=GUI.color;GUI.color=new Color(.4f,1f,.8f);
+    GUI.DrawTexture(new Rect(rect.x+3*s,rect.yMax-3*s,rect.width-6*s,2*s),Texture2D.whiteTexture);GUI.color=tint;
+   }
   }
   void Styles(){
    if(button!=null)return;font=IslandFonts.CreateGuiFont();
    button=new GUIStyle(GUI.skin.button){font=font,fontSize=Mathf.RoundToInt(12*Mathf.Min(Screen.width/390f,Screen.height/844f))};
+   reviewButton=new GUIStyle(button){fontSize=Mathf.RoundToInt(11*Mathf.Min(Screen.width/390f,Screen.height/844f)),padding=new RectOffset(0,0,0,0)};
+   summaryStyle=new GUIStyle(GUI.skin.box){font=font,fontSize=reviewButton.fontSize,alignment=TextAnchor.MiddleCenter};
   }
  }
 }

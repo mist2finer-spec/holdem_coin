@@ -35,7 +35,7 @@ namespace IslandGame {
   public static ChapterShotValues Values(ChapterShot shot)=>shot==ChapterShot.Near?Near:shot==ChapterShot.Far?Far:Mid;
   public static ChapterShot Next(ChapterShot shot)=>(ChapterShot)(((int)shot+1)%3);
   public static string Label(ChapterShot shot)=>shot==ChapterShot.Near?"가까이":shot==ChapterShot.Far?"멀리":"기본";
-  public static float TileYaw(string tile)=>tile=="A"?TileAYaw:FallbackYaw;
+  public static float TileYaw(string tile)=>tile=="A"||tile=="hub"||tile=="C"?TileAYaw:FallbackYaw;
   public static Vector3 GroundForward(float yaw)=>new Vector3(Mathf.Sin(yaw*Mathf.Deg2Rad),0,Mathf.Cos(yaw*Mathf.Deg2Rad));
   public static float LightYawDelta(string tile)=>TileYaw(tile)-LightAuthoredYaw;
   public static BattleCameraController.Preset Preset(ChapterShot shot,string tile){

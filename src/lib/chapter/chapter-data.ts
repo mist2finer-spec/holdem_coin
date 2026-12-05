@@ -14,10 +14,12 @@ export function deepFreeze<T>(o:T):T{if(o&&typeof o==='object'&&!Object.isFrozen
 
 // Tile terrain sources the kernel knows. 'nature-central-v1' = the central Polytope terrain (Unity NatureAuthoredMap.prefab),
 // the same grid as UnityBossEngine's standalone map.
-type TileSource={terrain:Terrain;bridge:any;obstacles:Obstacle[]};
+type TileSource={terrain:Terrain|null;bridge:any;obstacles:Obstacle[]};
 const TILE_SOURCES:Record<string,TileSource>={
  'nature-central-v1':{terrain:{originX:natureMap.originX,originZ:natureMap.originZ,step:natureMap.step,width:natureMap.width,height:natureMap.height,heights:[...natureMap.heights]},
   bridge:JSON.parse(JSON.stringify(natureMap.bridge)),obstacles:natureMap.obstacles.map((o:any)=>({x:o.x,y:o.y,radius:o.radius}))},
+ 'chapter-meadow-v1':{terrain:null,bridge:null,obstacles:[]},
+ 'willowford-v1':{terrain:null,bridge:null,obstacles:[]},
 };
 
 // Ground height (cm) of a tile terrain (heights in m on a metre grid), the boss engine's groundAt (bilinear, clamped; the
@@ -57,10 +59,10 @@ export function compileChapter(input:ChapterDef):CompiledChapter{
    obstacles:src?[...src.obstacles,...props]:props,bounds:src?{minX:lo.x,maxX:hi.x,minY:lo.y,maxY:hi.y}:null,
    marginCuts:(t.walk?.cuts??[]).map(c=>({...toKernel(t,c.xz_m),radius:c.radius_m*100})),dressing:compileDressing(t)};}
  const corridors:Record<string,Corridor>={},regions:Record<string,RegionDef>={};
- for(const r of def.regions){regions[r.id]=r;const t=tiles[r.tile];if(!t)continue;
+ for(const r of def.regions){regions[r.id]=r;const t=tiles[r.tile],source=def.tiles.find(tile=>tile.id===r.tile);if(!t||!source)continue;
   corridors[r.id]={region:r.id,tile:r.tile,points:r.via.map(id=>t.markers[id]).filter(Boolean),halfWidth:bodyCm(r.halfWidth_m),
    clearings:r.clearings.filter(c=>t.markers[c.marker]).map(c=>({...t.markers[c.marker],halfWidth:c.halfWidth_m*100})),
-   ...compileMargin(def.tiles.find(x=>x.id===r.tile),r.id)};}
+   ...(r.sidePaths_m?{sidePaths:r.sidePaths_m.map(path=>path.map(p=>toKernel(source,p)))}:{}),...compileMargin(source,r.id)};}
  const packs:CompiledChapter['packs']={},events:CompiledChapter['events']={};
  for(const p of def.packs){const r=regions[p.region],t=r&&tiles[r.tile],c=t?.markers[p.center];if(!c)continue;
   packs[p.id]={id:p.id,region:p.region,center:c,activation:p.activation_m*100,after:[...p.after],mobLevel:p.mobLevel,
@@ -73,14 +75,27 @@ export function compileChapter(input:ChapterDef):CompiledChapter{
  // Region exits with their trigger point and radius in cm (an exit whose marker is missing is left out; validation reports it).
  const exits:Record<RegionId,CompiledExit>={};
  for(const r of def.regions){const e=r.exit;
-  if(e.kind==='region'||e.kind==='tile'||e.kind==='boss'){const at=tiles[r.tile]?.markers[e.marker];if(at)exits[r.id]={kind:e.kind,to:e.to,marker:e.marker,at,radius:e.radius_m*100};}
+  if('marker' in e){const at=tiles[r.tile]?.markers[e.marker];if(at)exits[r.id]={kind:e.kind,to:e.to,marker:e.marker,at,radius:e.radius_m*100};}
   else exits[r.id]={...e};}
  return deepFreeze({def,laneY:CHAPTER_LANE_Y,heroRadius:def.heroRadius_m*100,
   // mob radii rounded to 1e-6 cm (0.145 m x 100 = 14.499999999999998 in floating point)
   mobRadius:{small:bodyCm(def.mobRadius_m.small),large:bodyCm(def.mobRadius_m.large),elite:bodyCm(def.mobRadius_m.elite)},tiles,corridors,packs,events,regions,forks,exits});
 }
 
-export function tileGround(t:CompiledTile,x:number,y:number){return t.terrain?terrainGround(t.terrain,t.bridge,CHAPTER_LANE_Y,x,y):0;}
+// Willowford plan.py's footing on the village streets: valley floor, peripheral hills and arched bridge deck.
+function willowfordFooting(r:number,u:number){
+ const smooth=(a:number,b:number,v:number)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+ const stream=-23.5+.47*Math.sin(r*.32)+.11*r+1.65*Math.sin(r*.115);
+ const valley=-1.65*(1-smooth(1.75,4.24,Math.abs(u-stream)));
+ const edge=Math.max(smooth(21,37,Math.abs(r)),smooth(40,55,u),smooth(35,48,-u));
+ const ground=valley+edge*(1.4+.88*Math.sin(.16*r+.11*u)+.65*Math.cos(.19*u-.08*r));
+ if(Math.abs(r)>2.22||Math.abs(u+23.5)>4.46)return ground;
+ return Math.max(ground,.065+.12*Math.max(0,1-((u+23.5)/4.45)**2));
+}
+export function tileGround(t:CompiledTile,x:number,y:number){
+ if(t.source==='willowford-v1')return 100*willowfordFooting((CHAPTER_LANE_Y-y)/100,x/100);
+ return t.terrain?terrainGround(t.terrain,t.bridge,CHAPTER_LANE_Y,x,y):0;
+}
 
 // Expected successors of a region from its exit (the edges must say the same).
 function exitTargets(def:ChapterDef,r:RegionDef):RegionId[]|null{

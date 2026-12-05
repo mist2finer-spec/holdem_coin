@@ -7,23 +7,47 @@
 import type {CompiledChapter,MobKind,RegionId} from './chapter-types';
 import type {ChapterRoute} from './chapter-route';
 
-// Member stats. Small = the plain slime (MOUNT_RULES slimeHP 90, body height 31 cm). Large / elite: a PROVISIONAL HP factor
-// (x2 / x4) until the mob level table (step 4). The body radius is data (chapter.mobRadius). Level is carried for the display only.
+// Relative body sizes and health tiers. Each region supplies its base health and retains the 1:2:4 member weighting.
 export const CHAPTER_MOBS=Object.freeze({
  small:{hp:90,bodyHeight:31},
  large:{hp:180,bodyHeight:53},
  elite:{hp:360,bodyHeight:53},
 } as Record<MobKind,{hp:number;bodyHeight:number}>);
 
+export const CHAPTER_SPECIES={slime:1003,sandSpitter:1101,drowned:1102,hillock:1199} as const;
+export const HILLOCK_DEATH_SECONDS=3.8;
+// Authored clips run at 60 frames/s. Extra time belongs to anticipation only.
+function swing(frames:number,contactFrame:number,anticipation:number,reach:number,damage:number){
+ const clipHit=contactFrame/60;
+ return {duration:frames/60+anticipation,hit:clipHit+anticipation,clipHit,reach,damage};
+}
+export const HILLOCK_DRAW_SECONDS=138/60;
+export const FIELD_ATTACKS={
+ claw:swing(70,39,0,96,7),
+ sweep:swing(144,58,0,174,10),
+ slam:swing(99,64,0,185,12),
+ punch:swing(66,19,0,150,7),
+ drownedSweep:swing(157,65,.30,110,8),
+ drownedSlam:swing(277,95,.74,120,11),
+} as const;
+export const DOUBLE_PINCH=swing(85,47,0,FIELD_ATTACKS.claw.reach,FIELD_ATTACKS.claw.damage);
+export type FieldAttack=keyof typeof FIELD_ATTACKS;
 export type FieldMob={id:number;species:number;room:number;pack:string;kind:MobKind;level:number;x:number;y:number;elevation:number;hp:number;maxHP:number;
- radius:number;bodyHeight:number;state:string;facing:number;nextAttack:number;dormant:boolean;until?:number;frozenUntil?:number;killElement?:string};
+ radius:number;bodyHeight:number;state:string;facing:number;nextAttack:number;dormant:boolean;until?:number;frozenUntil?:number;killElement?:string;
+ drawStart?:number;heading?:number;attackClip?:number;clipHit?:number;warningRadius?:number;warningHalfAngle?:number;
+ attack?:FieldAttack;attackCount?:number;attackStart?:number;hitAt?:number;aimX?:number;aimY?:number};
 
 // The members of every pack of a region, dormant at their approach points (pack order, then member order).
 export function spawnRegionPacks(chapter:CompiledChapter,region:RegionId,room:number,nextId:()=>number,ground:(x:number,y:number)=>number):FieldMob[]{
  const out:FieldMob[]=[];
  for(const id of chapter.regions[region]?.packs??[]){const p=chapter.packs[id];if(!p)continue;
-  for(const m of p.members){const s=CHAPTER_MOBS[m.kind],q=m.approach;
-   out.push({id:nextId(),species:1003,room,pack:p.id,kind:m.kind,level:p.mobLevel,x:q.x,y:q.y,elevation:ground(q.x,q.y),hp:s.hp,maxHP:s.hp,radius:chapter.mobRadius[m.kind],bodyHeight:s.bodyHeight,
+  for(const [i,m] of p.members.entries()){const s=CHAPTER_MOBS[m.kind],q=m.approach;
+   const boss=region===chapter.def.boss;
+   const species=boss?CHAPTER_SPECIES.hillock:[CHAPTER_SPECIES.slime,CHAPTER_SPECIES.sandSpitter,CHAPTER_SPECIES.drowned][i%3];
+   const base=chapter.regions[region].baseMobHP??CHAPTER_MOBS.small.hp;
+   const hp=boss?base:base*s.hp/CHAPTER_MOBS.small.hp;
+   out.push({id:nextId(),species,room,pack:p.id,kind:m.kind,level:p.mobLevel,x:q.x,y:q.y,elevation:ground(q.x,q.y),hp,maxHP:hp,radius:boss?58:chapter.mobRadius[m.kind],
+    bodyHeight:boss?205:species===CHAPTER_SPECIES.drowned?125:s.bodyHeight,
     state:'idle',facing:Math.sign(p.center.x-q.x)||-1,nextAttack:0,dormant:true});}}
  return out;
 }
@@ -33,8 +57,9 @@ export function stepRegionPacks(chapter:CompiledChapter,route:ChapterRoute,hero:
  const region=chapter.regions[route.region];if(!region)return 0;
  for(const id of region.packs){const p=chapter.packs[id];if(!p)continue;const state=route.packs[id];
   if(state==='dormant'&&p.after.every(a=>done(route,a))&&Math.hypot(hero.x-p.center.x,hero.y-p.center.y)<=p.activation+1e-9){
-   route.packs[id]='active';for(const m of mobs)if(m.pack===id){m.dormant=false;m.state='walk';m.nextAttack=elapsed;}}
-  if(route.packs[id]==='active'&&!mobs.some(m=>m.pack===id&&m.hp>0))route.packs[id]='cleared';}
+   route.packs[id]='active';for(const m of mobs)if(m.pack===id){m.dormant=false;m.nextAttack=elapsed;
+    if(m.species===CHAPTER_SPECIES.hillock){m.drawStart=elapsed;m.state='draw';}else m.state='walk';}}
+  if(route.packs[id]==='active'&&!mobs.some(m=>m.pack===id&&(m.hp>0||m.species===CHAPTER_SPECIES.hillock&&elapsed-(m.until??elapsed)<HILLOCK_DEATH_SECONDS)))route.packs[id]='cleared';}
  let bonus=0;const evId=region.event,ev=evId?chapter.events[evId]:undefined,st=evId?route.events[evId]:undefined;
  if(ev&&st&&st.state!=='done'){const inside=Math.hypot(hero.x-ev.at.x,hero.y-ev.at.y)<=ev.radius+1e-9;
   if(st.state==='waiting'&&inside&&ev.after.every(a=>done(route,a))){st.state='running';st.startedAt=elapsed;}

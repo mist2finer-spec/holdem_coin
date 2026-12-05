@@ -1,0 +1,89 @@
+{
+  "result": "PASS",
+  "fbx_bone_count": 65,
+  "names_and_hierarchy_match": true,
+  "objects": [
+    {
+      "name": "Armature.001",
+      "type": "ARMATURE"
+    }
+  ],
+  "actions": [
+    {
+      "name": "Armature.001|AN_PG_QuarterRun_v2",
+      "frame_range": [
+        1.0,
+        57.0
+      ]
+    }
+  ],
+  "max_bone_head_error_m": 1.281239932335375e-06,
+  "max_deformation_matrix_error": 2.968311309814453e-05,
+  "rest_head_error_m": 6.970574630022978e-07,
+  "worst": {
+    "bone": "mixamorig:LeftHandIndex3",
+    "frame": 37.75
+  },
+  "worst_matrix": {
+    "bone": "mixamorig:RightHandPinky3",
+    "frame": 12.25,
+    "source_rest": [
+      [
+        -6.988714318367784e-08,
+        -0.9999992251396179,
+        -1.1397750654396077e-07,
+        -0.49089986085891724
+      ],
+      [
+        0.42173850536346436,
+        -1.0348040291319194e-07,
+        0.9067172408103943,
+        0.021999845281243324
+      ],
+      [
+        -0.9067173004150391,
+        8.348877145181177e-14,
+        0.4217386245727539,
+        0.9890004396438599
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "fbx_rest": [
+      [
+        -1.1840941624541301e-05,
+        -0.9999997019767761,
+        5.999754648655653e-06,
+        -0.4909002482891083
+      ],
+      [
+        0.4217616319656372,
+        5.174006219021976e-07,
+        0.9067068099975586,
+        0.021999970078468323
+      ],
+      [
+        -0.906706690788269,
+        1.3245447007648181e-05,
+        0.4217616021633148,
+        0.9890007376670837
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "seam_position_error_m": 0.0,
+  "sample_count": 225,
+  "sample_step_frames": 0.25,
+  "engine_import": "UNAVAILABLE - Claude must validate Unity binding",
+  "source_mesh_changed": false,
+  "fbx_contains_meshes": false
+}

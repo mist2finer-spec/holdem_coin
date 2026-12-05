@@ -4,6 +4,13 @@ namespace IslandGame {
  // through to the v5 canvas instead of attacking.
  public sealed class IslandHudStageHole:MonoBehaviour,ICanvasRaycastFilter {
   public IslandHudV5 owner;
-  public bool IsRaycastLocationValid(Vector2 screen,Camera eventCamera)=>owner==null||!owner.CoversGameViewControl(screen);
+  public IslandApp app;
+  ChapterTrialHud chapter;
+  public bool IsRaycastLocationValid(Vector2 screen,Camera eventCamera){
+   if(owner!=null&&owner.CoversGameViewControl(screen))return false;
+   if(!app||!app.chapterHitboxReview||!app.localChapterPreview)return true;
+   if(!chapter)chapter=app.GetComponent<ChapterTrialHud>();
+   return !chapter||!chapter.CoversReviewControl(screen);
+  }
  }
 }

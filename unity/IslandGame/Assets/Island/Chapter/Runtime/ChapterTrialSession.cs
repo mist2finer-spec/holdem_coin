@@ -7,12 +7,14 @@ namespace IslandGame {
  // no chapter XP paid (the run's tickets are shown only).
  public sealed partial class RpgSession {
   public const string ChapterTrialId="chapter-trial";
-  public void OpenChapterTrial(int forkSeed=-1){
+  public void OpenChapterTrial(int forkSeed=-1,string hitboxReview=null){
    if(!Battle3DAssets.DevControls)return;
-   Close();ReferencePreview=true;mountSundayPreview=false;unityBossPreview=true;Auto=true;Paused=false;Active=true;
+   Close();ReferencePreview=true;mountSundayPreview=false;unityBossPreview=true;Auto=hitboxReview==null;Paused=false;Active=true;
    localTraining=localMode=true;localSource=Resources.Load<TextAsset>("TrainingCombatKernel.js").text;
    runId=id=ChapterTrialId;var build=PracticeLoadout();
-   localCombat=new StageCombatWorker(localSource,ChapterBoot(111,forkSeed,build).ToString(Newtonsoft.Json.Formatting.None),20);
+   var boot=ChapterBoot(111,forkSeed,build);
+   if(hitboxReview!=null){boot["hitboxReview"]=hitboxReview;boot["autoSkills"]=false;}
+   localCombat=new StageCombatWorker(localSource,boot.ToString(Newtonsoft.Json.Formatting.None),20);
   }
   // Kernel boot {mode:'chapter', seed, forkSeed?, traversalProfile, autoSkills, kitTempo?, build} (training-client-kernel chapterBoot).
   // The chapter hero is always the Pink Glass kit, so no heroKit key.

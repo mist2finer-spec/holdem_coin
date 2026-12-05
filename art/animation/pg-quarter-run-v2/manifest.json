@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "asset": "pg-quarter-run-v2",
+  "author": "art-lead",
+  "cycle_seconds": 0.9333333333333333,
+  "cycle_distance_m": 2.24,
+  "reference_sha256": "e8ea3b9f4aee193cda1c435f7149686340186d017d63d0b569c7c4029818f64d",
+  "files": {
+    "compare_v1_v2_side.png": {
+      "bytes": 220623,
+      "sha256": "84392c6b9a76cec3fe6a8b886a0d747fcbbae47db2f12e25628c1f0e27777c41"
+    },
+    "fbx_roundtrip_report.json": {
+      "bytes": 1930,
+      "sha256": "867917bb0863a9ba94ec56b62138704fe9eff0c30963d47509a56b3d5df4924b"
+    },
+    "motion_validation.json": {
+      "bytes": 1184,
+      "sha256": "05a52bcbe8dee190f3f87db0e6e6861b38968402c2d2f64801f8d68d630792b5"
+    },
+    "pg_quarter_run_v2.blend": {
+      "bytes": 4827295,
+      "sha256": "771fe148a636a2f13ca312c38aa505afe038457c09e26687cad35534af533757"
+    },
+    "pg_quarter_run_v2.fbx": {
+      "bytes": 1211740,
+      "sha256": "d090774018cda90d5a47129b329ddd3ac43671bc439cd92eb65b1babcff873fd"
+    },
+    "poses_quarter.png": {
+      "bytes": 420974,
+      "sha256": "23d87f83f990d3a19ac0eabac9289bacde4e8e5bbf9a08185517a3ff9f33d038"
+    },
+    "poses_side.png": {
+      "bytes": 245548,
+      "sha256": "e9f75f44152cb8e288ee4788550ee71c4f7e2a65d77536bf05552ad403a0fcd6"
+    },
+    "preview_quarter.gif": {
+      "bytes": 2212284,
+      "sha256": "87d8d968f7613887b413c4414aa92f7083b03e49912c0f0eba489a3d0d927f01"
+    },
+    "preview_side.gif": {
+      "bytes": 1493522,
+      "sha256": "ed46afe6caec3a988204d46dc0925dbab5f44a05cc3c40c626d5bd62305ffd72"
+    },
+    "README_KO.md": {
+      "bytes": 7096,
+      "sha256": "90325a69e4d8bf35f2428e38d03dc24cff6e03d09a6defce038637d7c28ec4a6"
+    },
+    "reference_usage.json": {
+      "bytes": 1159,
+      "sha256": "9f4af32dc6b7459a1cb4317df2e2dc71b082543f374ae18ae2b87aed4fb477e4"
+    },
+    "review.html": {
+      "bytes": 1926517,
+      "sha256": "a17b4f94929bdf6630074c3582b37f774fd177cc1da6fc75b7847b318760ecc9"
+    }
+  }
+}

@@ -11,6 +11,7 @@ export function corridorExcess(c:Corridor,x:number,y:number,r:number){
  let best=Infinity;const p={x,y};
  if(c.points.length===1)best=Math.hypot(x-c.points[0].x,y-c.points[0].y)-(c.halfWidth-r);
  for(let i=1;i<c.points.length;i++)best=Math.min(best,segmentDistance(p,c.points[i-1],c.points[i])-(c.halfWidth-r));
+ if(c.sidePaths)for(const path of c.sidePaths)for(let i=1;i<path.length;i++)best=Math.min(best,segmentDistance(p,path[i-1],path[i])-(c.halfWidth-r));
  for(const k of c.clearings)best=Math.min(best,Math.hypot(x-k.x,y-k.y)-(k.halfWidth-r));
  return best;
 }

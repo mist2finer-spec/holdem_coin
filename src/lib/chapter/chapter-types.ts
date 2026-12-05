@@ -31,13 +31,13 @@ export type TileDressing={hide:DressingPiece[];move:Array<DressingPiece&{to_xz_m
 export type RegionExit=
  |{kind:'fork';fork:ForkId}
  |{kind:'region';to:RegionId;marker:MarkerId;radius_m:number}
- |{kind:'tile';to:RegionId;marker:MarkerId;radius_m:number}// a gate to the next tile (step 1: the trial ends there)
+ |{kind:'tile';to:RegionId;marker:MarkerId;radius_m:number}
  |{kind:'boss';to:RegionId;marker:MarkerId;radius_m:number}
- |{kind:'hub';to:RegionId}
+ |{kind:'hub';to:RegionId;marker:MarkerId;radius_m:number}
  |{kind:'terminal'};
 export type RegionReward={xp:number;gold:number;rolls:number;itemP:number;rareP:number};
-export type RegionDef={id:RegionId;name:string;tile:TileId;role:'common'|'branch'|'merge'|'boss'|'hub';shape:string;mobLevel:number|null;
- choice:Choice|null;via:MarkerId[];halfWidth_m:number;clearings:Array<{marker:MarkerId;halfWidth_m:number}>;
+export type RegionDef={id:RegionId;name:string;tile:TileId;role:'common'|'branch'|'merge'|'boss'|'hub';shape:string;mobLevel:number|null;baseMobHP?:number;
+ choice:Choice|null;via:MarkerId[];halfWidth_m:number;clearings:Array<{marker:MarkerId;halfWidth_m:number}>;sidePaths_m?:XZ[][];
  packs:PackId[];event:EventId|null;exit:RegionExit;
  // Common regions: the region card's own table. Branch regions: the fork base x the branch rule (chapter-rewards.ts).
  reward:RegionReward|{fromBranch:ForkId};
@@ -76,7 +76,7 @@ export type CompiledDressing={hide:CompiledDressingPiece[];move:Array<CompiledDr
  boundary:Array<{id:string;source:string;at:Pt;yaw:number;scale:number}>};
 // margin = extra walk width (cm) past halfWidth for the corridor and its clearings; marginClip = the margin only where the axis
 // value >= min (x = kernel x, y = kernel y). The base band (halfWidth) is what AUTO walks, the road is painted on and validation uses.
-export type Corridor={region:RegionId;tile:TileId;points:Pt[];halfWidth:number;clearings:Array<{x:number;y:number;halfWidth:number}>;
+export type Corridor={region:RegionId;tile:TileId;points:Pt[];sidePaths?:Pt[][];halfWidth:number;clearings:Array<{x:number;y:number;halfWidth:number}>;
  margin:number;marginClip:Array<{axis:'x'|'y';min:number}>};
 export type CompiledPack={id:PackId;region:RegionId;center:Pt;activation:number;after:Array<PackId|EventId>;mobLevel:number;
  members:Array<{kind:MobKind;contact:Pt;approach:Pt}>};
@@ -85,8 +85,7 @@ export type CompiledEvent={id:EventId;region:RegionId;at:Pt;radius:number;kind:'
 export type CompiledFork={id:ForkId;entry:RegionId;marker:MarkerId;at:Pt;radius:number;choices:[RegionId,RegionId,RegionId];merge:RegionId;base:{mobLevel:number;xp:number;gold:number}};
 export type CompiledExit=
  |{kind:'fork';fork:ForkId}
- |{kind:'region'|'tile'|'boss';to:RegionId;marker:MarkerId;at:Pt;radius:number}
- |{kind:'hub';to:RegionId}
+ |{kind:'region'|'tile'|'boss'|'hub';to:RegionId;marker:MarkerId;at:Pt;radius:number}
  |{kind:'terminal'};
 // heroRadius = the one hero body radius (cm) of the chapter: validation clearances, the field hero, the kit and the dash.
 // mobRadius = mob body radius (cm) by kind: spawn, pack-member validation, separation and hits.

@@ -18,6 +18,7 @@ namespace IslandGame {
   // v5 rectangles: x, y (top-left on 390x844), size.
   static readonly Vector3 OrbHP=new Vector3(10,584,72),OrbMP=new Vector3(99,584,72),Stick=new Vector3(12,668,160),Flasks=new Vector3(6,506,64),
    Jump=new Vector3(317,687,60),Dash=new Vector3(247,761,56),Auto=new Vector3(344,528,38),Grow=new Vector3(340,782,44);
+  public static Vector3 StickFrame=>Stick;
   static readonly Vector3[] Skills={new Vector3(177,768,50),new Vector3(200,697,50),new Vector3(247,637,50),new Vector3(323,620,50)};
   // VesperFlasks types. kernel = the existing potion it drinks (null = display and charge count only; effects and charge rules are not
   // decided yet, systems-level-designer). Capacities are the temporary numbers from the layout note.

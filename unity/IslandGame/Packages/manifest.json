@@ -2,8 +2,8 @@
   "dependencies": {
     "com.esotericsoftware.spine.spine-csharp": "file:com.esotericsoftware.spine.spine-csharp",
     "com.esotericsoftware.spine.spine-unity": "file:com.esotericsoftware.spine.spine-unity",
-    "com.ivanmurzak.unity.mcp": "1.16.0",
-    "com.ivanmurzak.unity.mcp.particlesystem": "2.1.9",
+    "com.ivanmurzak.unity.mcp": "2.0.0",
+    "com.ivanmurzak.unity.mcp.particlesystem": "2.1.11",
     "com.unity.cloud.gltfast": "6.20.0",
     "com.unity.nuget.newtonsoft-json": "3.2.1",
     "com.unity.pipeline": "0.9.1-exp.1",

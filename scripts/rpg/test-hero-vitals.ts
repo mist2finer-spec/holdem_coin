@@ -12,8 +12,10 @@ const skills=Array.from({length:6},(_,i)=>i<loadout.length?{activeId:loadout[i][
 // AUTO to the end; lowest HP share and the end state.
 function run(boot:any,input:any,limit=4000){
  let s=JSON.parse(G.stageInitialize(JSON.stringify(boot)));const max=s.hero.maxHP;let low=s.hero.hp;
- for(let i=0;i<limit&&s.status==='playing';i++){s=JSON.parse(G.stageAdvance(JSON.stringify({steps:5,input,commands:[],snapshot:true})));low=Math.min(low,s.hero.hp);}
- return {max,low:low/max,status:s.status,elapsed:s.elapsed};
+ for(let i=0;i<limit&&s.status==='playing'&&s.terminal!=='shelter';i++){
+  const controls=s.chapterRun?{...input,readyTile:s.tile}:input;
+  s=JSON.parse(G.stageAdvance(JSON.stringify({steps:5,input:controls,commands:[],snapshot:true})));low=Math.min(low,s.hero.hp);}
+ return {max,low:low/max,status:s.status,terminal:s.terminal,elapsed:s.elapsed};
 }
 test('1. one table: chapter 500, practice and the boss engine 10,000; potion = 30 % of max; boss hits keep their share of HP',()=>{
  assert.equal(HERO_VITALS.chapterHP,500);assert.equal(HERO_VITALS.practiceHP,10000);assert.equal(UNITY_BOSS_RULES.playerHP,HERO_VITALS.practiceHP);
@@ -22,9 +24,9 @@ test('1. one table: chapter 500, practice and the boss engine 10,000; potion = 3
  assert.equal(UNITY_BOSS_RULES.blastDamage/HERO_VITALS.practiceHP,.1);assert.equal(beamTickDamage(UNITY_BOSS_RULES.blastDamage)/HERO_VITALS.practiceHP,.02);
  assert.equal(UNITY_BOSS_RULES.blastDamage*BOSS_BEAM_RULES.damageScale/HERO_VITALS.practiceHP,.2);assert.equal(UNITY_BOSS_RULES.hookDamage/HERO_VITALS.practiceHP,.01);
 });
-test('2. chapter 1 A trial, Unity boot, AUTO: the hero lives to the exit and the orb goes visibly down (lowest 20-60 %)',()=>{
+test('2. chapter 1, Unity boot, AUTO: the hero reaches the shelter and the orb goes visibly down',()=>{
  const r=run({mode:'chapter',seed:111,traversalProfile:'source-run-v2',autoSkills:true,build:{skills}},{x:0,y:0,auto:true,readyTile:'A'});
- assert.equal(r.max,HERO_VITALS.chapterHP);assert.equal(r.status,'won');assert.ok(r.low>=.2&&r.low<=.6,`lowest ${(r.low*100).toFixed(0)} %`);
+ assert.equal(r.max,HERO_VITALS.chapterHP);assert.equal(r.terminal,'shelter');assert.ok(r.low>=.2&&r.low<=.6,`lowest ${(r.low*100).toFixed(0)} %`);
  console.log(JSON.stringify({chapter:{lowest:+r.low.toFixed(3),seconds:+r.elapsed.toFixed(1)}}));
 });
 test('3. zone-10 boss practice, Unity boot, AUTO: the boss falls, the hero lives, beams and the blast take big bites',()=>{

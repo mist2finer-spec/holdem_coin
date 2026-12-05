@@ -19,21 +19,21 @@ const dist=(a:{x:number;y:number},b:{x:number;y:number})=>Math.hypot(a.x-b.x,a.y
 // The route tests drive AUTO without skills (the Unity boot turns AUTO skills on), which loses 910-1155 HP over the trial: more than
 // the trial hero has (HERO_VITALS.chapterHP, set for the skill AUTO run). They test the route, not survival, so the hero gets 100,000.
 function chapterRun(seed:number,forkSeed?:number,chapter?:any){const g=forkSeed===undefined?new ChapterRunEngine(seed):new ChapterRunEngine(seed,forkSeed,chapter);g.hero.hp=g.hero.maxHP=100000;return g;}
-// AUTO from boot to the end, checking the walkable invariant every tick.
+// AUTO through tile A to its forward gate, checking the walkable invariant every tick.
 function autoRun(seed:number,traversal=false,watch?:(g:ChapterRunEngine,t:number)=>void){
  const g=chapterRun(111,seed);if(traversal)g.traversal=SOURCE_TRAVERSAL;let t=0,heroOut=0,mobOut=0;
- for(;t<20000&&g.status==='playing';t++){tick(g,AUTO);if(g.field.walk.excess(g.hero.x,g.hero.y,20)>1e-6)heroOut++;
+ for(;t<20000&&g.status==='playing'&&g.route.tile==='A';t++){tick(g,AUTO);if(g.field.walk.excess(g.hero.x,g.hero.y,20)>1e-6)heroOut++;
   for(const m of g.field.mobs)if(!m.dormant&&m.hp>0&&g.field.walk.excess(m.x,m.y,m.radius)>1e-6)mobOut++;watch?.(g,t);}
  return {g,t,heroOut,mobOut};
 }
 
-test('1b-1: AUTO finishes the A trial on all three branches (fork seeds give 1, 2, 3); no stuck walk, always on walkable ground',()=>{
+test('AUTO crosses from A to B on all three branches, always on walkable ground',()=>{
  const rows:any[]=[];
  for(const traversal of [false,true])for(const choice of [1,2,3]){let p1=-1,p1On=-1;
   const {g,t,heroOut,mobOut}=autoRun(SEED[choice],traversal,g=>{if(p1On<0&&g.route.packs.P1==='active')p1On=g.elapsed;if(p1<0&&g.route.packs.P1==='cleared')p1=g.elapsed;});
-  assert.equal(g.status,'won');assert.equal(g.terminal,'trial-exit');assert.equal(g.phase,'complete');
+  assert.equal(g.status,'playing');assert.equal(g.terminal,null);assert.equal(g.phase,'loading');assert.equal(g.route.tile,'B');
   assert.deepEqual(g.route.picks,{A:choice});const branch=['a1','a2','a3'][choice-1];
-  assert.deepEqual(g.route.visited,['ridge',branch,'joinA']);assert.deepEqual(g.route.settled.map(s=>s.region),['ridge',branch,'joinA']);
+  assert.deepEqual(g.route.visited,['ridge',branch,'joinA','hollow']);assert.deepEqual(g.route.settled.map(s=>s.region),['ridge',branch,'joinA']);
   assert.equal(heroOut,0,'hero left the open corridors');assert.equal(mobOut,0,'an active mob left the open corridors');
   assert.equal(g.field.walkStuckTicks,0,'AUTO walk stuck ticks');
   const kills={1:19+8+12,2:19+19+12,3:19+9+12}[choice];assert.equal(g.field.kills,kills);
@@ -44,6 +44,100 @@ test('1b-1: AUTO finishes the A trial on all three branches (fork seeds give 1, 
 // Runs AUTO until `until` holds, then returns the engine (for the manual tests).
 function autoUntil(seed:number,until:(g:ChapterRunEngine)=>boolean,limit=20000){const g=chapterRun(111,seed);for(let t=0;t<limit&&g.status==='playing'&&!until(g);t++)tick(g,AUTO);assert(until(g),'condition not reached');return g;}
 const toward=(g:ChapterRunEngine,p:{x:number;y:number}):Input=>{const d=dist(g.hero,p)||1;return {x:(p.x-g.hero.x)/d,y:(p.y-g.hero.y)/d,auto:false,readyTile:'A'};};
+
+function practiceChapter(forkSeed:number){
+ const g=new ChapterRunEngine(111,forkSeed);
+ g.traversal=SOURCE_TRAVERSAL;g.autoSkills=true;
+ g.skillIds=['spark','frostshot','lightningball','arcdischarge','',''];
+ g.skillEnabled=g.skillIds.map(Boolean);g.skillSupportCounts=[4,0,0,0,0,0];
+ return g;
+}
+
+test('a stationary hero at the approach boundary still receives the committed melee hit',()=>{
+ for(const [species,edge,damage] of [[1101,84,7],[1102,98,8]]){
+  const g=chapterRun(111,27),m=g.field.mobs.find(mob=>mob.species===species)!;
+  g.field.mobs=[m];m.dormant=false;m.state='walk';
+  m.x=g.hero.x+edge+1e-8;m.y=g.hero.y;
+  const input={...AUTO,auto:false},health=g.hero.hp;
+  tick(g,input);assert.equal(m.state,'windup');
+  while(g.elapsed<m.hitAt!)tick(g,input);
+  assert.equal(g.hero.hp,health-damage);
+ }
+});
+
+test('all nine practice routes reach an explorable Willowford with the three species in each field and one melee boss',()=>{
+ const seeds=new Map<string,number>();
+ for(let seed=1;seed<500&&seeds.size<9;seed++){
+  const a=forkRandom(forkSeedState(seed)),b=forkRandom(a.state);
+  const pair=(1+Math.floor(3*a.value))+','+(1+Math.floor(3*b.value));
+  if(!seeds.has(pair))seeds.set(pair,seed);
+ }
+ assert.equal(seeds.size,9);
+ const times:Record<string,number>={};
+ for(const [pair,seed] of seeds){
+  const g=practiceChapter(seed),species=new Map<string,Set<number>>(),patterns=new Set<string>(),maps:string[]=[];
+  let lastTile='',deathAt:number|null=null,bodySeconds=0;
+  for(let i=0;i<17000&&g.status==='playing'&&g.phase!=='hub';i++){
+   const id=g.route.tile;
+   if(id!==lastTile){
+    assert.equal(g.map.chapterTile,id);maps.push(g.map.environment);
+    if(lastTile){const elapsed=g.elapsed;tick(g,{...AUTO,readyTile:lastTile});assert.equal(g.elapsed,elapsed);assert.equal(g.phase,'loading');}
+    lastTile=id;
+   }
+   tick(g,{...AUTO,readyTile:id});
+   const region=g.route.region;
+   if(region==='hub')continue;
+   const seen=species.get(region)??new Set<number>();species.set(region,seen);
+   for(const m of g.field.mobs.filter(m=>g.route.regionDef.packs.includes(m.pack))){
+    seen.add(m.species);
+    if(m.species!==1199)continue;
+    if(m.state==='windup'){assert(m.attackStart!<m.hitAt!&&m.hitAt!<m.until!);patterns.add(m.attack!);}
+    if(m.state==='death'){deathAt??=g.elapsed;bodySeconds=g.elapsed-deathAt;}
+   }
+  }
+  assert.equal(g.terminal,'shelter',pair);assert.equal(g.phase,'hub');assert.equal(g.status,'playing');assert(g.hero.hp>0);
+  assert.equal(Object.values(g.route.picks).join(','),pair);assert.equal(g.route.visited.length,9);
+  assert.deepEqual(g.route.settled.map(t=>t.region),g.route.visited);
+  assert.deepEqual(maps,['A','B','C','hub'].map(id=>'chapter-tile-v1-'+id));
+  for(const [region,seen] of species)assert.deepEqual([...seen].sort((a,b)=>a-b),region==='boss'?[1199]:[1003,1101,1102],region);
+  assert.deepEqual([...patterns].sort(),['punch','slam','sweep']);assert(bodySeconds>=3.76);
+  assert.equal(g.map.tileSource,'willowford-v1');assert.equal(g.view().warning,null);
+  assert.deepEqual([g.hero.x,g.hero.y],[-3200,5000]);times[pair]=Math.round(g.elapsed*10)/10;
+  if(pair==='1,1'){
+   const street=g.chapter.corridors.hub;let bridgeHeight=0;
+   for(const p of street.points.slice(1)){
+    for(let steps=0;steps<500&&dist(g.hero,p)>8;steps++){
+     tick(g,{...toward(g,p),readyTile:'hub'});bridgeHeight=Math.max(bridgeHeight,g.hero.elevation);
+    }
+    assert(dist(g.hero,p)<=8,'village street segment reached');
+   }
+   assert(bridgeHeight>=18);assert(g.hero.x>3700);
+   for(const side of street.sidePaths!)for(let i=1;i<side.length;i++)for(let j=0;j<=10;j++){
+    const a=side[i-1],b=side[i];assert(g.field.walk.excess(a.x+(b.x-a.x)*j/10,a.y+(b.y-a.y)*j/10,g.field.heroRadius)<=0);
+   }
+  }
+ }
+ assert(Math.abs(times['1,1']-206)<12);assert(Math.abs(times['2,2']-271)<12);assert(Math.abs(times['3,3']-232)<12);
+ console.log(JSON.stringify({chapterRouteSeconds:times}));
+});
+
+test('both manual fork buttons keep their pick and RNG, then AUTO carries the selection into the village',()=>{
+ for(const choice of [1,2,3]){
+  const g=practiceChapter(37);
+  for(const fork of ['A','B']){
+   const f=g.chapter.forks[fork];
+   for(let t=0;t<16000&&!(g.route.region===f.entry&&dist(g.hero,f.at)<280);t++)tick(g,{...AUTO,readyTile:g.route.tile});
+   assert.equal(g.route.region,f.entry);
+   for(let t=0;t<300&&g.phase!=='fork';t++)tick(g,{...toward(g,f.at),readyTile:fork});
+   const state=g.route.forkRng;assert.equal(g.phase,'fork');
+   const control={x:0,y:0,auto:false,readyTile:fork};
+   assert.deepEqual(tick(g,control,[{fork:choice}]),[true]);assert.equal(g.route.picks[fork],choice);
+   assert.deepEqual(tick(g,control,[{fork:choice}]),[false]);assert.equal(g.route.forkRng,state);
+  }
+  for(let t=0;t<16000&&g.phase!=='hub'&&g.status==='playing';t++)tick(g,{...AUTO,readyTile:g.route.tile});
+  assert.equal(g.terminal,'shelter');assert.deepEqual(g.route.picks,{A:choice,B:choice});
+ }
+});
 
 test('1b-2: manual {fork:n} picks the branch; the hold refuses other input; no random drawn; old ids and bad numbers refused',()=>{
  const c=chapterOne(),F=c.tiles.A.markers.F;
@@ -62,7 +156,7 @@ test('1b-2: manual {fork:n} picks the branch; the hold refuses other input; no r
   assert.equal(g.route.forkRng,rng,'a button pick draws nothing');assert.equal(g.route.region,['a1','a2','a3'][choice-1]);
   assert.deepEqual(g.route.taken,[{fork:'A',choice,region:['a1','a2','a3'][choice-1]}]);
   assert.deepEqual(tick(g,AUTO,[{fork:1}]),[false],'a second pick is refused');
-  for(let i=0;i<20000&&g.status==='playing';i++)tick(g,AUTO);assert.equal(g.status,'won');assert.deepEqual(g.route.picks,{A:choice});}
+  for(let i=0;i<20000&&g.route.tile==='A';i++)tick(g,AUTO);assert.equal(g.route.tile,'B');assert.deepEqual(g.route.picks,{A:choice});}
 });
 
 test('1b-3: no backtrack: past F the ridge closes, past J the branch closes, and pushing back stays in the new corridor',()=>{
@@ -104,11 +198,11 @@ test('1b-5: the "inside" event clock (data option): 12 s of active time, pause a
  let ticksInside=0,guard=0;while(st.state==='running'&&guard++<2000){tick(g,AUTO);if(dist(g.hero,E.at)<=E.radius+1e-9)ticksInside++;}
  assert.equal(st.state,'done');assert(Math.abs(st.activeTime-12)<.02+1e-9,'active time '+st.activeTime);
  assert.equal(g.route.flaskBonus,4);assert.equal(g.route.packs.P3b,'dormant','P3b waits for the hero after the event');
- for(let k=0;k<20000&&g.status==='playing';k++)tick(g,AUTO);assert.equal(g.status,'won');assert.equal(g.route.packs.P3b,'cleared');
+ for(let k=0;k<20000&&g.route.tile==='A';k++)tick(g,AUTO);assert.equal(g.route.tile,'B');assert.equal(g.route.packs.P3b,'cleared');
 });
 
 const digest=(seed:number,traversal=false)=>{const h=createHash('sha256');const g=chapterRun(111,seed);if(traversal)g.traversal=SOURCE_TRAVERSAL;
- for(let t=0;t<20000&&g.status==='playing';t++){tick(g,AUTO,t%97===13?[{dash:true}]:t%61===7?[{attack:true}]:[]);h.update(JSON.stringify(g.view()));}return h.digest('hex');};
+ for(let t=0;t<20000&&g.route.tile==='A';t++){tick(g,AUTO,t%97===13?[{dash:true}]:t%61===7?[{attack:true}]:[]);h.update(JSON.stringify(g.view()));}return h.digest('hex');};
 test('1b-6: same seed -> same snapshot digest; another fork seed -> another route',()=>{
  for(const choice of [1,2,3]){assert.equal(digest(SEED[choice]),digest(SEED[choice]));}
  assert.notEqual(digest(SEED[1]),digest(SEED[2]));
@@ -118,7 +212,7 @@ test('1b-6: same seed -> same snapshot digest; another fork seed -> another rout
 });
 
 test('1b-7: settlement happens once per region (ids are unique), only at fork pick / region exit / trial end',()=>{
- for(const choice of [1,2,3]){const {g}=autoRun(SEED[choice]);const ids=g.route.settled.map(s=>s.region);assert.equal(new Set(ids).size,ids.length);assert.deepEqual(ids,g.route.visited);
+ for(const choice of [1,2,3]){const {g}=autoRun(SEED[choice]);const ids=g.route.settled.map(s=>s.region);assert.equal(new Set(ids).size,ids.length);assert.deepEqual(ids,g.route.visited.slice(0,-1));
   const before=JSON.stringify(g.route.settled);assert.equal(g.route.settle('ridge',999),null);assert.equal(g.route.settle(ids[1],999),null);assert.equal(JSON.stringify(g.route.settled),before);
   // ridge settles at the pick, the branch at J, joinA at X; times increase
   const at=g.route.settled.map(s=>s.at);assert(at[0]<at[1]&&at[1]<at[2]);}
@@ -170,7 +264,7 @@ test('1b: loading waits for readyTile, the snapshot carries the chapter keys and
  for(let i=0;i<20;i++)tick(g,{x:0,y:0,auto:true,readyTile:'B'} as any);assert.equal(g.phase,'loading');assert.equal(g.elapsed,0);
  assert.deepEqual(tick(g,{x:0,y:0,auto:true} as any,[{attack:true}]),[false]);
  tick(g,AUTO);v=g.view();assert.equal(v.phase,'combat');assert.equal(v.protocol,CHAPTER_PROTOCOL);assert.equal(v.chapterRun,true);
- assert.deepEqual(v.chapter,{id:'windward_field',revision:1});assert.deepEqual(v.region,{id:'ridge',name:'새풀고개',role:'common',shape:'갈림',mobLevel:2});
+ assert.deepEqual(v.chapter,{id:'windward_field',revision:2});assert.deepEqual(v.region,{id:'ridge',name:'새풀고개',role:'common',shape:'갈림',mobLevel:2});
  assert.equal(v.tile,'A');assert.equal(v.nextTile,'B');assert.equal(v.room,0);assert.equal(v.movementMode,'plane');assert.equal(v.cameraMode,'QuarterView');assert.equal(v.heroKit,'pink-iai');
  assert.deepEqual(v.objective,{kind:'pack',left:2,total:2,mobsLeft:19,mobsTotal:19});
  for(const k of ['routeZone','totalRooms','zoneKills','totalPerZone','mountSunday','mountCampaign'])assert(!(k in v),k);
@@ -189,14 +283,11 @@ test('1b: training kernel mode:"chapter" runs the same engine (snapshot = engine
  const c:any=vm.createContext({});vm.runInContext(bundle,c);const boot={mode:'chapter',seed:111,forkSeed:SEED[2],traversalProfile:'source-run-v2',kitTempo:1,autoSkills:true,build:{skills}};
  const first=JSON.parse(c.stageInitialize(JSON.stringify(boot)));assert.equal(first.protocol,CHAPTER_PROTOCOL);assert(first.map&&first.map.chapterTile==='A');assert.equal(first.traversalProfile,'source-run-v2');
  const g=new ChapterRunEngine(111,SEED[2]);g.traversal=SOURCE_TRAVERSAL;g.setKitTempo(1);g.autoSkills=true;g.skillIds=ids;g.skillEnabled=ids.map(a=>!!a);g.skillSupportCounts=ids.map(()=>0);let maps=0;
- for(let t=0;t<20000&&g.status==='playing';t++){const commands=t%89===3?[{dash:true}]:[];tick(g,AUTO,commands);const s=JSON.parse(c.stageAdvance(JSON.stringify({steps:1,input:AUTO,commands,snapshot:true})));if(s.map)maps++;
+ for(let t=0;t<20000&&g.status==='playing'&&g.route.tile==='A';t++){const commands=t%89===3?[{dash:true}]:[];tick(g,AUTO,commands);const s=JSON.parse(c.stageAdvance(JSON.stringify({steps:1,input:AUTO,commands,snapshot:true})));if(s.map)maps++;
   if(t%50===0||g.status!=='playing'){const v=JSON.parse(JSON.stringify(g.view()));for(const k of Object.keys(v))assert.deepEqual(s[k],v[k],k+' @'+t);}}
- // combo6 (2026-11-30): this drive also forces a dash every 89 ticks. At f54d97ed it ended won with 10 of 500 HP (490 taken); the
- // six-cut chain takes one more slime hit (525) and the hero falls at the 50th kill. Parity is the point here (the views above match
- // to the last tick); survival of the boot AUTO drive (no forced dash) is checked below.
- assert.notEqual(g.status,'playing');assert.equal(maps,0);
+ assert(g.status==='dead'||g.route.tile==='B');assert.equal(maps,g.route.tile==='B'?1:0);
  for(const fork of [SEED[1],SEED[2],SEED[3]]){const h=new ChapterRunEngine(111,fork);h.traversal=SOURCE_TRAVERSAL;h.setKitTempo(1);h.autoSkills=true;h.skillIds=ids;h.skillEnabled=ids.map(a=>!!a);h.skillSupportCounts=ids.map(()=>0);
-  for(let t=0;t<20000&&h.status==='playing';t++)tick(h,AUTO);assert.equal(h.status,'won','boot AUTO drive, fork seed '+fork+', HP left '+h.hero.hp);}
+  for(let t=0;t<20000&&h.route.tile==='A';t++)tick(h,AUTO);assert.equal(h.route.tile,'B','boot AUTO drive, fork seed '+fork+', HP left '+h.hero.hp);}
  for(const mode of ['mount','boss'])assert.equal(JSON.parse(c.stageInitialize(JSON.stringify({mode,seed:111}))).localProtocol,'island-training-local-v1');
  assert.throws(()=>c.stageInitialize('{"mode":"unknown"}'));
 });
@@ -245,7 +336,7 @@ test('1b: chapter 1 event clock is "started" (design 2026-11-30): it keeps count
  assert(dist(g.hero,E.at)<=E.radius,'back inside');assert.equal(st.state,'running');assert(st.activeTime>a1+1,'re-entry continues: '+st.activeTime);
  tick(g,AUTO);assert(st.activeTime>prev,'still counting inside');
  let k=0;while(st.state==='running'&&k++<2000)tick(g,AUTO);assert.equal(st.state,'done');assert.equal(g.route.flaskBonus,4);
- for(let k=0;k<20000&&g.status==='playing';k++)tick(g,AUTO);assert.equal(g.status,'won');assert(Math.abs(st.doneAt!-st.startedAt!-11.98)<.02+1e-9);
+ for(let k=0;k<20000&&g.route.tile==='A';k++)tick(g,AUTO);assert.equal(g.route.tile,'B');assert(Math.abs(st.doneAt!-st.startedAt!-11.98)<.02+1e-9);
 });
 
 // ---- map collision plan 2 (maintenance/chapter1-map-collision-20261130): walk band = dirt + margin, props block ----

@@ -21,8 +21,7 @@ const fail=m=>{throw new Error('import-chapter-design: '+m);};
 const near=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
 
 // ---- tiles and markers ----
-// A is the only built tile in step 1 (TECH_PLAN 8, 1a/1b): its markers and paths come from level_A_v2. B and C keep the design
-// draft waypoints (data.json drafts) so the whole graph has positions, but they have no terrain or packs yet (status 'planned').
+// B uses the design's three paths. C projects the designed segment lengths onto a straight meadow.
 const markerList=obj=>Object.entries(obj).map(([id,xz])=>({id,xz_m:[xz[0],xz[1]]}));
 const aOrigin=coords.terrain.child_prefab_local_xyz_m;
 
@@ -77,12 +76,37 @@ const aDressing={
 };
 for(const g of aDressing.gates)for(const [i,p] of g.posts.entries()){const want=i===0?g.a_xz_m:g.b_xz_m;
  if(Math.hypot(p.xz_m[0]-want[0],p.xz_m[1]-want[1])>.011)fail('gate '+g.at+' post '+p.source+'.'+p.end+' '+p.xz_m+' vs '+want);}
+const cPaths=design.drafts.C_paths,cDraft=design.drafts.C_waypoints_xz_m;
+const cMarkers={};let along=4;
+const cRoute=[...cPaths.terrace,...cPaths.boss.slice(1)];
+for(const [i,id] of cRoute.entries()){
+ if(i){const from=cDraft[cRoute[i-1]],to=cDraft[id];along+=Math.hypot(to[0]-from[0],to[1]-from[1]);}
+ cMarkers[id]=[round4(along),20];
+}
+cMarkers.B=[round4(cMarkers.H[0]+Math.hypot(cDraft.B[0]-cDraft.H[0],cDraft.B[1]-cDraft.H[1])),20];
+
+// Routes walked in the Willowford editor's check_village.py, in its camera-plane metres (right, up).
+// Map each pair once into metres local to a tile whose Unity X/Z origin is (-45,-37).
+const south=[[0,-32],[0,-26.7],[0,-20.4],[.1,-16.7],[-.44,-13.45],[-1.43,-8.1],[-1.13,-4.25]];
+const right=[[1.23,-2.21],[1.48,.12],[1.38,2.66],[.89,4.77]];
+const north=[[.91,6.07],[1.47,8.42],[2.93,11.4],[3.20,15.09],[2.80,18.43],[2.16,22.87],[1.29,25],[-.48,27.49],[-1.11,30.42],[-.94,33.5],[-.31,37.5]];
+const villageXZ=([r,u])=>[round4(u+45),round4(37-r)];
+const villageMain=[...south,...right,...north].map(villageXZ);
+const villageSides=[
+ [south.at(-1),[-2.73,-2.1],[-2.76,-.24],[-2.75,1.30],[-1.29,3.10],right.at(-1)],
+ [[0,-16],[-3.9,-15.46],[-6.1,-16.7],[-8.83,-17.50],[-10.6,-17.8]],
+ [south.at(-1),[-5.10,-4.19],[-8.15,-5.69],[-10.4,-7.2]],
+ [[.1,-13.45],[3.05,-11.75],[6.83,-10.37],[9.3,-9.3]],
+ [[-2.73,-2.1],[-4.29,-1.20],[-6.01,-.63],[-7.6,-.9]],
+ [[3.20,15.09],[4.75,12.88],[6.90,10.9]]
+].map(path=>path.map(villageXZ));
 const tiles=[
  {id:'A',status:'built',source:'nature-central-v1',origin_m:[aOrigin[0],aOrigin[2]],extent_m:[...coords.terrain.extent_xz_m],
   camera:{mode:'QuarterView',fixed:true},markers:coords.markers.map(m=>({id:m.id,xz_m:[...m.xz_m]})),props:aProps,walk:aWalk,dressing:aDressing},
- {id:'B',status:'planned',source:null,origin_m:null,extent_m:[100,100],camera:{mode:'QuarterView',fixed:true},markers:markerList(design.drafts.B_waypoints_xz_m),props:[]},
- {id:'C',status:'planned',source:null,origin_m:null,extent_m:[100,100],camera:{mode:'Side25D',fixed:true},markers:markerList(design.drafts.C_waypoints_xz_m),props:[]},
- {id:'hub',status:'planned',source:null,origin_m:null,extent_m:[0,0],camera:{mode:'QuarterView',fixed:true},markers:[],props:[]},
+ {id:'B',status:'built',source:'chapter-meadow-v1',origin_m:[0,0],extent_m:[100,100],camera:{mode:'QuarterView',fixed:true},markers:markerList(design.drafts.B_waypoints_xz_m),props:[]},
+ {id:'C',status:'built',source:'chapter-meadow-v1',origin_m:[0,0],extent_m:[128,40],camera:{mode:'QuarterView',fixed:true},markers:markerList(cMarkers),props:[]},
+ {id:'hub',status:'built',source:'willowford-v1',origin_m:[-45,-37],extent_m:[97,74],camera:{mode:'QuarterView',fixed:true},
+  markers:villageMain.map((xz_m,i)=>({id:'street-'+i,xz_m})),props:[]},
 ];
 const tileOf=layout=>layout==='hub'?'hub':layout;
 
@@ -91,7 +115,7 @@ const via={};
 for(const s of coords.segments)via[s.region]=[...s.via];
 for(const [k,v] of Object.entries(design.drafts.B_paths))via[k]=[...v];
 for(const [k,v] of Object.entries(design.drafts.C_paths))via[k]=[...v];
-via.hub=[];
+via.hub=tiles.find(t=>t.id==='hub').markers.map(m=>m.id);
 
 // ---- forks, branch rules ----
 const radius=coords.trigger_rules;
@@ -104,7 +128,7 @@ const branchRules=design.branch_rules.map(r=>({choice:r.choice,icon:r.icon,mobLe
  xpMult:r.xp_mult,goldMult:r.gold_mult,itemMult:r.item_mult,rareMult:r.rare_mult,alignmentSlot:null}));
 const base=design.base_drop;
 
-// ---- packs and events (A only) ----
+// ---- packs and events ----
 // Event clock (data.json event_clock, 2026-11-30): 'latch_on_first_entry' = 'started' (runs from the first eligible entry to the end,
 // outside the circle too, re-entry continues, pause stops it); 'inside' = only while the hero stands in the circle.
 const CLOCK={latch_on_first_entry:'started',inside:'inside'};
@@ -117,9 +141,29 @@ const packs=packsA.packs.map(p=>({id:p.id,region:p.region,center:p.id,activation
 for(const p of packsA.packs){const counts={small:0,large:0,elite:0};for(const m of p.members)counts[m.kind]++;
  if(counts.small!==p.small||counts.large!==p.large_normal||counts.elite!==p.elite||p.members.length!==p.total)fail('pack '+p.id+' member counts');
  if(!coords.markers.some(m=>m.id===p.id&&m.xz_m[0]===p.center_xz_m[0]&&m.xz_m[1]===p.center_xz_m[1]))fail('pack '+p.id+' centre is not its marker');}
+const bridgeClock=clockDef.events.find(e=>e.region_id==='b2')??fail('b2 event');
+const bridgeEvent={id:'b2-bridge',region:'b2',marker:'EV',radius_m:clockDef.trigger_radius_m,kind:'hold',clock:CLOCK[clockDef.mode],
+ seconds:bridgeClock.duration_s,after:[],bonusFlaskPoints:design.flask_rules.event2_bonus_points};
+const events=[event,bridgeEvent];
+// Use the design card's pack size and its centre on each selected route. The second joinB pack follows the first.
+const centres={hollow:['P0'],b1:['Q2'],b2:['Q3','Q4'],b3:['Q5'],joinB:['X','OUT'],terrace:['P6','P7','P9'],boss:['B']};
+for(const [id,markers] of Object.entries(centres)){
+ const r=design.regions.find(r=>r.id===id);
+ if(markers.length!==r.packs.length)fail('pack coordinates for '+id);
+ markers.forEach((center,i)=>{
+  const count=r.packs[i],isBoss=id==='boss';
+  const members=Array.from({length:count},(_,j)=>{
+   const angle=2*Math.PI*j/count,ring=j%2===0?1.1:1.8;
+   const pos=isBoss?[0,0]:[round4(Math.cos(angle)*ring),round4(Math.sin(angle)*ring)];
+   const last=j===count-1,elite=last&&i===markers.length-1&&r.end_elite;
+   return {kind:isBoss||elite?'elite':last&&r.choice===3?'large':'small',contact_m:pos,approach_m:[...pos]};
+  });
+  packs.push({id:id+'-'+center,region:id,center,activation_m:isBoss?7.2:5.5,after:[],mobLevel:r.mob_level,members});
+ });
+}
 // after: the previous pack or event along the region's path ("직전 무리·사건을 정리한 진행선 위", packs.json activation).
 for(const [region,list] of Object.entries(via)){let prev=null;
- for(const marker of list){const pack=packs.find(p=>p.region===region&&p.center===marker),ev=event.region===region&&event.marker===marker?event:null;
+ for(const marker of list){const pack=packs.find(p=>p.region===region&&p.center===marker),ev=events.find(e=>e.region===region&&e.marker===marker);
   const item=pack??ev;if(!item)continue;item.after=prev?[prev]:[];prev=item.id;}}
 if(event.after.join()!==clockEvent.required_completed_pack)fail('event '+event.id+' after '+event.after+' vs '+clockEvent.required_completed_pack);
 
@@ -132,19 +176,23 @@ const exitOf=r=>{
  const e=r.exit,tile=tileOf(r.layout);
  if(e.kind==='terminal'){if(e.next.length||e.radius_m!==0)fail('terminal exit of '+r.id);return {kind:'terminal'};}
  const m=tileMarker(tile,e.marker_id);if(!m)fail('exit marker '+e.marker_id+' of '+r.id+' is not a marker of tile '+tile);
- if(m.xz_m[0]!==e.position_xz_m[0]||m.xz_m[1]!==e.position_xz_m[1])fail('exit '+r.id+' position '+e.position_xz_m+' vs marker '+m.xz_m);
+ const reference=tile==='C'?cDraft[e.marker_id]:m.xz_m;
+ if(reference[0]!==e.position_xz_m[0]||reference[1]!==e.position_xz_m[1])fail('exit '+r.id+' position '+e.position_xz_m+' vs marker '+reference);
  if(e.kind==='fork_choice'){const fork=forks.find(f=>f.entry===r.id);if(!fork||fork.id!==e.fork_id)fail('fork exit of '+r.id);return {kind:'fork',fork:fork.id};}
  if(e.kind!=='forward'||e.next.length!==1)fail('exit kind '+e.kind+' of '+r.id);
  const to=e.next[0].region_id,target=design.regions.find(x=>x.id===to)??fail('exit target '+to);
- if(to===design.chapter.terminal)return {kind:'hub',to};
+ if(to===design.chapter.terminal)return {kind:'hub',to,marker:e.marker_id,radius_m:e.radius_m};
  const kind=to===design.chapter.boss?'boss':tileOf(target.layout)===tile?'region':'tile';
  return {kind,to,marker:e.marker_id,radius_m:e.radius_m};
 };
 const width=coords.width;
+// Health tuning for the bundled practice loadout at the design's regional combat budgets.
+// A large member has twice the regional health, the end elite four times. The boss uses its single health pool.
+const mobHP={ridge:500,a1:450,a2:390,a3:1120,joinA:165,hollow:910,b1:735,b2:480,b3:1080,joinB:165,terrace:250,boss:5700};
 const regions=design.regions.map(r=>{
  const role=ROLE[r.id]??(r.choice?'branch':fail('role of '+r.id)),fork=forks.find(f=>f.choices.includes(r.id));
- const regionPacks=packs.filter(p=>p.region===r.id).map(p=>p.id),ev=event.region===r.id?event.id:null;
- if(tileOf(r.layout)==='A'&&regionPacks.length!==r.packs_count)fail('region '+r.id+' pack count');
+ const regionPacks=packs.filter(p=>p.region===r.id).map(p=>p.id),ev=events.find(e=>e.region===r.id)?.id??null;
+ if(regionPacks.length!==r.packs_count)fail('region '+r.id+' pack count');
  let reward;
  if(fork){const rule=design.branch_rules.find(b=>b.choice===r.choice),f=design.forks.find(x=>x.id===fork.id);
   // The design's precomputed card must be the rule applied to the fork base (TECH_PLAN 4): the kernel computes it, not the JSON.
@@ -153,15 +201,17 @@ const regions=design.regions.map(r=>{
   if(f.base_mob_level+rule.mob_level_delta!==r.mob_level)fail('branch mob level '+r.id);
   reward={fromBranch:fork.id};}
  else reward={xp:r.reward.xp,gold:r.reward.gold,rolls:r.reward.rolls,itemP:r.reward.item_p,rareP:r.reward.rare_given_item_p};
- return {id:r.id,name:r.name,tile:tileOf(r.layout),role,shape:r.shape,mobLevel:r.mob_level,choice:r.choice??null,via:via[r.id]??fail('via of '+r.id),
+ return {id:r.id,name:r.id==='hub'?'별가림쉼터':r.name,tile:tileOf(r.layout),role,shape:r.shape,mobLevel:r.mob_level,
+  ...(r.id in mobHP?{baseMobHP:mobHP[r.id]}:{}),choice:r.choice??null,via:via[r.id]??fail('via of '+r.id),
   // walk_band.road_half_width_source: a region's own hw (data.json regions[].hw) overrides the coordinates width.
- halfWidth_m:r.hw??(role==='branch'?width.branch_m:width.common_m)/2,
-  clearings:regionPacks.map(id=>({marker:packs.find(p=>p.id===id).center,halfWidth_m:width.clearing_m/2})),
+ halfWidth_m:role==='hub'?.85:r.hw??(role==='branch'?width.branch_m:width.common_m)/2,
+ ...(role==='hub'?{sidePaths_m:villageSides}:{}),
+  clearings:regionPacks.map(id=>({marker:packs.find(p=>p.id===id).center,halfWidth_m:role==='boss'?7:width.clearing_m/2})),
   packs:regionPacks,event:ev,exit:exitOf(r),reward,alignmentSlot:null};
 });
 
 const chapter={
- id:design.chapter.id,revision:1,name:design.chapter.name,number:design.chapter.number,
+ id:design.chapter.id,revision:2,name:design.chapter.name,number:design.chapter.number,
  entry:design.chapter.entry,boss:design.chapter.boss,hub:design.chapter.terminal,
  source:{design:'maintenance/chapter1-design-20261129',files:['data.json','level_A_v2/coordinates.json','level_A_v2/packs.json','level_A_v2/boundary_fill_A.json',
   SURVEY+'props_near_roads_A.json',SURVEY+'fences_A.json'],schema:design.schema_version},
@@ -171,7 +221,7 @@ const chapter={
  mobRadius_m:{small:design.mob_body_sizes.small.radius_m,large:design.mob_body_sizes.large.radius_m,elite:design.mob_body_sizes.elite.radius_m},
  tiles,regions,
  edges:design.connections.map(c=>({from:c.source,to:c.target})),
- forks,branchRules,packs,events:[event],
+ forks,branchRules,packs,events,
  rewards:{rollsPerBranch:base.rolls_per_branch,itemP:base.item_p,rareGivenItemP:base.rare_given_item_p},
 };
 
@@ -185,6 +235,8 @@ function format(v,indent=''){
  return JSON.stringify(v);
 }
 const out=format(chapter)+'\n',file=path.join(repo,'src/lib/chapter/data/chapter1.json');
-if(check){if(!fs.existsSync(file)||fs.readFileSync(file,'utf8')!==out)throw new Error('Stale chapter1.json: run node scripts/rpg/import-chapter-design.mjs');}
-else{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,out);}
+for(const target of [file,path.join(repo,'unity/IslandGame/Assets/Island/Chapter/Data/chapter1.json')]){
+ if(check){if(!fs.existsSync(target)||fs.readFileSync(target,'utf8')!==out)throw new Error('Stale '+target+': run node scripts/rpg/import-chapter-design.mjs');}
+ else{fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,out);}
+}
 console.log(JSON.stringify({file:path.relative(repo,file),bytes:Buffer.byteLength(out),regions:regions.length,packs:packs.length,checked:check}));

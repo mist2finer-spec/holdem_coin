@@ -11,10 +11,11 @@ namespace IslandGame {
   // URP terrain albedo = texture x remap max: Polytope's grey-olive ground warmed toward trodden earth.
   public static readonly Vector4 EarthRemapMax=new Vector4(1.6f,1.3f,.88f,1);
   readonly Terrain terrain;readonly TerrainCollider collider;readonly TerrainData original;readonly SourceEnvironmentGrass grass;
-  TerrainData painted;TerrainLayer earth;
+  TerrainData painted;TerrainLayer earth;readonly System.Collections.Generic.List<TerrainLayer> toned=new System.Collections.Generic.List<TerrainLayer>();
   public readonly ChapterPathMask Mask;
   public bool Shown{get;private set;}
   public int PaintedTexels{get;private set;}
+  public TerrainData PaintedData=>painted;
   public int HiddenGrass=>grass?grass.HiddenCount:0;
 
   ChapterGroundDressing(Terrain terrain,SourceEnvironmentGrass grass,ChapterPathMask mask){
@@ -40,7 +41,7 @@ namespace IslandGame {
    int layer=EarthIndex(original);if(layer<0){Debug.LogWarning("Chapter road: terrain data "+original.name+" has no earth layer");return null;}
    var copy=Object.Instantiate(original);copy.name=original.name+" · chapter road";
    var layers=copy.terrainLayers;earth=Object.Instantiate(layers[layer]);earth.name=layers[layer].name+" · chapter road";earth.diffuseRemapMax=EarthRemapMax;
-   layers[layer]=earth;copy.terrainLayers=layers;PaintedTexels=PaintRect(copy,layer);return copy;
+   layers[layer]=earth;ChapterLook.Mute(layers,toned);copy.terrainLayers=layers;PaintedTexels=PaintRect(copy,layer);return copy;
   }
   // Paints the mask's bounding rectangle only. New earth = e + (1 - e) x old earth; every other layer is scaled by (1 - e).
   int PaintRect(TerrainData data,int layer){
@@ -61,6 +62,7 @@ namespace IslandGame {
   public void Dispose(){
    if(terrain&&Shown)Use(original);if(grass&&Shown)grass.Restore();Shown=false;
    if(painted)Object.Destroy(painted);if(earth)Object.Destroy(earth);painted=null;earth=null;
+   foreach(var layer in toned)if(layer)Object.Destroy(layer);toned.Clear();
   }
  }
 }

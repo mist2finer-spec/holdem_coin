@@ -51,9 +51,18 @@ namespace IslandGame {
    var models=Battle3DAssets.LoadForBattle();if(models&&models.hero&&models.slime){threeD=gameObject.AddComponent<Battle3DView>();threeD.assets=models;threeD.legacyAssets=models.IsKit?Battle3DAssets.LoadDefault():null;widthLock=cameraObject.AddComponent<CameraHorizontalWidthLock>();widthLock.enabled=false;CameraRig=pivotObject.AddComponent<BattleCameraController>();CameraRig.externallyDriven=true;CameraRig.maxBossDistance=40;CameraRig.Bind(view);}
   }
   public void Clear(){combatBuffer.Reset();PresentationState=null;if(MountZoneStream.Current)MountZoneStream.Current.BossLoading=false;mountRoom=-1;OverridePresentationView=false;heroProjection.Reset();bossMovement.Reset();cameraPoseReady=false;if(CameraRig){CameraRig.SetViewMode(ViewMode.Side25D);CameraRig.ResetPose();}rollPresentation.Reset();walkFilter.Reset();landingMesh=null;if(threeD)threeD.Clear();if(world)Destroy(world);actors.Clear();actorPaths.Clear();actorData.Clear();keys.Clear();bodyHeights.Clear();clock=new NativeCombatClock();lastSnapshot=null;lastVisual=0;foreach(var item in owned)if(item&&item!=Output)Destroy(item);owned.RemoveAll(item=>item!=Output);sessionId=null;}
-  void NewWorld(){Clear();world=new GameObject("Authoritative battle view");world.transform.SetParent(transform);sessionId=(string)session.State["id"];
-   var map=session.Map;environmentKey=(string)map?["environment"];
-   if(Uses3D){threeD.Build(world.transform,map,view);return;}
+  void NewWorld(){
+   var map=session.Map;
+   // A tile change reconstructs the world. Keep the shot the player selected for this chapter run.
+   var shot=threeD&&threeD.Chapter!=null&&ChapterSnapshotView.IsChapterMap(map)&&sessionId==(string)session.State["id"]
+    ?threeD.Chapter.Shot:ChapterCameraShots.Default;
+   Clear();world=new GameObject("Authoritative battle view");world.transform.SetParent(transform);sessionId=(string)session.State["id"];
+   environmentKey=(string)map?["environment"];
+   if(Uses3D){
+    threeD.Build(world.transform,map,view);
+    if(threeD.Chapter!=null&&threeD.Chapter.Shot!=shot)threeD.Chapter.SetShot(shot);
+    return;
+   }
    if(map!=null){foreach(var room in (JArray)map["rooms"]){float x1=(room.Value<float>("x1"))*48,x2=(room.Value<float>("x2")+1)*48,e=room.Value<float>("elevation");Backdrop(x1,x2,e);}
     foreach(var gate in (JArray)map["gates"]){foreach(var ledge in (JArray)gate["ledges"]){if(!landingMesh){landingMesh=IslandDisplayMeshes.Create(PrimitiveType.Quad);owned.Add(landingMesh);}var go=new GameObject("Climb landing ledge",typeof(MeshFilter),typeof(MeshRenderer));go.GetComponent<MeshFilter>().sharedMesh=landingMesh;go.transform.SetParent(world.transform);go.layer=30;go.transform.position=new Vector3(ledge.Value<float>("x")/100,ledge.Value<float>("elevation")/100-.05f,1);go.transform.localScale=new Vector3(.32f,.1f,1);var m=new Material(Shader.Find("Unlit/Color"));m.color=new Color(.35f,.30f,.22f);owned.Add(m);go.GetComponent<Renderer>().sharedMaterial=m;}}
    }else Backdrop(0,5000,0);
@@ -157,8 +166,17 @@ namespace IslandGame {
    var shown=shownActors;shown.Clear();shown.Add("hero");foreach(var m in state[campaign?"enemies":"mobs"] as JArray??NativeCombatPresentation.EmptyArray){
     if((bool?)m["unityBoss"]==true)continue;
     if(!campaign&&(int)NativeCombatPresentation.N(m["room"])!=(int)NativeCombatPresentation.N(state["room"]))continue;
-    bool dead=NativeCombatPresentation.N(m["hp"])<=0;if(dead&&elapsed-NativeCombatPresentation.N(m["until"])>.5f)continue;
-    int species=(int?)m[campaign?"actorType":"species"]??0;var profile=index["monsters"]?[SpeciesText(species)];if(profile==null)continue;
+    int species=(int?)m[campaign?"actorType":"species"]??0;
+    bool dead=NativeCombatPresentation.N(m["hp"])<=0;
+    bool chapterCreature=Uses3D&&threeD.Chapter!=null&&ChapterCreature.Supports(species);
+    if(dead&&elapsed-NativeCombatPresentation.N(m["until"])>(chapterCreature&&species==ChapterCreature.Hillock?3.85f:.5f))continue;
+    if(chapterCreature){
+     string creatureId=MobIdText(m["id"]??m["slot"]);shown.Add(creatureId);
+     var position=threeD.Chapter.Map.World(m);
+     threeD.DrawChapterCreature(creatureId,species,m,position,elapsed,frameAdvance,VisualTime);
+     continue;
+    }
+    var profile=index["monsters"]?[SpeciesText(species)];if(profile==null)continue;
     float mx=NativeCombatPresentation.N(m["x"]),height=NativeCombatPresentation.N(m["elevation"]);if(!campaign&&(bool?)state["unityBossMode"]!=true)height=NativeCombatPresentation.N(session.Map?["rooms"]?[(int)NativeCombatPresentation.N(m["room"])]?["elevation"]);
     string id=MobIdText(m["id"]??m["slot"]),mode=m.Value<string>("state")??"idle",clip=dead?(string)profile["clips"]?["death"]:m.Value<string>("castClip")??profile["clips"]?[mode=="windup"?"attack":mode=="walk"?"move":"idle"]?.Value<string>()??"stay1";
     if(Uses3D&&!threeD.ShouldPresent(mx))continue;

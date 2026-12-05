@@ -25,6 +25,11 @@ namespace IslandGame {
   readonly Card[] cards=new Card[3];readonly TextMeshProUGUI[] tickets=new TextMeshProUGUI[TicketRows];
   RectTransform root,fork,toast,result;CanvasGroup toastGroup;ChapterBranchGlyph toastGlyph;
   TextMeshProUGUI forkHeader,toastText,resultTitle,resultSub,resultTime,resultKills,resultBranch,ticketTotal,ticketOdds;
+  RectTransform villagePanel;
+  TextMeshProUGUI villageMessage;
+  Button villageRetry;
+  Battle3DView villageView;
+  static readonly string[] VillageMessages={"별가림쉼터 불러오는 중","별가림쉼터 불러오는 중 ·","별가림쉼터 불러오는 중 ··","별가림쉼터 불러오는 중 ···"};
   int cardCount,pendingChoice;bool forkFilled,resultFilled,lastPickAuto;float toastUntil,pressHoldUntil;
 
   public ChapterBattleHud(IslandApp app,TMP_FontAsset font,RectTransform stage){this.app=app;this.font=font;this.stage=stage;data=ChapterHudData.Load();}
@@ -38,19 +43,28 @@ namespace IslandGame {
   public bool OwnsEnd(JObject state)=>ChapterHudRules.ShowResult(state);
 
   public void Build(){
-   root=Rect("ChapterHud",stage);Stretch(root);root.SetAsLastSibling();BuildFork();BuildToast();BuildResult();root.gameObject.SetActive(false);
+   root=Rect("ChapterHud",stage);Stretch(root);root.SetAsLastSibling();BuildFork();BuildToast();BuildResult();BuildVillagePanel();root.gameObject.SetActive(false);
   }
 
   // Top bar (called from the throttled HUD refresh): false outside a chapter run, the old strings stay.
   public bool TopBar(JObject state,out string title,out string plate,out string objective,out float gauge){
    title=plate=objective=null;gauge=0;if(!top.Update(state,data))return false;
-   title=top.Title;plate=top.Plate;objective=top.Objective;gauge=ChapterHudRules.Gauge(state,data);return true;
+   title=top.Title;plate=top.Plate;objective=top.Objective;gauge=ChapterHudRules.Gauge(state,data);
+   if(ChapterSnapshotView.RegionId(state)=="boss"&&state["mobs"] is JArray mobs){
+    foreach(var mob in mobs)if((int?)mob["species"]==ChapterCreature.Hillock){
+     gauge=Mathf.Clamp01(NativeCombatPresentation.N(mob["hp"])/Mathf.Max(1,NativeCombatPresentation.N(mob["maxHP"])));
+     objective=gauge>0?"닻등 거인 힐록 · 체력 "+Mathf.CeilToInt(gauge*100)+"%":"힐록 처치 · 별가림쉼터로";
+     break;
+    }
+   }
+   return true;
   }
 
   // Every frame: fork buttons, pick notice, result screen.
   public void Tick(JObject state,bool sessionAuto){
    bool chapter=ChapterSnapshotView.IsChapter(state);if(root.gameObject.activeSelf!=chapter)root.gameObject.SetActive(chapter);
    if(!chapter){picks.Update(state,out _,out _,out _);forkFilled=resultFilled=false;pendingChoice=0;return;}
+   UpdateVillagePanel(state);
    bool ended=ChapterHudRules.ShowResult(state);
    bool waiting=!ended&&ChapterHudRules.ShowForkButtons(state,sessionAuto);
    bool shown=waiting||!ended&&pendingChoice!=0&&Time.unscaledTime<pressHoldUntil;
@@ -59,6 +73,31 @@ namespace IslandGame {
    if(picks.Update(state,out var choice,out var region,out var auto))ShowPick(choice,region,auto);
    float left=toastUntil-Time.unscaledTime;bool toastOn=!ended&&!shown&&left>0;SetActive(toast,toastOn);if(toastOn)toastGroup.alpha=Mathf.Clamp01(left/.4f);
    if(ended&&!resultFilled)FillResult(state);if(!ended)resultFilled=false;SetActive(result,ended);
+  }
+
+  void BuildVillagePanel(){
+   villagePanel=Rect("VillageLoading",root);
+   villagePanel.anchorMin=villagePanel.anchorMax=villagePanel.pivot=new Vector2(.5f,.5f);
+   villagePanel.sizeDelta=new Vector2(252,46);
+   var back=Plate(villagePanel,Dark,Rim,1.5f);
+   villageRetry=villagePanel.gameObject.AddComponent<Button>();
+   villageRetry.targetGraphic=back;
+   villageRetry.transition=Selectable.Transition.None;
+   villageRetry.navigation=new Navigation{mode=Navigation.Mode.None};
+   villageRetry.onClick.AddListener(()=>villageView?.Chapter?.Tile.LoadVillage());
+   villageMessage=Label(villagePanel,"Message","",16,TextAlignmentOptions.Center);
+   Stretch(villageMessage.rectTransform);
+   villagePanel.gameObject.SetActive(false);
+  }
+  void UpdateVillagePanel(JObject state){
+   bool loading=ChapterSnapshotView.RegionId(state)=="hub"&&ChapterSnapshotView.Phase(state)=="loading";
+   SetActive(villagePanel,loading);
+   if(!loading)return;
+   if(!villageView)villageView=Object.FindFirstObjectByType<Battle3DView>();
+   bool failed=villageView&&villageView.Chapter?.Tile.VillageLoadFailed==true;
+   villageRetry.interactable=failed;
+   villageRetry.targetGraphic.raycastTarget=failed;
+   villageMessage.text=failed?"마을 로딩 실패 · 눌러서 다시 시도":VillageMessages[(int)(Time.unscaledTime*3)%VillageMessages.Length];
   }
 
   // ---- fork ----

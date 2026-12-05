@@ -54,7 +54,9 @@ namespace IslandGame.Tests {
     var text=new ChapterHudText();Assert.IsTrue(text.Update(s));Assert.AreEqual("새풀고개",text.Region);
     Assert.AreEqual("pack",ChapterSnapshotView.ObjectiveKind(s));Assert.AreEqual("무리 정리 0/2 · 남은 몹 19",text.Objective);
     Assert.IsFalse(text.Update(s),"same values: no new strings");
-    CollectionAssert.AreEqual(new[]{"P1","P2","P4","P3","P3b","P5","P6"},((JObject)ChapterSnapshotView.RoutePacks(s)).Properties().Select(p=>p.Name));
+    var packs=ChapterSnapshotView.RoutePacks(s).Properties().Select(p=>p.Name);
+    CollectionAssert.AreEqual(new[]{"P1","P2","P4","P3","P3b","P5","P6","hollow-P0","b1-Q2","b2-Q3","b2-Q4",
+     "b3-Q5","joinB-X","joinB-OUT","terrace-P6","terrace-P7","terrace-P9","boss-B"},packs);
    }
   }
 
@@ -72,14 +74,20 @@ namespace IslandGame.Tests {
   // 1,000 over the trial and dies on the way).
   static JObject PracticeSkills(){var skills=new JArray();foreach(var id in new[]{"spark","frostshot","lightningball","arcdischarge","",""})
    skills.Add(new JObject{{"activeId",id},{"enabled",id.Length>0},{"supportIds",new JArray()}});return new JObject{{"skills",skills}};}
-  [Test] public void Auto_run_reaches_exit_X_and_ends_the_trial(){
+  [Test] public void Auto_run_passes_both_forks_and_enters_the_playable_shelter(){
    using(var k=new Kernel(7,PracticeSkills())){
-    JObject s=null;for(int i=0;i<1500;i++){s=k.Step(Input(true),null,5,i%10==9);if(s!=null&&ChapterSnapshotView.Status(s)!="playing")break;}
-    Assert.AreEqual("won",ChapterSnapshotView.Status(s));Assert.AreEqual("trial-exit",ChapterSnapshotView.Terminal(s));
-    Assert.AreEqual("complete",ChapterSnapshotView.Phase(s));
-    Assert.AreEqual(1,ChapterSnapshotView.RouteTaken(s).Count,"one branch taken at F");
-    Assert.AreEqual(3,ChapterSnapshotView.RouteSettled(s).Count,"ridge, branch, joinA settled once");
-    Assert.Greater(ChapterSnapshotView.Kills(s),20);
+    var s=k.First;
+    for(int i=0;i<3600&&ChapterSnapshotView.Phase(s)!="hub"&&ChapterSnapshotView.Status(s)=="playing";i++){
+     string tile=(string)k.Map["chapterTile"];
+     s=k.Step(Input(true,tile),null,5,i%5==4)??s;
+    }
+    Assert.AreEqual("playing",ChapterSnapshotView.Status(s));
+    Assert.AreEqual("shelter",ChapterSnapshotView.Terminal(s));
+    Assert.AreEqual("hub",ChapterSnapshotView.Phase(s));
+    Assert.AreEqual(ChapterTileEnvironment.Willowford,(string)k.Map["tileSource"]);
+    Assert.AreEqual(2,ChapterSnapshotView.RouteTaken(s).Count);
+    Assert.AreEqual(9,ChapterSnapshotView.RouteSettled(s).Count);
+    Assert.Greater(ChapterSnapshotView.Kills(s),80);
    }
   }
 

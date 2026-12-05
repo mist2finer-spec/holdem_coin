@@ -72,6 +72,7 @@ namespace IslandGame {
    // 1) Battle view: the whole screen (also under notches), old design units (390 wide) so damage text keeps its size.
    stage=Rect("BattleViewport",root.transform);viewport=stage.gameObject.AddComponent<UnityEngine.UI.RawImage>();viewport.raycastTarget=false;
    stageTap=Fill(Rect("AttackSurface",stage),new Color(0,0,0,0));Stretch((RectTransform)stageTap.transform);
+   var stageHole=stageTap.gameObject.AddComponent<IslandHudStageHole>();stageHole.app=app;
    var attack=stageTap.gameObject.AddComponent<UnityEngine.UI.Button>();stageTap.raycastTarget=true;attack.targetGraphic=stageTap;attack.onClick.AddListener(()=>Dispatch("attack",app.HudAttack));attack.navigation=new UnityEngine.UI.Navigation{mode=UnityEngine.UI.Navigation.Mode.None};
    for(int i=0;i<damage.Length;i++){damage[i]=Label(stage,"Damage"+i,"",15,TextAlignmentOptions.Center);damage[i].fontStyle=FontStyles.Bold;}
    overlay=Rect("ConnectionOrResult",stage).gameObject;Fill((RectTransform)overlay.transform,new Color(.035f,.08f,.10f,.94f));PanelFrame((RectTransform)overlay.transform,"ResultFrame");Stretch((RectTransform)overlay.transform);
@@ -79,7 +80,7 @@ namespace IslandGame {
    // 2) HUD overlay in canvas units (1080 wide = manifest pixels). Bottom first so the top group (menu popup) draws over it.
    hud=Rect("Hud",root.transform);Stretch(hud);bottom=Rect("Bottom",hud);Stretch(bottom);top=Rect("Top",hud);Stretch(top);
    BuildBottom();BuildTop();
-   if(UseV5Layout){v5=new IslandHudV5(app,font,Dispatch,stage);v5.Build(transform);bottom.gameObject.SetActive(false);var oldStick=stick;stick=v5.StickControl;if(oldStick)Destroy(oldStick);stageTap.gameObject.AddComponent<IslandHudStageHole>().owner=v5;}
+   if(UseV5Layout){v5=new IslandHudV5(app,font,Dispatch,stage);v5.Build(transform);bottom.gameObject.SetActive(false);var oldStick=stick;stick=v5.StickControl;if(oldStick)Destroy(oldStick);stageHole.owner=v5;}
    chapterHud=new ChapterBattleHud(app,font,stage);chapterHud.Build();
    // 3) Safe Area frame (old design units): escape popup over everything, dungeon panel.
    safe=Rect("SafeArea",root.transform);Stretch(safe);frame=Rect("PortraitFrame",safe);
@@ -114,7 +115,7 @@ namespace IslandGame {
    bossName=Label(bossBar,"BossName","아스트로스",28,TextAlignmentOptions.Center);Box((RectTransform)bossName.transform,0,-46,600,44);Pill(bossName);bossBar.gameObject.SetActive(false);
    notice=Label(top,"Notice","",24,TextAlignmentOptions.Center);Place((RectTransform)notice.transform,false,60,304,960,40);notice.color=new Color(1,.65f,.5f);Pill(notice);
    // Editor and development builds only (same rule as the practice entry, IslandApp). Digits and Hangul only: device fonts do not draw symbol glyphs.
-   if(Battle3DAssets.DevControls){tempoChosen=Battle3DAssets.DevKitTempo;tempoLabel=Label(top,"DevTempoLabel","템포",28,TextAlignmentOptions.MidlineRight);tempoLabel.color=Color.white;tempoLabel.fontStyle=FontStyles.Bold;Place((RectTransform)tempoLabel.transform,false,24,368,140,60);Pill(tempoLabel);
+   if(Battle3DAssets.DevControls&&!app.localChapterPreview){tempoChosen=Battle3DAssets.DevKitTempo;tempoLabel=Label(top,"DevTempoLabel","템포",28,TextAlignmentOptions.MidlineRight);tempoLabel.color=Color.white;tempoLabel.fontStyle=FontStyles.Bold;Place((RectTransform)tempoLabel.transform,false,24,368,140,60);Pill(tempoLabel);
     for(int i=0;i<3;i++){int n=i;tempoButtons[i]=Button(top,"DevTempo"+i,i.ToString(),()=>Dispatch("tempo:"+n,()=>ChooseKitTempo(n)),new Color(.09f,.18f,.21f));Place((RectTransform)tempoButtons[i].transform,false,176+i*84,368,76,60);TextOf(tempoButtons[i]).fontSize=30;}
     qualityLabel=Label(top,"DevQualityLabel","품질",28,TextAlignmentOptions.MidlineRight);qualityLabel.color=Color.white;qualityLabel.fontStyle=FontStyles.Bold;Place((RectTransform)qualityLabel.transform,false,24,436,140,60);Pill(qualityLabel);
     qualityPin=Button(top,"DevQualityPin","자동 A",()=>Dispatch("quality-rule",CycleQualityRule),new Color(.09f,.18f,.21f));qualityPinText=TextOf(qualityPin);qualityPinText.fontSize=28;Place((RectTransform)qualityPin.transform,false,176,436,244,60);}

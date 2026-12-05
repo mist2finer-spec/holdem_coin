@@ -70,6 +70,7 @@ namespace IslandGame {
   // Field lead (chapter tiles, 1e): in the QuarterView without a boss the follow point leans quarterLead m toward the hero's facing
   // (FacingWorld), eased over quarterLeadSmoothTime so AUTO's quick turns in a fight do not swing the view. 0 = off (every other mode).
   public float quarterLead,quarterLeadSmoothTime=.6f;Vector3 lead,leadVelocity;
+  public bool LateralQuarterLead {get;set;}
   public Vector3 CurrentLead=>lead;
   float BossDistanceCap=>heroCentricBoss?Mathf.Max(current.distance,heroCentricBossMaxDistance):float.PositiveInfinity;
   Bounds BossFootBounds=>new Bounds(boss.position+Vector3.up*bossFootHeight*.5f,new Vector3(bossFootRadius*2,bossFootHeight,bossFootRadius*2));
@@ -165,6 +166,9 @@ namespace IslandGame {
   Vector3 FieldLead(float dt){
    if(Mode!=ViewMode.QuarterView||quarterLead<=0||hasCue||boss&&boss.gameObject.activeInHierarchy){lead=leadVelocity=Vector3.zero;return lead;}
    var want=new Vector3(FacingWorld.x,0,FacingWorld.y);if(want.sqrMagnitude>1e-6f)want.Normalize();want*=quarterLead;
+   // On the town walk, keep the combat shot's depth even when the hero walks straight up the screen.
+   if(LateralQuarterLead)want=Vector3.Project(want,transform.right);
+   if(!initialized)leadVelocity=Vector3.zero;
    lead=initialized?Vector3.SmoothDamp(lead,want,ref leadVelocity,quarterLeadSmoothTime,Mathf.Infinity,dt):want;return lead;
   }
   void UpdateFacing(float dt){

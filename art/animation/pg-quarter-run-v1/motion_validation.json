@@ -1,0 +1,39 @@
+{
+  "bone_count": 65,
+  "names_and_hierarchy_match": true,
+  "rest_matrix_max_error": 0.0,
+  "loop_seam_matrix_max_error": 0.0,
+  "scale_curve_count": 0,
+  "hips_horizontal_range_m": [
+    2.856250791438697e-09,
+    4.2843759651134405e-09
+  ],
+  "hips_vertical_range_m": [
+    0.6678881645202637,
+    0.744988203048706
+  ],
+  "max_torso_heading_error_deg": 1.1969236902451156e-05,
+  "planted_foot_world_drift_mm": {
+    "Left": 0.8426636457443126,
+    "Right": 0.8428275585172784
+  },
+  "planted_foot_height_variation_mm": {
+    "Left": 0.6827414035797119,
+    "Right": 0.6827563047409058
+  },
+  "floor_z_m": 0.0,
+  "min_shoe_z_m": 0.00016815184790175408,
+  "max_floor_penetration_mm": 0,
+  "fps": 60,
+  "sample_step_frames": 0.25,
+  "sample_count": 145,
+  "cycle_seconds": 0.6,
+  "cycle_distance_m": 1.8,
+  "native_speed_mps": 3.0,
+  "authored_action": "AN_PG_QuarterRun_v1",
+  "channels": 263,
+  "source_animation_inputs": [],
+  "unity_import": "UNAVAILABLE - not run; Claude integration",
+  "user_art_approval": "PENDING",
+  "geometry_and_motion_gate": "PASS"
+}
