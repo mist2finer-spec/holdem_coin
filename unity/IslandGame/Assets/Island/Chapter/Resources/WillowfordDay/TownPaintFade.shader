@@ -8,6 +8,8 @@ Shader "Island/Willowford/Town Paint Fade"
         _Deep("Deep shadows", Range(0,1)) = 0
         [HideInInspector] _StoneLight("Stone highlight", Vector) = (0,0,0,0)
         [HideInInspector] _StoneShade("Stone shadow multiplier", Vector) = (1,1,1,1)
+        [HideInInspector] _Prop("Small prop (stage mute)", Float) = 0
+        [HideInInspector] _InkMask("Draws the stage ink", Float) = 0
         [HideInInspector] _OccluderFade("Foreground fade", Float) = 0
         [HideInInspector] _OccluderAlpha("Faded opacity", Float) = .35
         [HideInInspector] _SrcBlend("Source blend", Float) = 5

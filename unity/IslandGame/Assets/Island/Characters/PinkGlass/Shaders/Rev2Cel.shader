@@ -6,6 +6,7 @@ Shader "LocalRev2/Cel" {
  _BaseMap("Base",2D)="white"{} _ILM("ILM",2D)="white"{} _SSS("Shadow",2D)="white"{}
  _Tint("Tint",Color)=(1,1,1,1) _Cel("Cel",Float)=1 _Outline("Outline",Float)=0 _Cutoff("Alpha",Float)=0.01 _Cull("Cull",Float)=0
  _ShadowReceive("Receive shadows",Range(0,1))=1
+ _OutlineWorld("Outline width in world metres (0 = object-space _Outline x 0.0025)",Float)=0
  [ToggleUI] _CelDomeUV("Dome paint from object-space normals",Float)=0
  }
  SubShader {
@@ -14,7 +15,7 @@ Shader "LocalRev2/Cel" {
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);TEXTURE2D(_ILM);SAMPLER(sampler_ILM);TEXTURE2D(_SSS);SAMPLER(sampler_SSS);
  CBUFFER_START(UnityPerMaterial)
- float4 _Tint;float _Cel;float _Outline;float _Cutoff;float _Cull;float _ShadowReceive;float _CelDomeUV;
+ float4 _Tint;float _Cel;float _Outline;float _Cutoff;float _Cull;float _ShadowReceive;float _CelDomeUV;float _OutlineWorld;
  CBUFFER_END
  struct A{float4 positionOS:POSITION;float3 normalOS:NORMAL;float2 uv:TEXCOORD0;};
  ENDHLSL
@@ -27,7 +28,10 @@ Shader "LocalRev2/Cel" {
  #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
  struct V{float4 positionCS:SV_POSITION;float3 normalWS:TEXCOORD1;float2 uv:TEXCOORD0;float3 positionWS:TEXCOORD2;};
- V vert(A i){V o;float3 p=i.positionOS.xyz+i.normalOS*(_Outline*.0025);o.positionWS=TransformObjectToWorld(p);o.positionCS=TransformWorldToHClip(o.positionWS);o.normalWS=TransformObjectToWorldNormal(i.normalOS);o.uv=i.uv;
+ V vert(A i){V o;float3 p=i.positionOS.xyz+i.normalOS*(_Outline*.0025);o.positionWS=TransformObjectToWorld(p);
+ // Chapter monsters (colour stage 2 A): one world width whatever their import scale, matched to PG on screen.
+ if(_Outline>.5&&_OutlineWorld>0)o.positionWS=TransformObjectToWorld(i.positionOS.xyz)+normalize(TransformObjectToWorldNormal(i.normalOS))*_OutlineWorld;
+ o.positionCS=TransformWorldToHClip(o.positionWS);o.normalWS=TransformObjectToWorldNormal(i.normalOS);o.uv=i.uv;
  // The chapter slime has no texture coordinates. Keep its painted reflection attached as the skin turns.
  if(_CelDomeUV>.5){
    float3 n=normalize(i.normalOS);

@@ -10,6 +10,7 @@ namespace IslandGame
     {
         const string Folder = "WillowfordDay/";
         internal static readonly Quaternion SunRotation = Quaternion.Euler(48, 19, 0);
+        static readonly Color TownSun = new Color(1, .91f, .765f), TownFill = new Color(.48f, .67f, .93f);
         struct LightState
         {
             public Color color;
@@ -64,6 +65,8 @@ namespace IslandGame
         GameObject air;
         float windTime;
         WillowfordPaint paint;
+        ChapterLookSettings lookSettings;
+        WillowfordStageLook stage;
         public WillowfordColorMode ColorMode { get; private set; } = WillowfordColorMode.Deep;
         public bool DaylightEnabled { get; private set; }
 
@@ -71,6 +74,7 @@ namespace IslandGame
         {
             view = camera;
             look = diorama;
+            lookSettings = ChapterLookSettings.Load();
             sun = RenderSettings.sun;
             if (!view || !look || !look.Active || !sun) return;
             foreach (var light in transform.parent.GetComponentsInChildren<Light>())
@@ -114,7 +118,7 @@ namespace IslandGame
             var paintShader = Resources.Load<Shader>(Folder + "TownPaint");
             if (paintShader)
             {
-                paint = new WillowfordPaint(placed, paintShader, owned);
+                paint = new WillowfordPaint(placed, paintShader, owned, lookSettings ? lookSettings.propHeight : 0);
                 paint.Apply(ColorMode);
 #if DEVELOPMENT_BUILD
                 Debug.Log($"[ChapterTown] Willowford surface palette applied: {ColorMode}");
@@ -151,6 +155,7 @@ namespace IslandGame
             white.tint.Override(4);
             owned.Add(grade);
             owned.Add(white);
+            stage = new WillowfordStageLook(lookSettings, grade, white);
             owned.Add(profile);
         }
 
@@ -236,7 +241,7 @@ namespace IslandGame
                 oldStart = RenderSettings.fogStartDistance;
                 oldEnd = RenderSettings.fogEndDistance;
 
-                sun.color = new Color(1, .91f, .765f);
+                sun.color = stage.CommonLight ? lookSettings.keyColor : TownSun;
                 sun.intensity = 1.26f;
                 sun.shadowStrength = .79f;
                 sun.transform.rotation = SunRotation;
@@ -245,7 +250,7 @@ namespace IslandGame
                 ApplyWind();
                 if (fill)
                 {
-                    fill.color = new Color(.48f, .67f, .93f);
+                    fill.color = stage.CommonLight ? lookSettings.fillColor : TownFill;
                     fill.intensity = .34f;
                     fill.transform.rotation = Quaternion.Euler(27, 202, 0);
                 }
@@ -264,6 +269,7 @@ namespace IslandGame
             foreach (var surface in surfaces)
                 if (surface.renderer) surface.Set(on);
             if (on) paint?.Apply(ColorMode);
+            stage.Apply(on);
             air.SetActive(on);
             if (look && look.Active) look.SetTownDaylight(on);
             if (!on)
@@ -287,6 +293,15 @@ namespace IslandGame
                 RenderSettings.fogEndDistance = oldEnd;
                 RenderSettings.fog = oldFog;
             }
+        }
+
+        // Colour stage 2: re-reads the ChapterLookSettings switches (B, C) while the town is shown.
+        public void RefreshLook()
+        {
+            if (!DaylightEnabled) return;
+            stage.Apply(true);
+            sun.color = stage.CommonLight ? lookSettings.keyColor : TownSun;
+            if (fill) fill.color = stage.CommonLight ? lookSettings.fillColor : TownFill;
         }
 
         void ApplyWind()

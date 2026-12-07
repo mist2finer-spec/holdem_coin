@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2fd2ec5c05597e42a07a39fbde0116d, type: 3}
+  m_Name: ChapterLookSettings
+  m_EditorClassIdentifier: 
+  monsterRule: 1
+  stageRule: 1
+  stageInk: 1
+  commonLight: 1
+  monsters:
+  - name: Hillock
+    mesh: {fileID: 4300000, guid: e19bcc47449dfd74199bb57c683600bf, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 7fd75dd96d968c7458bb3a2a19293f2a, type: 2}
+    - {fileID: 2100000, guid: e427dc4fd5ca9dc479e8246e66847c39, type: 2}
+    - {fileID: 2100000, guid: 24fce6365d89faa488e2eccc145d406a, type: 2}
+  - name: SandSpitter
+    mesh: {fileID: 4300000, guid: 2e6edec81b09f2e43be7f164fcdc4133, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 09e13f81f1fcd8b4d8606f81edfff613, type: 2}
+    - {fileID: 2100000, guid: d13dcb09b9027d346a27d4179805c35c, type: 2}
+  - name: Drowned
+    mesh: {fileID: 4300000, guid: 74e00a9e62e03aa49b1b1bad989928d6, type: 2}
+    materials:
+    - {fileID: 2100000, guid: bc237577023684040aa45c2359f38b2f, type: 2}
+    - {fileID: 2100000, guid: f64339bf7ec5c8e45a9e6109e2903e8c, type: 2}
+    - {fileID: 2100000, guid: dbadaaee8bb1a8848b98eb864acf3f25, type: 2}
+    - {fileID: 2100000, guid: 7df68a9be69055b4d8b73bcfb648c80c, type: 2}
+  inkWidth: 0.016
+  inkColor: {r: 0.13, g: 0.15, b: 0.27, a: 1}
+  propMute: 0.3
+  propHeight: 2.2
+  keyColor: {r: 1, g: 0.95, b: 0.86, a: 1}
+  fillColor: {r: 0.52, g: 0.66, b: 0.88, a: 1}
+  stageGrade: {x: 1, y: 1}

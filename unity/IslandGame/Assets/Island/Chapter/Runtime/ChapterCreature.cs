@@ -15,6 +15,7 @@ namespace IslandGame {
             public bool measured;
             public AnimationClip authoredWalk;
             public float scale, ground, yaw, stride;
+            public ChapterLookSettings look;
         }
         static readonly Dictionary<int,Rig> rigs = new Dictionary<int,Rig>();
         public readonly int Species;
@@ -38,7 +39,7 @@ namespace IslandGame {
             var path = "Chapter1Preview/" + name;
             // Mesh + rig with the tone B materials (Assets/Island). Motion clips stay in the local-only GLB / InPlace folder.
             var painted = Resources.Load<GameObject>("Chapter1Look/MonsterLook/" + name);
-            var data = new Rig { prefab = painted ? painted : Resources.Load<GameObject>(path) };
+            var data = new Rig { prefab = painted ? painted : Resources.Load<GameObject>(path), look = ChapterLookSettings.Load() };
             foreach (var clip in Resources.LoadAll<AnimationClip>(path)) {
                 var separator = clip.name.IndexOf('_');
                 if (separator > 0 && int.TryParse(clip.name.Substring(0,separator),out var slot)) data.clips[slot] = clip;
@@ -65,6 +66,7 @@ namespace IslandGame {
             Model.transform.localScale = Vector3.one * rig.scale;
             Model.transform.localPosition = Vector3.up * rig.ground;
             Model.transform.localRotation = Quaternion.Euler(0,rig.yaw,0);
+            Model.AddComponent<ChapterMonsterLook>().Initialize(rig.look, Model.name);
             Animation = new RuntimeAnimationPlayer(Model, species == Hillock ? .24f : species == Drowned ? .20f : .15f);
             Animation.Sample(idle, 0);
             if (species == Drowned) {

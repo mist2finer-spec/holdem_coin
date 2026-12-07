@@ -17,13 +17,14 @@ namespace IslandGame
         }
 
         readonly List<SurfaceSet> surfaces = new List<SurfaceSet>();
-        readonly Dictionary<(Material, Surface), Material> materials = new Dictionary<(Material, Surface), Material>();
+        readonly Dictionary<(Material, Surface, bool), Material> materials = new Dictionary<(Material, Surface, bool), Material>();
         readonly Dictionary<Material, Material> deepMaterials = new Dictionary<Material, Material>();
         readonly List<Object> owned;
         readonly Shader shader;
         WillowfordColorMode active = WillowfordColorMode.FirstDaylight;
 
-        public WillowfordPaint(MeshRenderer[] placed, Shader shader, List<Object> owned)
+        // propHeight: Atlas renderers smaller than this (m) on every side are small props (muted by the stage rule, ChapterLookSettings).
+        public WillowfordPaint(MeshRenderer[] placed, Shader shader, List<Object> owned, float propHeight)
         {
             this.owned = owned;
             this.shader = shader;
@@ -34,21 +35,25 @@ namespace IslandGame
                 var mesh = filter.sharedMesh.name;
                 if (mesh == "SRC_village:Chimney_Wisp") continue;
                 var family = Classify(mesh);
+                var size = renderer.bounds.size;
+                bool prop = family == Surface.Atlas && Mathf.Max(size.x, Mathf.Max(size.y, size.z)) < propHeight;
                 var first = renderer.sharedMaterials;
                 var painted = (Material[])first.Clone();
                 for (int i = 0; i < first.Length; i++)
                 {
                     var source = first[i];
                     if (!source || source.renderQueue >= (int)UnityEngine.Rendering.RenderQueue.Transparent) continue;
-                    if (!materials.TryGetValue((source, family), out var mat))
+                    if (!materials.TryGetValue((source, family, prop), out var mat))
                     {
                         mat = new Material(shader) { name = source.name + " · 채색", mainTexture = source.mainTexture };
                         mat.mainTextureScale = source.mainTextureScale;
                         mat.mainTextureOffset = source.mainTextureOffset;
                         mat.SetFloat("_Surface", (float)family);
+                        mat.SetFloat("_Prop", prop ? 1 : 0);
+                        mat.SetFloat("_InkMask", family == Surface.Atlas || family == Surface.Resident ? 1 : 0);
                         if (source.HasProperty("_Cull")) mat.SetFloat("_Cull", source.GetFloat("_Cull"));
                         if (family == Surface.Masonry && source.mainTexture) SetStone(mat, source.mainTexture.name);
-                        materials.Add((source, family), mat);
+                        materials.Add((source, family, prop), mat);
                         owned.Add(mat);
                     }
                     painted[i] = mat;

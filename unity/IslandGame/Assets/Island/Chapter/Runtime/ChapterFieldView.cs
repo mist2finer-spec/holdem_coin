@@ -27,6 +27,8 @@ namespace IslandGame {
   readonly Transform root;BattleCameraController rig;NatureAuthoredEnvironment scenery;bool lightsTurned;
   // U1 (phone feedback #3): one shadow cascade over the field camera's reach while the tile is shown (FieldShadowPolicy).
   FieldShadowRange shadowRange;
+  // Colour stage 2 proposal C: the shared key / fill colour on the field lights (ChapterLookSettings.commonLight).
+  ChapterCommonLight commonLight;
   ChapterFieldView(Transform root,JObject map){this.root=root;Map=new ChapterMapView(map);Tile=new ChapterTileEnvironment(Map.Tile);}
   // null when the map is not a chapter tile map (every other mode keeps its path).
   public static ChapterFieldView For(Transform root,JObject map)=>ChapterSnapshotView.IsChapterMap(map)?new ChapterFieldView(root,map):null;
@@ -35,6 +37,7 @@ namespace IslandGame {
   public void Configure(BattleCameraController rig,BattleDioramaLook look){
    Tile.BuildLocal(root,Map,rig?rig.GetComponentInChildren<Camera>():null,look);
    this.rig=rig;ChapterCamera.Configure(rig,Map.Tile,Shot);TurnLights();shadowRange??=new FieldShadowRange();DebugLines?.FaceCamera(Rotation);
+   if(!commonLight)commonLight=ChapterCommonLight.Attach(root,ChapterLookSettings.Load());
    if(Ground==null)Ground=ChapterGroundDressing.Apply(scenery,Map);
    if(Edits==null&&Map.Edits!=null&&scenery)AttachEdits();
   }
@@ -97,6 +100,7 @@ namespace IslandGame {
    if(hillockWarning)Object.Destroy(hillockWarning.gameObject);
    if(warningMaterial)Object.Destroy(warningMaterial);
    Tile.Dispose();
+   if(commonLight)Object.Destroy(commonLight.gameObject);commonLight=null;
    DebugLines?.Dispose();DebugLines=null;Ground?.Dispose();Ground=null;shadowRange?.Dispose();shadowRange=null;
    if(Edits!=null){if(scenery){scenery.VisualChunkCreated-=Edits.AddRoot;scenery.VisualChunkRemoving-=Edits.RemoveRoot;}Edits.Dispose();Edits=null;}
    if(Boundary!=null){
