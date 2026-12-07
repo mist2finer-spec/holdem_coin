@@ -112,3 +112,6 @@ mini-services/poker-server/data/
 
 # Local-only large town model (location/hash index: docs/asset-index/LOCAL_ONLY_ASSETS_KO.md)
 /unity/IslandGame/Assets/Island/Chapter/Resources/Willowford/Willowford.glb
+
+# OptiX denoiser cache (local machine)
+/optix7cache.db

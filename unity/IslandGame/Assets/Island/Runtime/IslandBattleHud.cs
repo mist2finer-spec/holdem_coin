@@ -230,7 +230,7 @@ namespace IslandGame {
    viewport.texture=app.HudBattle.Output;viewport.enabled=!app.HudBattle.DirectPresentationActive;
    bool mount=(bool?)state?["mountSunday"]==true;
    title.text=(string)state?["roomKind"]=="boss"?"10구역 · 초원 수호자의 마당":mount?"마을길 · "+(string)state?["zoneName"]:app.HudCampaign?"성장 사냥":"촛불 미궁 · Lv."+Value(state?["dungeonLevel"],1);
-   bool viewAvailable=(bool?)state?["unityBossMode"]==true;viewText.gameObject.SetActive(viewAvailable);gold.gameObject.SetActive(!viewAvailable);viewText.text=NativeBattle.EncounterView(state)==ViewMode.QuarterView?"쿼터뷰":"사이드뷰";
+   bool viewAvailable=(bool?)state?["unityBossMode"]==true;viewText.gameObject.SetActive(false);gold.gameObject.SetActive(!viewAvailable); // view label ("쿼터뷰") hidden (user 2026-12-07); the slot stays empty in boss mode like before
    gold.text=RpgContracts.Amount(progress?["gold"])+" G";chamber.text=(mount||(bool?)state?["mountCampaign"]==true?"ZONE\n":"CHAMBER\n")+(Value(state?["routeZone"],Value(state?["room"]))+1).ToString("00")+" / "+Value(state?["totalRooms"],10);
    objective.text=(string)state?["phase"]=="village-exit"?((bool?)state["villageExitOpen"]==true?"출구 개방 · 마을로 이동":"보스 처치 · 출구의 바위가 내려갑니다"):(bool?)state?["zoneTenArena"]==true?((bool?)state?["bossIntroActive"]==true?"진입로 끝 · 초원 전장에 진입 중":"바위 경계 안에서 초원 수호자 처치"):mount?((string)state?["phase"]=="exit"||(string)state?["phase"]=="waiting-next"?"마을 방향 출구로 이동":"이 구역 "+Value(state?["zoneKills"])+" / 30 처치"):(string)state?["phase"]=="exit-ready"?"출구 개방 · 점프 / 슬라이드로 이동":"전투 화면을 눌러 기본 공격";
    if((string)state?["phase"]=="boss-loading")objective.text="초원 전장으로 이동 중";
