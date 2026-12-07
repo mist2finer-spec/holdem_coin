@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 namespace IslandGame {
  [CreateAssetMenu(menuName="Island/Battle diorama settings")]
  public sealed class BattleDioramaSettings:ScriptableObject {
-  public Material hero,boss,lit,cutout,normal,transparent,terrain;
+  public Material hero,lit,cutout,normal,transparent,terrain;
   public TerrainData groundPalette;public VolumeProfile volume;
   public Color keyColor=new Color(1,.87f,.69f),fillColor=new Color(.48f,.65f,.87f);
   // Ambient (shade) colours: rocks and props in a real shadow keep only this light, so a blue sky turned them navy (phone feedback

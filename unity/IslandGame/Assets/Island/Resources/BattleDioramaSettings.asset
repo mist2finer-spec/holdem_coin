@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: BattleDioramaSettings
   m_EditorClassIdentifier: 
   hero: {fileID: 2100000, guid: aed648c281871594882c0727fbdc95c8, type: 2}
-  boss: {fileID: 2100000, guid: 225d6c7bcba13b743b70f229c2038cac, type: 2}
   lit: {fileID: 2100000, guid: 876b01634f3854442ada3cccd009c51b, type: 2}
   cutout: {fileID: 2100000, guid: 139afe77d49146c429518063d2b93e9d, type: 2}
   normal: {fileID: 2100000, guid: 81c7d2fa6abe0e14280dbb0051e3be93, type: 2}

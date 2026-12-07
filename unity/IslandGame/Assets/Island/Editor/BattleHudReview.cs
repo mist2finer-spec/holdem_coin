@@ -53,7 +53,7 @@ namespace IslandGame.Editor {
     var corners=new Vector3[4];((RectTransform)button.transform).GetWorldCorners(corners);
     if(corners.Any(p=>p.x<-.5f||p.y<-.5f||p.x>Screen.width+.5f||p.y>Screen.height+.5f))outside.Add(button.name);
    }report["buttonsOutsideScreen"]=outside;
-   var label=hud.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true).First();uint[] missing;report["koreanGlyphs"]=label.font.HasCharacters("체력 마나 소지품 성장 던전 점프 슬라이드 회피 촛불 미궁 액티브",out missing,true,true);report["missingGlyphs"]=new Newtonsoft.Json.Linq.JArray(missing??new uint[0]);
+   var label=hud.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true).First();uint[] missing;report["koreanGlyphs"]=label.font.HasCharacters("체력 마나 소지품 성장 던전 점프 슬라이드 회피 마을 보스 액티브",out missing,true,true);report["missingGlyphs"]=new Newtonsoft.Json.Linq.JArray(missing??new uint[0]);
    Directory.CreateDirectory(Path.GetDirectoryName(path));File.WriteAllText(path,report.ToString());return report.ToString();
   }
   public static void Stick(float direction,bool release=false){

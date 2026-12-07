@@ -8,9 +8,12 @@ namespace IslandGame.Tests {
  // carried three stray head-weighted chips ~15-20 cm below the hair that popped out behind the back in the slide pose; #33 removed
  // them from the glb, and the display-side drop stays as a safety net.
  public sealed class CameraShadowSlideTests {
+  // The zone-10 kit boss quarter preset (pitch 55, yaw 55, fov 12, distance 28) these zoom checks were tuned on; the preset left
+  // Battle3DView with the zone-10 boss (cleanup 5, 2026-12-07). The rig's fixed quarter zoom is still what the chapter tile shots use.
+  static readonly BattleCameraController.Preset Q=new BattleCameraController.Preset(55,55,12,28,new Vector3(-.8f,.8f,0));
   static (float dist,float fov,bool heroIn) Quarter(float bossGap,float fixedDistance,bool warning){
    var rigGo=new GameObject("rig fixed zoom test");var camGo=new GameObject("cam");camGo.transform.SetParent(rigGo.transform,false);var cam=camGo.AddComponent<Camera>();
-   var q=Battle3DView.KitBossQuarter;var right=Quaternion.Euler(0,q.yaw,0)*Vector3.right;
+   var q=Q;var right=Quaternion.Euler(0,q.yaw,0)*Vector3.right;
    var bossGo=GameObject.CreatePrimitive(PrimitiveType.Cube);var bossRoot=new GameObject("boss root").transform;bossRoot.position=right*bossGap;bossGo.transform.position=bossRoot.position+Vector3.up*1.6f;bossGo.transform.localScale=new Vector3(2.4f,3.2f,2.4f);bossGo.transform.SetParent(bossRoot,true);
    try{
     cam.aspect=1080f/2340f;var rig=rigGo.AddComponent<BattleCameraController>();rig.Bind(cam);rig.externallyDriven=true;rig.maxBossDistance=40;rig.quarter=q;rig.heroCentricBoss=true;rig.fixedQuarterDistance=fixedDistance;
@@ -25,19 +28,19 @@ namespace IslandGame.Tests {
   [Test] public void Fixed_quarter_zoom_keeps_the_close_distance_at_any_boss_gap(){
    float close=Quarter(1,0,false).dist;var lines=new List<string>{$"auto close {close:F2}"};
    foreach(float gap in new[]{1f,4f,7f,10f})foreach(bool warn in new[]{false,true}){
-    var auto=Quarter(gap,0,warn);var fix=Quarter(gap,Battle3DView.KitBossQuarter.distance,warn);lines.Add($"gap {gap} warn {warn}: auto {auto.dist:F2} fixed {fix.dist:F2} fov {fix.fov:F2}/{auto.fov:F2}");
-    Assert.AreEqual(Battle3DView.KitBossQuarter.distance,fix.dist,.02f,$"fixed zoom at gap {gap} warning {warn}");Assert.AreEqual(auto.fov,fix.fov,.001f,"same lens");Assert.IsTrue(fix.heroIn,"hero in view");
+    var auto=Quarter(gap,0,warn);var fix=Quarter(gap,Q.distance,warn);lines.Add($"gap {gap} warn {warn}: auto {auto.dist:F2} fixed {fix.dist:F2} fov {fix.fov:F2}/{auto.fov:F2}");
+    Assert.AreEqual(Q.distance,fix.dist,.02f,$"fixed zoom at gap {gap} warning {warn}");Assert.AreEqual(auto.fov,fix.fov,.001f,"same lens");Assert.IsTrue(fix.heroIn,"hero in view");
    }
    TestContext.WriteLine(string.Join("\n",lines));
-   Assert.AreEqual(close,Battle3DView.KitBossQuarter.distance,.05f,"the fixed value is the auto distance with the hero next to the boss");
+   Assert.AreEqual(close,Q.distance,.05f,"the fixed value is the auto distance with the hero next to the boss");
    Assert.Greater(Quarter(10,0,false).dist,close+2,"control: auto framing zooms out for a far boss (what the user saw)");
   }
   [Test] public void Fixed_quarter_zoom_does_not_touch_the_side_view(){
    float Side(float fixedDistance){var rigGo=new GameObject("rig side test");var camGo=new GameObject("cam");camGo.transform.SetParent(rigGo.transform,false);var cam=camGo.AddComponent<Camera>();
-    try{cam.aspect=1080f/2340f;var rig=rigGo.AddComponent<BattleCameraController>();rig.Bind(cam);rig.externallyDriven=true;rig.quarter=Battle3DView.KitBossQuarter;rig.fixedQuarterDistance=fixedDistance;
+    try{cam.aspect=1080f/2340f;var rig=rigGo.AddComponent<BattleCameraController>();rig.Bind(cam);rig.externallyDriven=true;rig.quarter=Q;rig.fixedQuarterDistance=fixedDistance;
      rig.SetPose(Vector3.zero,1,0,0);rig.SetViewMode(ViewMode.Side25D);rig.ResetPose();for(int i=0;i<120;i++){rig.SetPose(new Vector3(i*.05f,0,0),1,0,3);rig.Tick(1/60f);}return rig.CurrentDistance*1000+cam.transform.position.x;}
     finally{Object.DestroyImmediate(rigGo);}}
-   Assert.AreEqual(Side(0),Side(Battle3DView.KitBossQuarter.distance),1e-4f);
+   Assert.AreEqual(Side(0),Side(Q.distance),1e-4f);
   }
   [Test] public void Contact_shadow_stays_on_the_ground_and_shrinks_with_height(){
    var root=new GameObject("actor root");var shadow=new GameObject("Contact shadow").transform;shadow.SetParent(root.transform,false);var baseScale=new Vector3(.48f,.004f,.20f);

@@ -10,8 +10,10 @@ using UnityEngine;
 namespace IslandGame.Tests {
  // Quarter pad fix (2026-11-23, maintenance/quarterview-move-body-20261123/BRIEF2_gameplay-dev_padfix_KO.md).
  // A-1: in the quarter view the pad is screen-relative (IslandApp.ResolveMove / ScreenPadToWorld). A-2: a planar roll follows the pad,
- // or the facing with the pad released (IslandApp.PlanarEvadeDirection). A-3: the boss-mode hero projection no longer adds a lead on
- // top of the already-interpolated snapshot (NativeCombatPresentation.ProjectHero), so the drawn hero never steps backward.
+ // or the facing with the pad released (IslandApp.PlanarEvadeDirection). A-3: the unityBossMode hero projection (chapter snapshots carry
+ // the key too) no longer adds a lead on top of the already-interpolated snapshot (NativeCombatPresentation.ProjectHero), so the drawn
+ // hero never steps backward. Cleanup 5 (2026-12-07): the zone-10 boss presets and the zone-10 boot left; the checks run on the chapter
+ // tile shots and the chapter kernel bundle.
  public sealed class QuarterPadTests {
   static readonly float[] Eight={0,45,90,135,180,225,270,315};
   static Vector2 Pad(float deg)=>new Vector2(Mathf.Cos(deg*Mathf.Deg2Rad),Mathf.Sin(deg*Mathf.Deg2Rad));
@@ -38,9 +40,11 @@ namespace IslandGame.Tests {
     foreach(var d in Eight){float e=Mathf.Abs(Wrap(r.ScreenDeg(at,map(Pad(d)))-d));worst=Mathf.Max(worst,e);if(at==Vector3.zero)sb.Append(d+":"+e.ToString("F2")+" ");}
    log=sb.ToString();return worst;
   }
-  // The game's quarter presets: kit boss, legacy zone-10 arena, mountain path (Battle3DView), and the rig default.
-  static readonly BattleCameraController.Preset[] Quarters={Battle3DView.KitBossQuarter,new BattleCameraController.Preset(38,25,38,19,new Vector3(0,2.2f,.6f)),
-   new BattleCameraController.Preset(40,35,35,17,new Vector3(0,1.2f,1.8f)),new BattleCameraController.Preset(42,35,35,20,new Vector3(0,1.2f,2.5f))};
+  // The game's quarter presets: the chapter tile shots (tile A yaw and the fallback yaw of other tiles) and the rig default.
+  static readonly BattleCameraController.Preset[] Quarters={ChapterCameraShots.Preset(ChapterShot.Near,"A"),ChapterCameraShots.Preset(ChapterShot.Mid,"A"),
+   ChapterCameraShots.Preset(ChapterShot.Far,"A"),ChapterCameraShots.Preset(ChapterShot.Mid,"B"),
+   new BattleCameraController.Preset(42,35,35,20,new Vector3(0,1.2f,2.5f))};
+  static BattleCameraController.Preset Field=>ChapterCameraShots.Preset(ChapterCameraShots.Default,"A");
 
   [Test] public void Quarter_pad_moves_the_hero_the_way_the_pad_points_on_screen(){
    foreach(var preset in Quarters){
@@ -55,7 +59,7 @@ namespace IslandGame.Tests {
   }
 
   [Test] public void Pad_strength_is_kept_and_releasing_gives_zero(){
-   using(var r=new Rig(Battle3DView.KitBossQuarter)){
+   using(var r=new Rig(Field)){
     foreach(var d in Eight)foreach(var s in new[]{.3f,.7f,1f})Assert.AreEqual(s,IslandApp.ResolveMove(Pad(d)*s,true,r.rig).magnitude,1e-4f,"strength at "+d);
     Assert.AreEqual(Vector2.zero,IslandApp.ResolveMove(Vector2.zero,true,r.rig));
    }
@@ -63,7 +67,7 @@ namespace IslandGame.Tests {
 
   [Test] public void Side_view_and_side_camera_input_is_unchanged(){
    // Old HudMove: y dropped when not planar, then ClampMagnitude; planar kept world X/Z.
-   using(var side=new Rig(Battle3DView.KitBossQuarter,ViewMode.Side25D)){
+   using(var side=new Rig(Field,ViewMode.Side25D)){
     for(float x=-1.5f;x<=1.5f;x+=.25f)for(float y=-1.5f;y<=1.5f;y+=.25f){var v=new Vector2(x,y);
      Assert.AreEqual(Vector2.ClampMagnitude(new Vector2(x,0),1),IslandApp.ResolveMove(v,false,side.rig),"side view "+v);
      Assert.AreEqual(Vector2.ClampMagnitude(new Vector2(x,0),1),IslandApp.ResolveMove(v,false,null),"side view, no rig "+v);
@@ -74,7 +78,7 @@ namespace IslandGame.Tests {
   }
 
   [Test] public void Quarter_roll_goes_the_way_the_pad_points_or_the_hero_faces(){
-   using(var r=new Rig(Battle3DView.KitBossQuarter)){
+   using(var r=new Rig(Field)){
     var sb=new System.Text.StringBuilder();float worst=0;
     foreach(var d in Eight){var roll=IslandApp.PlanarEvadeDirection(IslandApp.ResolveMove(Pad(d),true,r.rig),null,null);Assert.AreEqual(1,roll.magnitude,1e-4f);
      float e=Mathf.Abs(Wrap(r.ScreenDeg(Vector3.zero,roll)-d));worst=Mathf.Max(worst,e);sb.Append(d+":"+e.ToString("F2")+" ");}
@@ -88,21 +92,23 @@ namespace IslandGame.Tests {
    Assert.AreEqual(new Vector2(1,0),IslandApp.PlanarEvadeDirection(Vector2.zero,JValue.CreateNull(),null),"nothing: right");
   }
 
-  // The roll command as HudEvade sends it reaches the kernel's planar roll unchanged (zone-10 arena, kit hero, Jint bundle).
+  // The roll command as HudEvade sends it reaches the kernel's planar roll unchanged (chapter tile A, kit hero, Jint chapter bundle).
   static string Call(Engine e,JsValue f,string v)=>e.Invoke(f,JsValue.Undefined,new JsValue[]{v}).ToString();
+  static JObject Advance(Engine e,JObject input,JArray commands,int steps)=>JObject.Parse(Call(e,e.GetValue("stageAdvance"),
+   new JObject{{"steps",steps},{"input",input},{"commands",commands},{"snapshot",true}}.ToString(Formatting.None)));
   [Test] public void Kernel_rolls_along_the_sent_planar_direction(){
-   var source=Resources.Load<TextAsset>("TrainingCombatKernel.js");Assert.IsNotNull(source);
-   var boot=new JObject{{"mode","mount"},{"seed",111},{"referencePreview",true},{"previewZone",9},{"traversalProfile","source-run-v2"},{"heroKit","pink-iai"},{"build",new JObject{{"skills",new JArray()}}}};
+   var source=Resources.Load<TextAsset>("ChapterCombatKernel.js");Assert.IsNotNull(source);
+   var boot=RpgSession.ChapterBoot(111,-1,new JObject{{"skills",new JArray()}});
    var sb=new System.Text.StringBuilder();int rolls=0;
    foreach(var d in new[]{0f,135f,250f}){
     var e=new Engine();e.Execute(source.text);Call(e,e.GetValue("stageInitialize"),boot.ToString(Formatting.None));
     try{
-     var idle=new JObject{{"x",0},{"y",0},{"auto",false},{"paused",false},{"readyZone",9},{"readyBoss",true}};JObject s=null;
-     for(int i=0;i<600;i++){s=JObject.Parse(Call(e,e.GetValue("stageAdvance"),new JObject{{"steps",5},{"input",idle},{"commands",new JArray()},{"snapshot",true}}.ToString(Formatting.None)));
-      if((int?)s["room"]==1&&(string)s["phase"]=="boss"&&(bool?)s["bossIntroActive"]!=true&&s["hero"]?["motion"]?.Type!=JTokenType.Object&&(float)s["elapsed"]>12)break;}
-     Assert.AreEqual(1,(int?)s["room"],"reached the arena: "+s?["phase"]);
+     var idle=new JObject{{"x",0},{"y",0},{"auto",false},{"paused",false},{"readyTile","A"}};JObject s=null;
+     for(int i=0;i<600;i++){s=Advance(e,idle,new JArray(),5);
+      if((string)s["phase"]=="combat"&&s["hero"]?["motion"]?.Type!=JTokenType.Object&&(float)s["elapsed"]>2)break;}
+     Assert.AreEqual("combat",(string)s["phase"],"the field is live");Assert.AreEqual("plane",(string)s["movementMode"]);
      var want=Pad(d);var cmd=new JObject{{"dodge",true},{"x",want.x},{"y",want.y}};
-     s=JObject.Parse(Call(e,e.GetValue("stageAdvance"),new JObject{{"steps",1},{"input",idle},{"commands",new JArray(cmd)},{"snapshot",true}}.ToString(Formatting.None)));
+     s=Advance(e,idle,new JArray(cmd),1);
      var m=s["hero"]?["motion"] as JObject;Assert.IsNotNull(m,"roll started");Assert.AreEqual("dodge",(string)m["kind"]);
      var step=new Vector2((float)m["to"]["x"]-(float)m["from"]["x"],(float)m["to"]["y"]-(float)m["from"]["y"]);
      float err=Mathf.Abs(Wrap(Mathf.Atan2(step.y,step.x)*Mathf.Rad2Deg-d));sb.Append(d+": len "+step.magnitude.ToString("F0")+" err "+err.ToString("F2")+"; ");
@@ -112,8 +118,8 @@ namespace IslandGame.Tests {
    Debug.Log("[QuarterPad] kernel rolls: "+sb);Assert.AreEqual(3,rolls);
   }
 
-  // A-3: snapshots every 50 ms of a hero running at 210 cm/s, drawn at ~60 fps (a 45 ms hitch every 97 frames) through the boss-mode
-  // buffer (local training delay .04) and ProjectHero with the stick held. The drawn hero must never step backward.
+  // A-3: snapshots every 50 ms of a hero running at 210 cm/s, drawn at ~60 fps (a 45 ms hitch every 97 frames) through the unityBossMode
+  // buffer (local training delay .04; chapter runs take this path) and ProjectHero with the stick held. The drawn hero never steps backward.
   static (int back,float meanStep,float sdStep,int frames) Run(bool planar,float interval){
    var dir=planar?new Vector2(.6f,.8f):new Vector2(1,0);var buffer=new CombatSnapshotBuffer();var proj=new NativeHeroProjection();
    var snaps=new List<JObject>();for(int k=0;k<=80;k++){float t=10+k*interval;var p=dir*210*(t-10);

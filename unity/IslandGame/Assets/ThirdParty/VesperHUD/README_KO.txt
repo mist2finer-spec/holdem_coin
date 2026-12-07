@@ -23,6 +23,7 @@ Canvas에 Graphic Raycaster, 씬에 프로젝트 입력 방식에 맞는 EventSy
 Prefabs/Resources/HealthOrb, ManaOrb은 원형만 있는 애니메이션 프리팹입니다.
 HealthPod, ManaPod에는 각 구슬과 이름표, % 표시가 함께 들어 있습니다.
 (Island: 게임이 쓰지 않는 HealthPod, ManaPod은 Resources 빌드 용량 때문에 2026-12-07 정리에서 뺐습니다. 원본은 작업 폴더 island/ref/Vesper_Portrait_HUD.unitypackage에 있습니다.)
+(Island 5차 정리 2026-12-07: Pod만 쓰던 Art/HUD/Layers/PodLeft·PodRight, Runtime/VesperGaugeLabel과 AsterwindHUD/Fonts의 ValleyHUDSans도 뺐습니다. 글꼴을 쓰던 Prefabs/Buttons/Skills·Prefabs/HUD 샘플은 Unity 내장 글꼴을 가리킵니다.)
 네 프리팹 모두 루트의 GlassOrbUI.GlassOrbHUD를 사용합니다.
 기존 스크립트의 GlassOrbHUD 필드에 연결한 뒤 초기 바인딩에서 SetValueImmediate(current, maximum),
 이후 체력·마나 변경 시 SetValue(current, maximum)를 호출하세요. %는 목표값을 즉시 표시하고

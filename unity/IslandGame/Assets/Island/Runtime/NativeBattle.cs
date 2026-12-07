@@ -20,9 +20,9 @@ namespace IslandGame {
   public bool DirectPresentationActive {get;private set;}
   public Camera BattleCamera=>view;
   public bool OverridePresentationView;public ViewMode PresentationView=ViewMode.Side25D;
-  // Encounter policy is fixed: normal areas are side-on, only the boss arena is quarter view.
-  // REV2-PORT-HOOK(CAM-VIEW): the test scene's Side/Quarter/Orbit switch (A3dCameraRig, F1-F3) would pick the view here; the game picks it by zone only.
-  public static ViewMode EncounterView(JObject state)=>ChapterSnapshotView.IsChapter(state)?ChapterSnapshotView.View(state):(bool?)state?["zoneTenArena"]==true?((string)state["bossIntroStage"]=="approach"?ViewMode.Side25D:ViewMode.QuarterView):(bool?)state?["unityBossMode"]==true&&(bool?)state?["mountSunday"]!=true&&(int?)state?["room"]==1&&(bool?)state?["bossVisible"]==true?ViewMode.QuarterView:ViewMode.Side25D;
+  // Encounter policy is fixed: a chapter run takes the tile camera hint, everything else (the tutorial school) is side-on.
+  // REV2-PORT-HOOK(CAM-VIEW): the test scene's Side/Quarter/Orbit switch (A3dCameraRig, F1-F3) would pick the view here; the game picks it by run only.
+  public static ViewMode EncounterView(JObject state)=>ChapterSnapshotView.IsChapter(state)?ChapterSnapshotView.View(state):ViewMode.Side25D;
   public void SetPresentationView(ViewMode? mode){OverridePresentationView=false;PresentationView=EncounterView(session?.State);}
   public ViewPresentationCoordinator ViewPresentation=>threeD?threeD.Presentation:null;
   public void ConfigureViewport(float aspect){
@@ -82,12 +82,11 @@ namespace IslandGame {
    if((bool?)state["unityBossMode"]!=true)walkFilter.Apply(hero,state,session.Map,previewMove,session.Auto,frameAdvance,session.Paused);
    if(Uses3D&&(bool?)state["unityBossMode"]!=true)rollPresentation.Apply(hero,state,VisualTime);
    if((bool?)state["mountSunday"]==true&&!(hero["motion"] is JObject)){var p=MountRoute.Constrain(session.Map,state,new Vector2(NativeCombatPresentation.N(hero["x"]),NativeCombatPresentation.N(hero["y"])),session.PlanarMovement);NativeCombatPresentation.SetNumber(hero,"x",p.x);NativeCombatPresentation.SetNumber(hero,"y",p.y);}
-   if((bool?)state["mountSunday"]!=true&&(bool?)state["unityBossMode"]==true&&!ChapterSnapshotView.IsChapter(state)&&(string)(hero["motion"] as JObject)?["kind"]!="dodge"){BossContactProfile.ConstrainProjectedMotion(hero,state,session.Map);BossContactProfile.ClampBody(hero,state,session.Map);}
    float x=NativeCombatPresentation.N(hero["x"]),e=NativeCombatPresentation.N(hero["elevation"]),air=NativeCombatPresentation.N(hero["airHeight"]);
    string weapon=state["progress"]?.Value<string>("weaponType")??"axe",path=index["heroes"]?[weapon]?.Value<string>()??"characters/hong/native-axe/hong";
    var motion=hero["motion"] as JObject;float start=(float?)motion?["start"]??elapsed,duration=(float?)motion?["duration"]??0;
    if(Uses3D){
-    if((bool?)state["mountSunday"]==true||(bool?)state["zoneTenArena"]==true){int room=(bool?)state["zoneTenArena"]==true?9:(int)state["room"];if(mountRoom!=room){mountRoom=room;cameraPoseReady=false;CameraRig.ResetPose();}view.farClipPlane=650;}
+    if((bool?)state["mountSunday"]==true){int room=(int)state["room"];if(mountRoom!=room){mountRoom=room;cameraPoseReady=false;CameraRig.ResetPose();}view.farClipPlane=650;}
     float depth=NativeCombatPresentation.N(hero["y"])-NativeCombatPresentation.N(session.Map?["laneY"],192);
     bool unity=(bool?)state["unityBossMode"]==true;
     if(unity)e=NativeCombatPresentation.UnityGroundHeight(session.Map,x,depth/100);
@@ -98,9 +97,9 @@ namespace IslandGame {
     threeD.HeroKit=(string)state["heroKit"];threeD.HeroMotion=motion;threeD.SnapshotElapsed=elapsed;
     
     if(CameraRig){
-     CameraRig.SetViewMode(EncounterView(state),(bool?)state["bossVisible"]==true?threeD.BossTarget:null);
+     CameraRig.SetViewMode(EncounterView(state));
      // Kit in a normal zone: solve the side distance so the hero is 28 % of the visible battle area (below the header).
-     CameraRig.heroScreenFraction=threeD.KitHeroActive&&(bool?)state["mountSunday"]==true&&(bool?)state["zoneTenArena"]!=true?.28f:0;CameraRig.heroScreenHeight=threeD.HeroHeight;
+     CameraRig.heroScreenFraction=threeD.KitHeroActive&&(bool?)state["mountSunday"]==true?.28f:0;CameraRig.heroScreenHeight=threeD.HeroHeight;
      CameraRig.FacingWorld=new Vector2(NativeCombatPresentation.N(hero["direction"]?["x"],1),NativeCombatPresentation.N(hero["direction"]?["y"]));
      CameraRig.PrepareTransition(frameAdvance);threeD.PreparePresentation(state,hero,VisualTime,CameraRig);
      var warning=state["warning"] as JObject;CameraRig.WarningActive=warning!=null;
@@ -111,11 +110,10 @@ namespace IslandGame {
      float speed=cameraPoseReady?(x-previousCameraHeroX)/100/Mathf.Max(.001f,Time.unscaledDeltaTime):0;previousCameraHeroX=x;cameraPoseReady=true;
      CameraRig.SetPose(new Vector3(x/100,(e+air)/100,threeD.HeroDepth),NativeCombatPresentation.N(hero["facing"],1),e/100,Mathf.Clamp(speed,-20,20));
     }
-    threeD.UpdateEncounter(state,VisualTime);threeD.BeginFrame(x);
+    threeD.BeginFrame(x);
    }
    DrawActor("hero",path,hero.Value<string>("action")??"stay1",x,e+air,88,(float?)hero["facing"]??1,HeroSerialText(hero),VisualTime-start,duration,(float?)motion?["hitAt"]??0,(string)motion?["kind"]);HeroAirHeight=air;
    var shown=shownActors;shown.Clear();shown.Add("hero");foreach(var m in state["mobs"] as JArray??NativeCombatPresentation.EmptyArray){
-    if((bool?)m["unityBoss"]==true)continue;
     if((int)NativeCombatPresentation.N(m["room"])!=(int)NativeCombatPresentation.N(state["room"]))continue;
     int species=(int?)m["species"]??0;
     bool dead=NativeCombatPresentation.N(m["hp"])<=0;

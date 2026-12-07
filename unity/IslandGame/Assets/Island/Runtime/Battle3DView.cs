@@ -9,7 +9,7 @@ namespace IslandGame {
   sealed class Actor {
    public ChapterCreature creature;
    public GameObject root, model;public Transform presentationRoot,weapon;public RuntimeAnimationPlayer animation;
-   public SkinnedMeshRenderer skin,occlusionSkin;
+   public SkinnedMeshRenderer skin;
    public BattleGroundingProfile.Model grounding;
    public int lastSampleSlot=int.MinValue,phase;public bool placed;
    public Transform leftFoot,rightFoot,pelvis,shoulder;
@@ -48,9 +48,9 @@ namespace IslandGame {
   readonly Dictionary<PrimitiveType,Mesh> displayMeshes=new Dictionary<PrimitiveType,Mesh>();
   // HeroAir: the jump / knockback height above the ground (m) included in the hero elevation Draw gets. HeroShadowOnGround (side view):
   // side view. U1 (2026-11-30): FieldShadowPolicy.ContactDisc keeps the disc on the ground in every view and hides it where real shadows show.
-  Transform world;NatureAuthoredEnvironment authored;public float HeroDepth,HeroHeading,MobDepth,HeroAir;public bool HeroShadowOnGround=true;bool mountMode,zoneTenArena;public bool Planar;
+  Transform world;NatureAuthoredEnvironment authored;public float HeroDepth,HeroHeading,MobDepth,HeroAir;public bool HeroShadowOnGround=true;bool mountMode;public bool Planar;
   public NatureEnvironmentStream Stream{get;private set;}
-  ReferenceCombatVfx referenceVfx;BossContactDebug contactDebug;CombatFeedbackRouter contactFeedback;BattleDioramaLook diorama;
+  ReferenceCombatVfx referenceVfx;CombatFeedbackRouter contactFeedback;BattleDioramaLook diorama;
   public BattleDioramaLook Diorama=>diorama;
   public CombatFeedbackRouter ContactFeedback=>contactFeedback;
   public ViewPresentationCoordinator Presentation{get;private set;}
@@ -59,20 +59,19 @@ namespace IslandGame {
   public Vector3 HeroWeaponBase=>actors.TryGetValue("hero",out var a)&&a.weapon?a.weapon.TransformPoint(a.weaponBaseLocal):Vector3.zero;
   public Vector3 HeroWeaponTip=>actors.TryGetValue("hero",out var a)&&a.weapon?a.weapon.TransformPoint(a.weaponTipLocal):Vector3.zero;
   public void PreparePresentation(JObject state,JObject hero,float time,BattleCameraController rig){
-   if(Presentation==null)Presentation=new ViewPresentationCoordinator();Presentation.Sync(rig);bossView?.SetPresentation(Presentation);
+   if(Presentation==null)Presentation=new ViewPresentationCoordinator();Presentation.Sync(rig);
    var m=hero?["motion"] as JObject;HeroAttackId=(int?)m?["attackId"]??0;HeroAttackProgress=m==null?0:Mathf.Clamp01((time-NativeCombatPresentation.N(m["start"]))/Mathf.Max(.001f,NativeCombatPresentation.N(m["duration"])));
    var window=(m?["timeline"]?["active"] as JArray)?.Count>0?m["timeline"]["active"][0]:null;bool kitRow=m?["kit"]!=null&&window!=null;
-   if(hitFeel==null&&(mountMode||chapter!=null)&&!zoneTenArena&&world)hitFeel=new CombatHitFeel(world,CombatHitFeelProfile.Load());
+   if(hitFeel==null&&(mountMode||chapter!=null)&&world)hitFeel=new CombatHitFeel(world,CombatHitFeelProfile.Load());
    hitFeel?.Ingest(state,time,HeroTarget?HeroTarget.position:Vector3.zero,contactFeedback);
    HeroAttackActive=(string)m?["kind"]=="attack"&&(kitRow?HeroAttackProgress>=NativeCombatPresentation.N(window["from"])&&HeroAttackProgress<=NativeCombatPresentation.N(window["to"]):HeroAttackProgress>=.32f&&HeroAttackProgress<=HeroMeleePose.ActiveTo((string)hero["action"]));
   }
-  Transform FeedbackTarget(string id){if(id=="boss")return BossTarget;if(actors.TryGetValue(id,out var a))return a.root.transform;return null;}
-  public BossContactDebug ContactDebug=>contactDebug;
+  Transform FeedbackTarget(string id){if(actors.TryGetValue(id,out var a))return a.root.transform;return null;}
   public Transform HeroTarget=>actors.TryGetValue("hero",out var actor)?actor.root.transform:null;
   // REV2-PORT-HOOK(HIT-FLASH): normal-zone hit flash/spark/sound/shake run in contactFeedback.Update (CombatFeedbackRouter); the test scene burst would be styled there.
-  // REV2-PORT-HOOK(DEBUG-HITBOX): the normal-zone branch below has no hero/mob hitbox drawing (BossContactDebug is boss only); a kit hitbox view (test scene F4) goes here.
-  // V2 (BLADE-TRAIL / HIT-FLASH): the kit hero in a normal zone uses IaiBladeVfx (arc, star, embers, 3rd hit, sheathe glint) instead of
-  // the crescent, tip smear and contact spark. Zone 10 (boss branch below), the old hero and a missing kit keep the old effect.
+  // REV2-PORT-HOOK(DEBUG-HITBOX): the contact branch below has no hero/mob hitbox drawing; a kit hitbox view (test scene F4) goes here.
+  // V2 (BLADE-TRAIL / HIT-FLASH): the kit hero uses IaiBladeVfx (arc, star, embers, 3rd hit, sheathe glint) instead of
+  // the crescent, tip smear and contact spark. The old hero and a missing kit keep the old effect.
   IaiBladeVfx iaiVfx;
   CombatHitFeel hitFeel;public CombatHitFeel HitFeel=>hitFeel; // skill-vfx-hitfeel-20261129: mob hit / kill display (normal zones)
   FieldFeel feel;public FieldFeel Feel=>feel; // U1 2026-11-30: hero dust / sheath bob / real shadow switch (FieldFeel)
@@ -95,42 +94,10 @@ namespace IslandGame {
   }
   public void UpdateContact(JObject state,float visualTime){if(!HeroTarget)return;IaiAllocProbe.Begin();try{UpdateContactCore(state,visualTime);}finally{IaiAllocProbe.End();}}
   void UpdateContactCore(JObject state,float visualTime){if(referenceVfx==null)referenceVfx=new ReferenceCombatVfx(world);if(electric==null){electric=new ElectricErtelVfx(world);strikeHook=electric.Strike;slashHook=electric.PlaySlash;}
-   // boss-kit-hero-20261121: the kit hero in the boss fight (zone 10 / boss mode) uses the same blade effect; the old hero keeps the old one.
    bool iai=KitHeroActive&&IaiBladeVfx.Enabled&&battleCamera;if(iai&&iaiVfx==null){iaiVfx=new IaiBladeVfx();iaiVfx.UseKit(assets);}iai&=iaiVfx!=null&&iaiVfx.Ready;if(!iai&&iaiVfx!=null&&iaiVfx.Ready){iaiVfx.Dispose();iaiVfx=null;}if(iai)iaiVfx.PlanarYaw=Planar?HeroHeading-90:float.NaN;
    var look=hitFeel!=null?hitFeel.Look:SkillVfxLook.Identity;referenceVfx.SetLook(look);electric.SetLook(look);
    referenceVfx.SuppressHeroSlash=iai;referenceVfx.StrikeDisplay=strikeHook;referenceVfx.Update(state,visualTime,HeroTarget,HeroWeaponBase,HeroWeaponTip);UpdateElectric(state,visualTime,iai);if(mountMode||chapter!=null){if(contactFeedback==null)contactFeedback=new CombatFeedbackRouter(gameObject,battleCamera.GetComponentInParent<BattleCameraController>(),Presentation??(Presentation=new ViewPresentationCoordinator()),FeedbackTarget);contactFeedback.SuppressKitSpark=iai;contactFeedback.ExternalMobFlash=hitFeel!=null&&hitFeel.Enabled;contactFeedback.Update(state,visualTime);contactFeedback.Smear(0,HeroAttackId,HeroAttackActive&&!iai,HeroWeaponTip,visualTime);if(iai)iaiVfx.Update(state,visualTime,battleCamera,HeroTarget,HeroWeaponBase,HeroWeaponTip,HeroHeight,HeroClipName,HeroSampleTime);return;}
-   if(contactFeedback!=null)contactFeedback.SuppressKitSpark=false;if(bossView==null)return;if(diorama)diorama.ProtectAttack(bossView.ContactPoint(1),bossView.ContactPoint(3),bossView.WarningTarget,bossView.BossVisible&&bossView.HookActive);if(contactFeedback==null)contactFeedback=new CombatFeedbackRouter(gameObject,battleCamera.GetComponentInParent<BattleCameraController>(),Presentation??(Presentation=new ViewPresentationCoordinator()),FeedbackTarget);contactFeedback.SuppressKitSpark=iai;contactFeedback.ExternalMobFlash=hitFeel!=null&&hitFeel.Enabled;contactFeedback.Update(state,visualTime);
-   if(actors.TryGetValue("hero",out var readable)&&readable.occlusionSkin){
-    // Imported skinned bounds include the full animation envelope and falsely cover nearby heroes.
-    // Use the calibrated torso volume as a conservative gate; the shader checks actual rendered depth.
-    bool blocked=false;if(bossView.BossVisible&&BossTarget&&battleCamera){var cameraPosition=battleCamera.transform.position;float height=bossView.Height;float radius=NativeCombatPresentation.N(state["bodyRadius"],140)/100;var bounds=new Bounds(BossTarget.position+Vector3.up*(height*.5f),new Vector3(radius*2,height,radius*2));
-     for(int i=0;i<3&&!blocked;i++){var delta=HeroTarget.position+Vector3.up*(.2f+i*.4f)-cameraPosition;float distance=delta.magnitude;blocked=distance>.01f&&bounds.IntersectRay(new Ray(cameraPosition,delta/distance),out float near)&&near<distance-.15f;}
-    }readable.occlusionSkin.enabled=blocked;
-   }
-   contactFeedback.Smear(0,HeroAttackId,HeroAttackActive&&!iai,HeroWeaponTip,visualTime);if(iai)iaiVfx.Update(state,visualTime,battleCamera,HeroTarget,HeroWeaponBase,HeroWeaponTip,HeroHeight,HeroClipName,HeroSampleTime);
-   var bm=BossContactProfile.Boss(state)?["motion"] as JObject;int bid=(int?)bm?["attackId"]??0;float bp=bm==null?0:(visualTime-NativeCombatPresentation.N(bm["start"]))/Mathf.Max(.001f,NativeCombatPresentation.N(bm["duration"]));
-   for(int h=0;h<2;h++)contactFeedback.Smear(h+1,bid,bossView.BossVisible&&bossView.HookActive&&BossContactProfile.Active(bp,h),bossView.ContactPoint(h*2+1),visualTime);if(contactDebug==null)contactDebug=new BossContactDebug(world);contactDebug.Update(state,visualTime,bossView.BossTarget,HeroTarget,bossView.ContactPoint(0),bossView.ContactPoint(1),bossView.ContactPoint(2),bossView.ContactPoint(3),HeroWeaponBase,HeroWeaponTip,HeroAttackId,HeroAttackProgress,HeroAttackActive,Presentation.State.ToString());}
-  UnityBossPresentation bossView;UnityBossAssets bossAssets;
-  // Kit boss fight look (2026-11-21, user: the boss is too big): the zone-10 QuarterView preset used when the kit hero fights the boss.
-  // The boss display height comes from the kernel (state bossScale: 3.2 m / 6.5 m with the kit, which also scales the boss hitbox).
-  // The legacy hero option (bossHero "legacy") keeps the 6.5 m boss and the old preset.
-  // Brief 4 (2026-11-22, user: "like the video, higher"): a high telephoto view like the reference (~55 deg, fixed, hero-centred). The rig's
-  // heroCentricBoss framing (set below for the kit boss fight) keeps the hero, the warning disc and the boss feet in view and lets the boss
-  // head leave the top. Editor sweep (1080x2340, one scripted fight): hero median 10.8 % (standing 11.3 %), warning disc and hero 100 %,
-  // boss feet 100 % and below the top HUD. yaw 70 runs the hero-boss line (world x) diagonally up the portrait screen; 60 and 45 push the
-  // camera out (the boss leaves the narrow portrait width). fov 12 (28.8 deg in portrait) at distance 14 = the old hero size with less
-  // perspective. Before: (45,90,22,6,(-.6,.8,-.15)) with whole-boss framing.
-  // Boss beams (2026-11-22, brief: "about twice as far, the portrait screen can show more"): same angle and lens, distance 14 -> 28,
-  // so the hero is about half the screen height it was (editor fight median 11.6 % -> 6.2 %) and more of the arena and the beams is in view.
-  // Camera diagonal brief 2 (2026-11-22, user: "a little more diagonal"): yaw 70 -> 55. yaw is Unity Euler y (0 = looking along +z, 90 = along
-  // +x, the hero-boss line), so 45 is the world diagonal; 55 lays the arena floor and the hero-boss line diagonally across the portrait
-  // screen (line ~50 deg from horizontal on screen, was ~66). Pitch, lens and distance unchanged (hero height does not depend on yaw).
-  public static BattleCameraController.Preset KitBossQuarter=new BattleCameraController.Preset(55,55,12,28,new Vector3(-.8f,.8f,0));
-  bool KitBoss=>assets&&assets.IsKit&&!Battle3DAssets.BossHeroLegacy;
-  public Transform BossTarget=>bossView!=null?bossView.BossTarget:null;
-  public string BossClipName=>bossView?.BossClipName;
-  public float BossSampleTime=>bossView?.BossSampleTime??0;
-  public void UpdateEncounter(JObject state,float visualTime){if(bossView!=null)bossView.Update(state,visualTime);}
+   if(contactFeedback!=null)contactFeedback.SuppressKitSpark=false;}
   public string HeroClipName {get;private set;}
   public float HeroSampleTime {get;private set;}
   public float HeroGroundError {get;private set;}
@@ -140,7 +107,7 @@ namespace IslandGame {
   Material ground,edge,bark,leaves,rock,steel,grip,shadow;
   public void Clear(){
    var occlusion=battleCamera?battleCamera.GetComponentInParent<BattleForegroundOcclusion>():null;if(occlusion)occlusion.ReleaseFadeMaterials();
-   chapter?.Dispose();chapter=null;feel?.Dispose();feel=null;hitFeel?.Dispose();hitFeel=null;foreach(var a in actors.Values)if(a.burn!=null&&!a.burn.Finished)a.burn.Cancel();electric?.Dispose();electric=null;referenceVfx?.Dispose();referenceVfx=null;iaiVfx?.Dispose();iaiVfx=null;mountMode=zoneTenArena=false;Presentation=null;HeroAttackId=0;HeroAttackActive=false;contactFeedback?.Dispose();contactFeedback=null;contactDebug?.Dispose();contactDebug=null;if(authored){authored.VisualChunkCreated-=OnVisualBranch;authored.VisualChunkRemoving-=OnVisualRemoving;}if(diorama){diorama.Dispose();diorama=null;}foreach(var a in actors.Values)a.animation?.Dispose();foreach(var a in slimePool)a.animation?.Dispose();if(authored){Destroy(authored.gameObject);authored=null;}if(bossView!=null){bossView.Dispose();bossView=null;}if(Stream!=null){Stream.Dispose();Stream=null;}actors.Clear();slimePool.Clear();displayMeshes.Clear();world=null;hasFrustum=false;foreach(var o in owned)if(o)Destroy(o);owned.Clear();}
+   chapter?.Dispose();chapter=null;feel?.Dispose();feel=null;hitFeel?.Dispose();hitFeel=null;foreach(var a in actors.Values)if(a.burn!=null&&!a.burn.Finished)a.burn.Cancel();electric?.Dispose();electric=null;referenceVfx?.Dispose();referenceVfx=null;iaiVfx?.Dispose();iaiVfx=null;mountMode=false;Presentation=null;HeroAttackId=0;HeroAttackActive=false;contactFeedback?.Dispose();contactFeedback=null;if(authored){authored.VisualChunkCreated-=OnVisualBranch;authored.VisualChunkRemoving-=OnVisualRemoving;}if(diorama){diorama.Dispose();diorama=null;}foreach(var a in actors.Values)a.animation?.Dispose();foreach(var a in slimePool)a.animation?.Dispose();if(authored){Destroy(authored.gameObject);authored=null;}if(Stream!=null){Stream.Dispose();Stream=null;}actors.Clear();slimePool.Clear();displayMeshes.Clear();world=null;hasFrustum=false;foreach(var o in owned)if(o)Destroy(o);owned.Clear();}
   Material Mat(string name,Color color,float metallic=0){var m=new Material(Shader.Find("Standard")){name=name,color=color};m.SetFloat("_Glossiness",.2f);m.SetFloat("_Metallic",metallic);owned.Add(m);return m;}
   GameObject Shape(string name,PrimitiveType type,Transform parent,Vector3 p,Vector3 scale,Material material){
    Mesh mesh;if(!displayMeshes.TryGetValue(type,out mesh)){mesh=IslandDisplayMeshes.Create(type);displayMeshes.Add(type,mesh);owned.Add(mesh);}
@@ -149,7 +116,6 @@ namespace IslandGame {
   }
   public void Build(Transform root,JObject map,Camera camera){
    IslandFrameBudget.Ensure(gameObject);
-   bossAssets=Resources.Load<UnityBossAssets>("UnityBossAssets");
    world=root;actors.Clear();battleCamera=camera;groundingProfile=BattleGroundingProfile.Load();CreatedModels=ReusedModels=SampleCalls=CulledSamples=ThrottledSamples=0;
    ground=Mat("Moss · sage",new Color(.29f,.40f,.25f));edge=Mat("Earth · warm slate",new Color(.24f,.21f,.18f));
    bark=Mat("Bark · walnut",new Color(.23f,.16f,.12f));leaves=Mat("Canopy · pine",new Color(.13f,.28f,.22f));rock=Mat("Stone · blue slate",new Color(.32f,.39f,.40f));
@@ -158,9 +124,9 @@ namespace IslandGame {
    var light=sun.AddComponent<Light>();light.type=LightType.Directional;light.color=new Color(1,.89f,.73f);light.intensity=.85f;light.shadows=LightShadows.Soft;light.cullingMask=1<<30;light.shadowBias=.035f;light.shadowNormalBias=.3f;light.shadowStrength=.85f;RenderSettings.sun=light;
    var fill=new GameObject("Battle 3D · cool fill");fill.transform.SetParent(root,false);fill.transform.rotation=Quaternion.Euler(35,150,0);var fl=fill.AddComponent<Light>();fl.type=LightType.Directional;fl.color=new Color(.58f,.75f,.84f);fl.intensity=.35f;fl.cullingMask=1<<30;
    var environmentAssets=Resources.Load<NatureEnvironmentAssets>("NatureEnvironmentAssets");
-   mountMode=(bool?)map?["mountSunday"]==true;zoneTenArena=(bool?)map?["zoneTenArena"]==true;bool authoredMap=(bool?)map?["unityBossMode"]==true;chapter=ChapterFieldView.For(root,map);
+   mountMode=(bool?)map?["mountSunday"]==true;bool authoredMap=(bool?)map?["unityBossMode"]==true;chapter=ChapterFieldView.For(root,map);
    chapterSlimePaint=chapter==null?null:Resources.Load<Material>("Chapter1Look/ToneB/B-Slime");
-   if(chapter!=null)authored=chapter.BuildTile();else if(authoredMap&&!mountMode&&!zoneTenArena){var scenery=new GameObject("Authored Nature Free map");scenery.transform.SetParent(root,false);authored=scenery.AddComponent<NatureAuthoredEnvironment>();authored.Initialize();}
+   if(chapter!=null)authored=chapter.BuildTile();
    if(!authoredMap&&environmentAssets)Stream=new NatureEnvironmentStream(root,map,environmentAssets);
    if(Stream==null&&!authoredMap){
    if(map?["rooms"] is JArray rooms){
@@ -179,10 +145,8 @@ namespace IslandGame {
    }else Floor(-10,60,0);
    }
    var nature=Resources.Load<NatureEnvironmentAssets>("NatureEnvironmentAssets");camera.backgroundColor=nature?nature.skyColor:new Color(.52f,.63f,.64f);if(!camera.GetComponentInParent<BattleCameraController>())camera.transform.rotation=Quaternion.Euler(9,0,0);camera.nearClipPlane=.1f;camera.farClipPlane=180;
-   if((bool?)map?["unityBossMode"]==true&&bossAssets&&!mountMode&&chapter==null)bossView=new UnityBossPresentation(root,bossAssets,map);
-   
    IslandFrameBudget.Current.BindScenery(null);
-   diorama=GetComponent<BattleDioramaLook>()??gameObject.AddComponent<BattleDioramaLook>();diorama.Initialize(world,camera);chapter?.Configure(camera.GetComponentInParent<BattleCameraController>(),diorama);if(mountMode||zoneTenArena){var rig=camera.GetComponentInParent<BattleCameraController>();rig.side=new BattleCameraController.Preset(10,0,20,24,new Vector3(0,2,0));rig.quarter=zoneTenArena?(KitBoss?KitBossQuarter:new BattleCameraController.Preset(38,25,38,19,new Vector3(0,2.2f,.6f))):new BattleCameraController.Preset(40,35,35,17,new Vector3(0,1.2f,1.8f));rig.heroCentricBoss=zoneTenArena&&KitBoss;rig.fixedQuarterDistance=zoneTenArena&&KitBoss?KitBossQuarter.distance:0;rig.lookAheadDistanceX=1.6f;rig.maxVelocityLookAhead=.7f;rig.velocityLookAheadMultiplier=.10f;rig.playerEdgePadding=1.2f;rig.lookAheadAccelSmoothTime=.08f;rig.verticalSmoothTime=.10f;rig.GetComponent<BattleForegroundOcclusion>().protectSideView=true;}if(authored){authored.VisualChunkCreated+=OnVisualBranch;authored.VisualChunkRemoving+=OnVisualRemoving;}
+   diorama=GetComponent<BattleDioramaLook>()??gameObject.AddComponent<BattleDioramaLook>();diorama.Initialize(world,camera);chapter?.Configure(camera.GetComponentInParent<BattleCameraController>(),diorama);if(mountMode){var rig=camera.GetComponentInParent<BattleCameraController>();rig.side=new BattleCameraController.Preset(10,0,20,24,new Vector3(0,2,0));rig.quarter=new BattleCameraController.Preset(40,35,35,17,new Vector3(0,1.2f,1.8f));rig.heroCentricBoss=false;rig.fixedQuarterDistance=0;rig.lookAheadDistanceX=1.6f;rig.maxVelocityLookAhead=.7f;rig.velocityLookAheadMultiplier=.10f;rig.playerEdgePadding=1.2f;rig.lookAheadAccelSmoothTime=.08f;rig.verticalSmoothTime=.10f;rig.GetComponent<BattleForegroundOcclusion>().protectSideView=true;}if(authored){authored.VisualChunkCreated+=OnVisualBranch;authored.VisualChunkRemoving+=OnVisualRemoving;}
   }
   void OnVisualBranch(Transform branch){if(diorama)diorama.ApplyBranch(branch);}
   void OnVisualRemoving(Transform branch){if(diorama)diorama.ForgetBranch(branch);}
@@ -235,14 +199,7 @@ namespace IslandGame {
    }
    a.contactShadowScale=new Vector3(hero?.48f:.6f,.004f,hero?.20f:.4f);a.contactShadow=Shape("Contact shadow",PrimitiveType.Cylinder,root.transform,new Vector3(0,.005f,0),a.contactShadowScale,shadow).transform;a.contactShadow.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
    if(diorama)diorama.ApplyBranch(root.transform);
-   if(hero&&!kit){var mat=Resources.Load<Material>("CombatPresentation/HeroOccluded");if(mat){
-    // Reuse the original skin/bones. Depth-only visibility keeps the hero readable behind the boss.
-    // Created once per actor; never BakeMesh, no extra animation graph or gameplay transform.
-    var overlay=new GameObject("Occluded hero silhouette");overlay.layer=30;overlay.transform.SetParent(skin.transform,false);
-    var silhouette=overlay.AddComponent<SkinnedMeshRenderer>();a.occlusionSkin=silhouette;silhouette.enabled=false;silhouette.sharedMesh=skin.sharedMesh;silhouette.bones=skin.bones;silhouette.rootBone=skin.rootBone;silhouette.localBounds=skin.localBounds;silhouette.quality=skin.quality;silhouette.updateWhenOffscreen=false;
-    var materials=new Material[skin.sharedMesh.subMeshCount];for(int i=0;i<materials.Length;i++)materials[i]=mat;silhouette.sharedMaterials=materials;
-    silhouette.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;silhouette.receiveShadows=false;silhouette.lightProbeUsage=UnityEngine.Rendering.LightProbeUsage.Off;silhouette.reflectionProbeUsage=UnityEngine.Rendering.ReflectionProbeUsage.Off;
-   }}actors[id]=a;return a;
+   actors[id]=a;return a;
   }
   // Contact shadow (camera-shadow-slide brief, 2026-11-23, user: "in the side view the shadow stays in the air when she jumps"): the disc
   // (from the old small hero) is a child of the actor root, and the root carries the jump / knockback height (Draw gets elevation + air), so
@@ -317,7 +274,7 @@ namespace IslandGame {
    if(hero&&actors.TryGetValue(id,out a)&&a.set!=HeroSet){actors.Remove(id);if(diorama)diorama.ForgetBranch(a.root.transform);a.animation?.Dispose();Destroy(a.root);}
    if(!actors.TryGetValue(id,out a))a=Create(id,hero);if(a==null)return 0;
    var set=hero?a.set:assets;bool kit=hero&&a.kit;
-   var clip=hero&&!kit&&bossAssets&&bossAssets.knockback&&(action=="knockback"||action=="knockdown"||action=="getup")?bossAssets.knockback:hero?set.HeroClip(action,kit?(string)HeroMotion?["after"]:null):assets.slimeIdle;if(!clip)return 0;
+   var clip=hero?set.HeroClip(action,kit?(string)HeroMotion?["after"]:null):assets.slimeIdle;if(!clip)return 0;
    // quarter-run-v1: the QuarterView shows the quarter run instead of the side run (kit only; Side25D unchanged).
    // U3 (phone feedback #1): below the requested walk speed the kit shows the walk (HeroGait); the side view takes walkSide.
    if(hero&&kit)clip=set.ViewClip(gait.Step(set.IsRun(clip)&&set.walk,HeroRequestedSpeed,advance)?set.walk:clip,Planar);
@@ -335,7 +292,7 @@ namespace IslandGame {
    if(hero&&set.IsGait(clip)&&a.placed){float dt=Mathf.Max(0,advance);float distance=Vector2.Distance(new Vector2(x/100,HeroDepth),new Vector2(a.root.transform.position.x,a.root.transform.position.z));gaitAdvance=Mathf.Min(Mathf.Max(distance,HeroRequestedSpeed*dt)/stride,dt*HeroGait.MaxGaitRate);}
    a.time+=Mathf.Max(0,gaitAdvance);
    float sample=loop?Mathf.Repeat(hero?a.time:visualTime,clip.length):Mathf.Min(a.time,clip.length);
-   if(hero&&kind=="knockback"&&(kit?clip==set.knockback:bossAssets&&clip==bossAssets.knockback))sample=Mathf.Clamp(age,0,clip.length);
+   if(hero&&kind=="knockback"&&clip==set.knockback)sample=Mathf.Clamp(age,0,clip.length);
    if(kit&&age>=0&&duration>0){
     if(kind=="attack"||kind=="recover"||kind=="skill"){
      // REV2-PORT-HOOK(READY-HOLD): kit clips are baked 1:1 with kernel time at tempo stage 0 (iai1 holds the ready entry, recover the hold/release). elapsed - start is the kernel age;
@@ -372,7 +329,7 @@ namespace IslandGame {
     else if(kind=="rush"||kind=="dodge"||kind=="slide")sample=Mathf.Clamp01(age/duration)*clip.length;
    }
    var target=new Vector3(x/100,elevation/100,hero?HeroDepth:MobDepth);
-   if(hero||!a.placed||mountMode||chapter!=null||bossView!=null||Vector3.Distance(a.root.transform.position,target)>3)a.root.transform.position=target;
+   if(hero||!a.placed||mountMode||chapter!=null||Vector3.Distance(a.root.transform.position,target)>3)a.root.transform.position=target;
    else a.root.transform.position=Vector3.Lerp(a.root.transform.position,target,1-Mathf.Exp(-Mathf.Max(0,advance)*18));
    a.placed=true;a.root.transform.localScale=Vector3.one;
    if(a.contactShadow)FieldShadowPolicy.PlaceDisc(a.contactShadow,a.contactShadowScale,hero?HeroAir:0,
@@ -403,7 +360,6 @@ namespace IslandGame {
    a.model.transform.localPosition=Vector3.zero;
    float feet=a.baseFoot*a.scale,sourceHeight=0;bool grounded=kit&&set.Grounded(clip);
    bool cached=a.grounding!=null&&a.grounding.TryHeight(clip,sample,out sourceHeight);
-   if(hero&&!kit&&bossAssets&&clip==bossAssets.knockback&&bossAssets.knockbackGround.length>0){sourceHeight=bossAssets.knockbackGround.Evaluate(sample);cached=true;}
    if(kit){if(grounded){float low=float.PositiveInfinity;foreach(var t in a.pins)low=Mathf.Min(low,a.root.transform.InverseTransformPoint(t.position).y);if(!float.IsInfinity(low))feet=low-a.soleOffset*a.scale;}}
    else if(cached)feet=sourceHeight*a.scale;
    else if(hero&&a.leftFoot&&a.rightFoot){
@@ -437,7 +393,7 @@ namespace IslandGame {
     actors.Remove(id);a.root.SetActive(false);slimePool.Push(a);}
   }
   public void Follow(Camera camera,float x,float elevation,float delta){
-   if(diorama)diorama.Tick(Planar?BossTarget:null);
+   if(diorama)diorama.Tick(null);
    var rig=camera.GetComponentInParent<BattleCameraController>();if(rig){rig.Tick(delta);return;}
    var framing=camera.GetComponent<CameraHorizontalWidthLock>();
    var target=framing?framing.PositionForGround(new Vector3(x/100,elevation/100,0)):new Vector3(x/100,elevation/100+camera.orthographicSize*.70f+10*Mathf.Tan(9*Mathf.Deg2Rad),-10);

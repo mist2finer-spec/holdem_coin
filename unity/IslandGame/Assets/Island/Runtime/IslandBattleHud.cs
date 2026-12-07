@@ -15,10 +15,8 @@ namespace IslandGame {
   const float RefHeight=2340;
   IslandFrameBudget budget;float nextRefresh;bool lastActive,lastEnded;
   void Awake(){budget=IslandFrameBudget.Ensure(gameObject);}
-  RectTransform bossBar;UnityEngine.UI.Image bossFill;TextMeshProUGUI bossName;public bool BossBarVisible=>bossBar&&bossBar.gameObject.activeSelf;public float BossHealthFraction=>bossFill?bossFill.rectTransform.anchorMax.x:0;
   IslandApp app;RectTransform safe,frame,stage,hud,top,bottom,manualRoot,menuBlocker,menuPopup;CanvasGroup manual;
   GameObject root;Canvas canvas;[NonSerialized] TMP_FontAsset font;UnityEngine.UI.RawImage viewport;
-  GameObject escapePopup;
   readonly UnityEngine.UI.Button[] skillButtons=new UnityEngine.UI.Button[6];
   readonly UnityEngine.UI.Image[] icons=new UnityEngine.UI.Image[6],sweeps=new UnityEngine.UI.Image[6];
   readonly GameObject[] locks=new GameObject[6];
@@ -46,7 +44,6 @@ namespace IslandGame {
   static string TrialIcon(string id)=>id=="lightningball"||id=="arcdischarge"?"HolyWrath2":null;
   public void ToggleErtel(){var session=app?app.HudSession:null;if(session==null||session.State==null||!session.ReferencePreview)return;bool on=(string)session.State["ertel"]==ElectricErtelVfx.Electric;session.Command("tick",new JObject{{"ertel",on?JValue.CreateNull():(JToken)ElectricErtelVfx.Electric}});}
   public bool Visible=>root&&root.activeInHierarchy;
-  public bool EscapePopupVisible=>escapePopup&&escapePopup.activeInHierarchy;
   public bool MenuOpen=>menuOpen;
   public bool ManualControlsVisible=>manual&&manual.blocksRaycasts&&manual.alpha>0;
   public TMP_FontAsset RuntimeFont=>font;
@@ -75,14 +72,8 @@ namespace IslandGame {
    BuildBottom();BuildTop();
    if(UseV5Layout){v5=new IslandHudV5(app,font,Dispatch,stage);v5.Build(transform);bottom.gameObject.SetActive(false);var oldStick=stick;stick=v5.StickControl;if(oldStick)Destroy(oldStick);stageHole.owner=v5;}
    chapterHud=new ChapterBattleHud(app,font,stage);chapterHud.Build();
-   // 3) Safe Area frame (old design units): escape popup over everything.
+   // 3) Safe Area frame (old design units).
    safe=Rect("SafeArea",root.transform);Stretch(safe);frame=Rect("PortraitFrame",safe);
-   escapePopup=Rect("LabyrinthEscape",frame).gameObject;Stretch((RectTransform)escapePopup.transform);Fill((RectTransform)escapePopup.transform,new Color(.01f,.025f,.035f,.78f)).raycastTarget=true;
-   var escapePanel=Rect("EscapePanel",escapePopup.transform);escapePanel.anchorMin=escapePanel.anchorMax=escapePanel.pivot=Vector2.one*.5f;escapePanel.sizeDelta=new Vector2(322,224);Fill(escapePanel,new Color(.035f,.08f,.10f,.98f));PanelFrame(escapePanel,"EscapeFrame");
-   var escapeTitle=Label(escapePanel,"EscapeTitle","미궁 탈출",24,TextAlignmentOptions.Center);escapeTitle.color=new Color(1,.85f,.5f);Box((RectTransform)escapeTitle.transform,16,24,290,42);
-   var escapeInfo=Label(escapePanel,"EscapeInfo","보스를 물리치고 마을에 도착했습니다.\n미궁 탐험을 완료했습니다.",14,TextAlignmentOptions.Center);Box((RectTransform)escapeInfo.transform,16,78,290,54);
-   var leave=Button(escapePanel,"EscapeLobby","마을로 돌아가기",()=>app.HudMenu("lobby"),new Color(.1f,.25f,.28f));Box((RectTransform)leave.transform,20,158,165,44);
-   var again=Button(escapePanel,"EscapeRetry","다시 도전",()=>app.HudRetry(),new Color(.1f,.18f,.22f));Box((RectTransform)again.transform,195,158,107,44);escapePopup.SetActive(false);
    root.SetActive(false);
   }
   void BuildTop(){
@@ -97,8 +88,6 @@ namespace IslandGame {
    var lobby=RoundButton(top,"Lobby","btn_round_small",PanelBody,()=>{stick.ResetInput();SetMenu(false);app.GetComponent<RpgAudio>()?.Click();app.HudMenu("lobby");});Place((RectTransform)lobby.transform,false,780,64,120,120);
    Icon((RectTransform)lobby.transform,"icon_back",IslandHudArt.Kind.IconBack,64);
    gold=Label(top,"Gold","",28,TextAlignmentOptions.MidlineRight);Place((RectTransform)gold.transform,false,660,196,384,44);Pill(gold);
-   bossBar=Place(Rect("BossHealth",top),false,240,262,600,26);Fill(bossBar,new Color(.08f,.04f,.05f,.9f));bossFill=Fill(Rect("Fill",bossBar),new Color(.73f,.08f,.15f));Stretch(bossFill.rectTransform);bossFill.rectTransform.offsetMin=new Vector2(4,4);bossFill.rectTransform.offsetMax=new Vector2(-4,-4);
-   bossName=Label(bossBar,"BossName","아스트로스",28,TextAlignmentOptions.Center);Box((RectTransform)bossName.transform,0,-46,600,44);Pill(bossName);bossBar.gameObject.SetActive(false);
    notice=Label(top,"Notice","",24,TextAlignmentOptions.Center);Place((RectTransform)notice.transform,false,60,304,960,40);notice.color=new Color(1,.65f,.5f);Pill(notice);
    // Menu popup (manifest MENU_OPEN): a screen blocker closes it, the toggle stays on top.
    menuBlocker=Rect("MenuBlocker",top);Stretch(menuBlocker);var shade=Fill(menuBlocker,new Color(0,0,0,.28f));shade.raycastTarget=true;
@@ -199,9 +188,6 @@ namespace IslandGame {
 
   void Refresh(){
    var session=app.HudSession;var state=session.State;var hero=state?["hero"] as JObject;var progress=state?["progress"] as JObject;var resources=state?["resources"] as JObject;bool active=app.HudCanInput;
-   JToken boss=null;foreach(var mob in state?["mobs"] as JArray??new JArray())if((bool?)mob["unityBoss"]==true){boss=mob;break;}bossBar.gameObject.SetActive(boss!=null&&(bool?)state?["bossVisible"]==true);bossFill.gameObject.SetActive(boss!=null&&NativeCombatPresentation.N(boss["hp"])>0);if(boss!=null)bossFill.rectTransform.anchorMax=new Vector2(Mathf.Clamp01(NativeCombatPresentation.N(boss["hp"])/Mathf.Max(1,NativeCombatPresentation.N(boss["maxHP"]))),1);
-   bool escaped=(bool?)state?["mountCampaign"]==true&&(int?)state?["routeZone"]==9&&(string)state?["status"]=="won";
-   escapePopup.SetActive(escaped);
    if(ertelToggle){bool practice=session.ReferencePreview;if(ertelToggle.gameObject.activeSelf!=practice)ertelToggle.gameObject.SetActive(practice);int on=(string)state?["ertel"]==ElectricErtelVfx.Electric?1:0;if(practice&&on!=ertelShown){ertelShown=on;ertelToggleText.text=on==1?"전기 에르텔 해제":"전기 에르텔 장착";}}
    // Interaction remains current every frame; only visual text/icon work is throttled.
    for(int i=0;i<6;i++)skillButtons[i].interactable=active&&RpgContracts.CanCast(state,i);
@@ -214,15 +200,12 @@ namespace IslandGame {
    nextRefresh=Time.unscaledTime+1f/(budget?budget.Policy.HudHz:20);lastActive=active;lastEnded=endedNow;
    viewport.texture=app.HudBattle.Output;viewport.enabled=!app.HudBattle.DirectPresentationActive;
    bool mount=(bool?)state?["mountSunday"]==true;
-   title.text=(string)state?["roomKind"]=="boss"?"10구역 · 초원 수호자의 마당":mount?"마을길 · "+(string)state?["zoneName"]:"촛불 미궁 · Lv."+Value(state?["dungeonLevel"],1);
+   title.text=mount?"마을길 · "+(string)state?["zoneName"]:"";
    bool viewAvailable=(bool?)state?["unityBossMode"]==true;gold.gameObject.SetActive(!viewAvailable); // the gold slot stays empty in boss mode (the old "쿼터뷰" view label is gone, user 2026-12-07)
    gold.text=RpgContracts.Amount(progress?["gold"])+" G";chamber.text=(mount||(bool?)state?["mountCampaign"]==true?"ZONE\n":"CHAMBER\n")+(Value(state?["routeZone"],Value(state?["room"]))+1).ToString("00")+" / "+Value(state?["totalRooms"],10);
-   objective.text=(string)state?["phase"]=="village-exit"?((bool?)state["villageExitOpen"]==true?"출구 개방 · 마을로 이동":"보스 처치 · 출구의 바위가 내려갑니다"):(bool?)state?["zoneTenArena"]==true?((bool?)state?["bossIntroActive"]==true?"진입로 끝 · 초원 전장에 진입 중":"바위 경계 안에서 초원 수호자 처치"):mount?((string)state?["phase"]=="exit"||(string)state?["phase"]=="waiting-next"?"마을 방향 출구로 이동":"이 구역 "+Value(state?["zoneKills"])+" / 30 처치"):(string)state?["phase"]=="exit-ready"?"출구 개방 · 점프 / 슬라이드로 이동":"전투 화면을 눌러 기본 공격";
-   if((string)state?["phase"]=="boss-loading")objective.text="초원 전장으로 이동 중";
-   else if((string)state?["bossIntroStage"]=="approach")objective.text="정원 안쪽으로 걸어갑니다";
-   else if((string)state?["bossIntroStage"]=="reveal")objective.text="정원의 수호자가 깨어납니다";
-   // Stage gauge: zone kills in a mount zone, the boss's lost health in the arena, the room count elsewhere.
-   float progressFill=boss!=null?1-Mathf.Clamp01(NativeCombatPresentation.N(boss["hp"])/Mathf.Max(1,NativeCombatPresentation.N(boss["maxHP"]))):mount?Value(state?["zoneKills"])/Mathf.Max(1,Value(state?["totalPerZone"],30)):(Value(state?["room"])+1)/Mathf.Max(1,Value(state?["totalRooms"],10));
+   objective.text=mount?((string)state?["phase"]=="exit"||(string)state?["phase"]=="waiting-next"?"마을 방향 출구로 이동":"이 구역 "+Value(state?["zoneKills"])+" / 30 처치"):(string)state?["phase"]=="exit-ready"?"출구 개방 · 점프 / 슬라이드로 이동":"전투 화면을 눌러 기본 공격";
+   // Stage gauge: zone kills in a mount zone, the room count elsewhere (a chapter run sets its own below).
+   float progressFill=mount?Value(state?["zoneKills"])/Mathf.Max(1,Value(state?["totalPerZone"],30)):(Value(state?["room"])+1)/Mathf.Max(1,Value(state?["totalRooms"],10));
    if(chapterHud.TopBar(state,out var ct,out var cp,out var co,out var cg)){title.text=ct;chamber.text=cp;objective.text=co;progressFill=cg;}
    gauge.Set(progressFill);
    float hpRatio=(float)RpgContracts.Ratio(hero?["hp"],hero?["maxHP"]),mpRatio=(float)RpgContracts.Ratio(resources?["mana"],resources?["maxMana"]);
@@ -243,7 +226,7 @@ namespace IslandGame {
     if(autoArt)autoArt.SetColors(session.Auto?new Color(.24f,.14f,.36f,.94f):new Color(.06f,.09f,.12f,.9f),session.Auto?new Color(1,.8f,.4f):Gold);}
    notice.text=app.HudNotice;if(v5!=null)v5.RefreshVisuals(state,session);
    bool ended=state!=null&&!session.Active;
-   overlay.SetActive(!escaped&&!chapterHud.OwnsEnd(state)&&(state==null||ended));
+   overlay.SetActive(!chapterHud.OwnsEnd(state)&&(state==null||ended));
    overlayText.text=state==null?(session.Active?"전투와 장비를 불러오는 중…":"연결 중단 · 다시 입장하세요"):(string)state["status"]=="won"?"미궁 탈출 성공":(string)state["status"]=="dead"?"전투 불능":"연결이 종료되었습니다";retry.gameObject.SetActive(!session.Active);
    FitPills();DrawDamage(state);
   }

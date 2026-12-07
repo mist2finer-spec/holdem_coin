@@ -17,7 +17,8 @@ namespace IslandGame.Tests {
   static ChapterShotFraming Measure(ChapterShotValues v)=>ChapterCameraShots.Measure(v,Aspect,ReferenceViewport);
 
   [Test] public void Field_shots_make_the_hero_bigger_and_still_show_the_next_pack(){
-   var old=Battle3DView.KitBossQuarter;
+   // The 1c boss preset the chapter first borrowed (Battle3DView.KitBossQuarter until cleanup 5, 2026-12-07).
+   var old=new BattleCameraController.Preset(55,55,12,28,new Vector3(-.8f,.8f,0));
    var before=ChapterCameraShots.Measure(old.pitch,old.verticalFov,old.distance,old.pivotOffset.y,0,Aspect,ReferenceViewport);
    ChapterShotFraming near=Measure(ChapterCameraShots.Near),mid=Measure(ChapterCameraShots.Mid),far=Measure(ChapterCameraShots.Far);
    Assert.That(before.heroFraction,Is.InRange(.04f,.065f),"1c boss preset: hero about 5 % of the battle area");
