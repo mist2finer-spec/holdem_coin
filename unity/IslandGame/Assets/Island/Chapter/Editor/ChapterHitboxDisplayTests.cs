@@ -3,8 +3,7 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace IslandGame.Tests {
- // The field cut (motion.shape, mode "wide") is drawn with the debug lines; the review (motion.review) wins over it, and only
- // the modes that hide the game slash (ChapterHitboxModes) draw the pink edge.
+ // The field cut (motion.shape, mode "wide") is drawn with the debug lines. The A-D review (motion.review) was removed 2026-12-07.
  public sealed class ChapterHitboxDisplayTests {
   static JObject Spec(string mode,float reach)=>new JObject{{"mode",mode},{"reach",new JArray(20,reach)},{"sweep",new JArray(-75,75)},
    {"width",9},{"height",new JArray(25.9,101.2)}};
@@ -25,23 +24,15 @@ namespace IslandGame.Tests {
    d.Draw(State(wide,null),5000,true);Assert.IsTrue(d.HasGeometry);
    StringAssert.StartsWith("D · 1타  195 cm",d.LastSwing);StringAssert.EndsWith("2명 적중",d.LastSwing);
   });
-  [Test] public void Review_selection_wins_over_the_field_shape()=>With(d=>{
-   d.Draw(State(Spec("wide",195),Spec("long-sector",164.64f)),5000,true);StringAssert.StartsWith("C · 1타",d.LastSwing);
-   d.Draw(State(null,null),5000,true);Assert.IsFalse(d.HasGeometry);
+  [Test] public void A_leftover_review_entry_is_ignored_and_the_field_shape_is_drawn()=>With(d=>{
+   // The kernel no longer sends motion.review (hitboxReview removed 2026-12-07); an old one must not replace the field cut.
+   d.Draw(State(Spec("wide",195),Spec("long-sector",164.64f)),5000,true);StringAssert.StartsWith("D · 1타",d.LastSwing);
+   d.Draw(State(null,Spec("sector",137.2f)),5000,true);Assert.IsFalse(d.HasGeometry);
   });
-  [Test] public void Wide_review_keeps_the_game_slash_so_without_the_area_nothing_is_drawn()=>With(d=>{
-   // B / C hide the game slash and draw their own pink edge even with the area off; D (wide) does not.
-   d.Draw(State(null,Spec("sector",137.2f)),5000,false);Assert.IsTrue(d.HasGeometry);
-   d.Draw(State(null,Spec("wide",195)),5000,false);Assert.IsFalse(d.HasGeometry);
-  });
-  [Test] public void Mode_table_gives_letter_and_slash_rule_per_mode(){
-   foreach(var m in new[]{"line","sector","long-sector","wide"})Assert.IsTrue(ChapterHitboxModes.IsValid(m),m);
-   Assert.IsFalse(ChapterHitboxModes.IsValid(null));Assert.IsFalse(ChapterHitboxModes.IsValid("ring"));
+  [Test] public void Mode_table_gives_a_letter_per_mode(){
    Assert.AreEqual("A",ChapterHitboxModes.Letter("line"));Assert.AreEqual("B",ChapterHitboxModes.Letter("sector"));
    Assert.AreEqual("C",ChapterHitboxModes.Letter("long-sector"));Assert.AreEqual("D",ChapterHitboxModes.Letter("wide"));
-   Assert.IsFalse(ChapterHitboxModes.HidesGameSlash(null));Assert.IsFalse(ChapterHitboxModes.HidesGameSlash("line"));
-   Assert.IsTrue(ChapterHitboxModes.HidesGameSlash("sector"));Assert.IsTrue(ChapterHitboxModes.HidesGameSlash("long-sector"));
-   Assert.IsFalse(ChapterHitboxModes.HidesGameSlash("wide"));
+   Assert.AreEqual("?",ChapterHitboxModes.Letter(null));
   }
  }
 }

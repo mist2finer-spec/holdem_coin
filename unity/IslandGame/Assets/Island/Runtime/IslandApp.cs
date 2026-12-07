@@ -8,7 +8,6 @@ namespace IslandGame {
  public sealed partial class IslandApp : MonoBehaviour {
   public string server="https://holdem-coin-tavern.onrender.com",soloServer="http://127.0.0.1:8081";
   public bool localChapterPreview;
-  public bool chapterHitboxReview;
   bool? previewBackground;
   void OnEnable(){
    if(localChapterPreview&&Application.isEditor){
@@ -68,8 +67,8 @@ namespace IslandGame {
    // 2026-12-06: three entries, all in the chapter 1 run (the old server hunt / zone practice stay in code, off this screen).
    bool chapter=Battle3DAssets.DevControls;
    Button("시작",20,267,350,58,()=>StartChapterTrial(),chapter);
-   Button("보스",20,337,171,48,()=>StartChapterTrial(-1,"line",RpgSession.StartBoss),chapter);
-   Button("마을",199,337,171,48,()=>StartChapterTrial(-1,"line",RpgSession.StartTown),chapter);
+   Button("보스",20,337,171,48,()=>StartChapterTrial(-1,RpgSession.StartBoss),chapter);
+   Button("마을",199,337,171,48,()=>StartChapterTrial(-1,RpgSession.StartTown),chapter);
    Text("1장 바람이 누운 들 · 들판 / 돌굽마당 / 별가림쉼터",22,397,346,28);
    Text("02  홀덤 테이블",20,499,350,30);
    Button("온라인 홀덤 · 6인",20,535,350,48,()=>Poker("poker6"));

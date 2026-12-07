@@ -33,8 +33,8 @@ export class RegionFieldEngine {
  mobs:FieldMob[]=[];fx:any[]=[];
  resources={mana:1000,maxMana:1000,potions:{health:3,mana:3},potionCooldowns:{health:0,mana:0}};
  skillSupportCounts=Array<number>(6).fill(0);skillIds=Array<string>(6).fill('');skillEnabled=Array<boolean>(6).fill(false);cooldowns=Array<number>(6).fill(0);cooldownTotals=Array<number>(6).fill(4);
- heroKit:HeroKit=PINK_IAI;hitboxReview?:HitboxReviewMode;
- // The hero's cut in the field: the filled 'wide' fan; hitboxReview (development review) replaces it.
+ heroKit:HeroKit=PINK_IAI;
+ // The hero's cut in the field: the filled 'wide' fan (D; the A-D hitboxReview override was removed 2026-12-07).
  hitShape:HitboxReviewMode='wide';kitTempo?:number;autoSkills=false;ertel:Ertel=null;traversal?:TraversalProfile;
  // AUTO walk metrics (tests): ticks AUTO walked toward the path and ticks it moved less than 30% of a run step there.
  autoWalkTicks=0;walkStuckTicks=0;
@@ -73,7 +73,7 @@ export class RegionFieldEngine {
  private kitHost():IaiHost{const h=this.hero;return {hero:h,mobs:this.activeMobs(),elapsed:this.elapsed,planar:true,heroRadius:this.heroRadius,nextAttackId:()=>++this.attackSerial,
   face:(x,y)=>this.face(x,y),advance:(dx,dy=0)=>this.moveHero(dx,dy),strike:(m,d,p,at)=>this.hit(m,d,p,at),
   clear:m=>this.sees(m),command:i=>this.command(i),
-  skillReady:s=>this.castSpec(s)!==null,...(this.autoSkills?{autoSkill:()=>this.autoSkillSlot()}:{}),tempo:this.kitTempo,hitboxReview:this.hitboxReview,hitShape:this.hitShape};}
+  skillReady:s=>this.castSpec(s)!==null,...(this.autoSkills?{autoSkill:()=>this.autoSkillSlot()}:{}),tempo:this.kitTempo,hitShape:this.hitShape};}
  private castSpec(s:number){if(!Number.isInteger(s)||s<0||s>5||!this.skillEnabled[s]||this.cooldowns[s]>0||this.resources.mana<50)return null;const spec=iaiSkill(this.heroKit,referenceSkill(this.skillIds[s]));return this.resources.mana>=spec.mana?spec:null;}
  // The hero's sight line to a body (sword gate, skill aim): no obstacle between them (rpg-elemental-combat elementLineClear).
  private sees=(m:{x:number;y:number;elevation:number})=>elementLineClear({...this.hero,elevation:this.hero.elevation+30},{...m,elevation:m.elevation+30},this.tile.obstacles);
@@ -245,7 +245,7 @@ export class RegionFieldEngine {
   this.cooldowns=this.cooldowns.map(v=>Math.max(0,v-dt));for(const k of ['health','mana'] as const)this.resources.potionCooldowns[k]=Math.max(0,this.resources.potionCooldowns[k]-dt);
  }
  // Snapshot parts the run engine puts in its view.
- view(){const h=this.hero;return {...(this.hitboxReview?{hitboxReview:this.hitboxReview}:{}),hero:JSON.parse(JSON.stringify(h)),mobs:this.mobs.map(m=>({...m})),fx:this.fx.map(f=>({...f})),
+ view(){const h=this.hero;return {hero:JSON.parse(JSON.stringify(h)),mobs:this.mobs.map(m=>({...m})),fx:this.fx.map(f=>({...f})),
   elementalProjectiles:this.elemental.view(this.elapsed),resources:JSON.parse(JSON.stringify(this.resources)),cooldowns:[...this.cooldowns],cooldownTotals:[...this.cooldownTotals],
   jumpReady:this.elapsed>=this.nextDodge,dodgeReady:this.elapsed>=this.nextDodge,slideReady:this.elapsed>=this.nextDodge,...this.dashCooldown.view(this.elapsed,!this.hold),
   movementSpeed:this.heroKit.runSpeed??this.traversal?.run??MOUNT_RULES.speed,...this.ertelView()};}

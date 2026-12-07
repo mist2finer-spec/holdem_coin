@@ -71,7 +71,6 @@ namespace IslandGame {
   public void HudMenu(string panel){if(panel=="lobby"){Lobby();return;}if(panel=="tavern"){rpg.Close();battle.Clear();Poker("poker6");return;}if(panel!=""){notice="연습용 에르텔 · 장비 관리는 일반 사냥에서 이용하세요.";return;}SetPanel("");}
   public void HudRetry(){
    bool preview=rpg.ReferencePreview;SetPanel("");notice="";
-   if(localChapterPreview&&chapterHitboxReview){StartChapterTrial(27,(string)rpg.State?["hitboxReview"]??"line");return;}
    if(preview)StartReferenceTraining(rpg.ReferenceStartZone);
   }
   public JObject HudGem(string id){EnsureCatalog();return Gem(id);}

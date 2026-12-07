@@ -9,13 +9,12 @@ namespace IslandGame {
   public const string ChapterTrialId="chapter-trial";
   // Lobby entries (2026-12-06): "보스" starts in the chapter's boss region, "마을" in its hub (kernel boot startRegion). Null = the entry.
   public const string StartBoss="boss",StartTown="hub";
-  public void OpenChapterTrial(int forkSeed=-1,string hitboxReview=null,string startRegion=null){
+  public void OpenChapterTrial(int forkSeed=-1,string startRegion=null){
    if(!Battle3DAssets.DevControls)return;
-   Close();ReferencePreview=true;mountSundayPreview=false;Auto=hitboxReview==null;Paused=false;Active=true;
+   Close();ReferencePreview=true;mountSundayPreview=false;Auto=true;Paused=false;Active=true;
    localTraining=localMode=true;localSource=Resources.Load<TextAsset>("TrainingCombatKernel.js").text;
    runId=ChapterTrialId;var build=PracticeLoadout();
    var boot=ChapterBoot(111,forkSeed,build,startRegion);
-   if(hitboxReview!=null){boot["hitboxReview"]=hitboxReview;boot["autoSkills"]=false;}
    localCombat=new StageCombatWorker(localSource,boot.ToString(Newtonsoft.Json.Formatting.None),20);
   }
   // Kernel boot {mode:'chapter', seed, forkSeed?, startRegion?, traversalProfile, autoSkills, build} (training-client-kernel chapterBoot).

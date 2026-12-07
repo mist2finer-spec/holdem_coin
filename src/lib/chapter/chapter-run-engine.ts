@@ -2,7 +2,6 @@
 // It owns the run phases (loading -> combat / event / fork -> complete), the region transitions (fork pick, region exit,
 // closing the region left behind) and the snapshot. Combat on the tile is RegionFieldEngine. The cleared chapter ends in
 // an explorable village. The local preview carries reward tickets only.
-import {isHitboxReviewMode} from '../rpg-hero-kit-iai';
 import type {UnityInput} from '../rpg-unity-boss-engine';
 import type {TraversalProfile} from '../rpg-traversal-profile';
 import type {Choice,CompiledChapter,Pt} from './chapter-types';
@@ -46,10 +45,6 @@ export class ChapterRunEngine {
  }
 
  command(input:UnityInput):boolean{const i:any=input;
-  if(i.hitboxReview!==undefined){
-   if(!this.field.hitboxReview||!isHitboxReviewMode(i.hitboxReview))return false;
-   this.field.hitboxReview=i.hitboxReview;return true;
-  }
   if(i.ertel!==undefined)return this.setErtel(i.ertel);if(i.kitTempo!==undefined)return this.setKitTempo(i.kitTempo);
   if(this.status!=='playing'||this.paused||input.paused||this.phase==='loading')return false;
   if(this.phase==='hub')return false;

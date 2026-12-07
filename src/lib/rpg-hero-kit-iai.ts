@@ -15,17 +15,14 @@ export type IaiContactSpec={reach:[number,number];height:[number,number];sweep:[
 // of the row at once; long-sector = sector with the far end x1.2 (rea review C); wide = the field shape: the fan of
 // PINK_IAI.wide (far end out to the drawn slash, swept angle of the slash), the whole fan at once.
 export type HitboxReviewMode = 'line' | 'sector' | 'long-sector' | 'wide';
-export function isHitboxReviewMode(mode:unknown):mode is HitboxReviewMode {
- return mode==='line'||mode==='sector'||mode==='long-sector'||mode==='wide';
-}
 function reviewSpec(kit:HeroKit,row:RowName,mode?:HitboxReviewMode):IaiContactSpec {
  const base=kit.rows[row].contact;
  if(mode==='long-sector')return {...base,reach:[base.reach[0],base.reach[1]*1.2]};
  if(mode==='wide'){const w=kit.wide[row];return {...base,reach:[base.reach[0],w.reach],sweep:w.sweep};}
  return base;
 }
-// The shape a row uses: the review selection (development) wins over the engine's field shape. Undefined = line.
-const shapeOf=(host:{hitboxReview?:HitboxReviewMode;hitShape?:HitboxReviewMode})=>host.hitboxReview??host.hitShape;
+// The shape a row uses: the engine's field shape (the A-D review override was removed 2026-12-07). Undefined = line.
+const shapeOf=(host:{hitShape?:HitboxReviewMode})=>host.hitShape;
 const filledShape=(mode?:HitboxReviewMode)=>!!mode&&mode!=='line';
 // ease: out = u(2-u) (decelerating, the default), linear = u, smooth = u*u*(3-2u), in = u*u (accelerating, row 4).
 export type IaiAdvance={from:number;to:number;cm:number;ease?:'out'|'linear'|'smooth'|'in'};
@@ -206,8 +203,7 @@ export interface IaiHost{hero:any;mobs:any[];elapsed:number;planar:boolean;heroR
  clear(mob:any):boolean;command(input:any):boolean;skillReady(slot:number):boolean;
  // K6: the engine's tempo stage override (boot / command); undefined = kit.switches.tempo.
  tempo?:number;
- hitboxReview?:HitboxReviewMode;
- // The engine's own contact shape (chapter field: 'wide'); hitboxReview, when set, replaces it. Undefined = line.
+ // The engine's own contact shape (chapter field: 'wide'). Undefined = line.
  hitShape?:HitboxReviewMode;
  // Only when the engine's boot switch `autoSkills` is on: the AUTO skill pick (leftmost ready slot with a target), -1 = none.
  autoSkill?():number}
@@ -278,8 +274,8 @@ function startRow(host:IaiHost,kit:HeroKit,name:RowName,clipFrom:number,x:number
   saved:false,savedX:0,pendingSkill,hitstop:r.hitstop*kit.switches.hitstopScale,hitstopLeft:0,hitstopUntil:null,
   timeline:{active:[{strike:0,from:A(r.activeFrom)/D,to:A(r.activeTo)/D}],inputFrom:r.inputFrom===null?null:A(r.inputFrom)/D,cancelFrom:r.cancelAt===null?1:A(r.cancelAt)/D,contactRevision:kit.revision},
   ...(map?{tempoStage:stage,clipMap:map}:{}),...(host.planar?{dir:{x:h.direction.x,y:h.direction.y},savedY:0}:{})};
- // shape: the contact this row uses (latched at the start). review: the same, only while the development review runs.
- const mode=shapeOf(host);if(mode){h.motion.shape={mode,...reviewSpec(kit,name,mode)};if(host.hitboxReview)h.motion.review=h.motion.shape;}
+ // shape: the contact this row uses (latched at the start).
+ const mode=shapeOf(host);if(mode)h.motion.shape={mode,...reviewSpec(kit,name,mode)};
  h.serial++;return true;
 }
 function startRecover(host:IaiHost,kit:HeroKit,row:any){

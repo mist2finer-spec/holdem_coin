@@ -1,7 +1,7 @@
 {
   "protocol": "island-training-local-v1",
-  "sha256": "edbaba0533aeb5be773e6bddbef53f3bb3922600befeb73322b066226ecddc8f",
-  "bytes": 733854,
+  "sha256": "135ce3d600eb98d0cd2f0bbb3d310814c60bd6bf46c600fa4dc7fb7006834ad0",
+  "bytes": 733405,
   "sourceFiles": [
     "src/lib/chapter/chapter-data.ts",
     "src/lib/chapter/chapter-rewards.ts",

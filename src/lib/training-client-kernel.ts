@@ -3,7 +3,7 @@ import {linkedElementSupports,ertelOf} from './rpg-elemental-combat';
 import {MountSundayEngine} from './rpg-mount-sunday-engine';
 import {UnityBossEngine, type UnityInput} from './rpg-unity-boss-engine';
 import {SOURCE_TRAVERSAL} from './rpg-traversal-profile';
-import {heroKitFor,isHitboxReviewMode} from './rpg-hero-kit-iai';
+import {heroKitFor} from './rpg-hero-kit-iai';
 import {TutorialStage,tutorialSpecOf} from './rpg-tutorial-stage';
 import {ChapterRunEngine} from './chapter/chapter-run-engine';
 let game:MountSundayEngine|UnityBossEngine|ChapterRunEngine;
@@ -16,7 +16,6 @@ function snapshot(){const view:any=game.view();view.localCombat=true;view.traini
 // forkSeed defaults to seed. The other modes below are unchanged.
 function chapterBoot(boot:any){
  const seed=Number.isInteger(boot.seed)?boot.seed:111,g=new ChapterRunEngine(seed,Number.isInteger(boot.forkSeed)?boot.forkSeed:seed);
- if(isHitboxReviewMode(boot.hitboxReview))g.field.hitboxReview=boot.hitboxReview;
  if(boot.traversalProfile===SOURCE_TRAVERSAL.id)g.traversal=SOURCE_TRAVERSAL;
  if(boot.kitTempo!==undefined)g.setKitTempo(boot.kitTempo);if(boot.autoSkills===true)g.autoSkills=true;
  g.setErtel(ertelOf(boot.ertel)!==undefined?boot.ertel:null);
@@ -31,7 +30,7 @@ game.setErtel(ertelOf(boot.ertel)!==undefined?boot.ertel:boot.referencePreview==
 function advance(raw:string){const batch=JSON.parse(raw);const input:UnityInput=batch.input;const steps=Math.max(0,Math.min(5,batch.steps|0));if(game instanceof MountSundayEngine||game instanceof ChapterRunEngine)game.acceptClientHints(input);
  game.paused=!!input.paused;
  // The ertel toggle (menu) is taken while paused too; every other command only when not paused (as before).
- for(const event of batch.commands??[])if(!input.paused||event?.ertel!==undefined||(game instanceof ChapterRunEngine&&event?.hitboxReview!==undefined))game.command({...input,...event});
+ for(const event of batch.commands??[])if(!input.paused||event?.ertel!==undefined)game.command({...input,...event});
  for(let i=0;i<steps;i++)game.step(.02,input);
  return batch.snapshot?snapshot():'';
 }

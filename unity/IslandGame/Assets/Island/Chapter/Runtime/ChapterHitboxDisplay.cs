@@ -35,8 +35,7 @@ namespace IslandGame {
         public void Draw(JObject state, float laneY, bool debug) {
             var hero = state?["hero"] as JObject;
             var m = hero?["motion"] as JObject;
-            var review = m?["review"] as JObject;
-            var spec = review ?? m?["shape"] as JObject;
+            var spec = m?["shape"] as JObject;
             if (spec == null) { Hide(); return; }
 
             string mode = (string)spec["mode"];
@@ -51,13 +50,10 @@ namespace IslandGame {
             float from = (float)window["from"] * (float)m["duration"];
             float to = (float)window["to"] * (float)m["duration"];
             bool live = age >= from && age <= to;
-            // Keep the last edge briefly visible on devices whose next snapshot skips over the active window.
-            // Only a review mode that hides the game slash (IaiBladeVfx) draws this edge.
-            bool slash = review != null && ChapterHitboxModes.HidesGameSlash(mode) && age >= from && age <= to + .10f;
             bool showArea = debug && age <= to + .20f;
             int hits = (m["hitIds"] as JArray)?.Count ?? 0;
             LastSwing = $"{ChapterHitboxModes.Letter(mode)} · {(int)m["comboStep"]}타  {far * 100:0.#} cm  ·  {hits}명 적중";
-            if (!showArea && !slash) { Hide(); return; }
+            if (!showArea) { Hide(); return; }
 
             origin = new Vector3((float)hero["x"], (float)hero["elevation"], (float)hero["y"] - laneY) * .01f;
             forward = new Vector3((float)m["dir"]["x"], 0, (float)m["dir"]["y"]);
@@ -75,11 +71,6 @@ namespace IslandGame {
                     Capsule(angle0, tint);
                     Capsule(angle1, tint);
                 }
-            }
-            if (slash) {
-                byte alpha = (byte)(245 * (1f - Mathf.InverseLerp(to, to + .10f, age)));
-                Band(far - .045f, far + width, .20f, new Color32(248, 67, 167, alpha));
-                Band(far + width - .026f, far + width, .20f, new Color32(255, 229, 244, alpha));
             }
             mesh.Clear();
             mesh.SetVertices(vertices); mesh.SetColors(colors); mesh.SetTriangles(indices, 0);

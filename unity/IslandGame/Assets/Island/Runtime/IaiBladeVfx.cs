@@ -458,9 +458,7 @@ namespace IslandGame {
 
    // Cut off (K5 cancel = 0.04 s stay1, a hurt, a dodge...): nothing blade-attached stays in the air.
    // attack -> next attack and attack -> recover are the combo / sheathe: the arc there finishes and breaks up normally.
-   string reviewMode = (string)motion?["review"]?["mode"];
-   // A review mode that hides the game slash draws its kernel-sized edge in ChapterHitboxDisplay instead (ChapterHitboxModes).
-   bool attacking = kit && kind == "attack" && !ChapterHitboxModes.HidesGameSlash(reviewMode);
+   bool attacking = kit && kind == "attack";
    // A skill cast also cuts the attack: its own effect takes over, no arc of the cut hit is left on screen.
    // Instant evade (2026-11-23): a roll / jump / slide that replaced an attack starts at once and names it (cancelledAttackId): same cut.
    if (kind == "cancel" || kind == "skill" || motion?["cancelledAttackId"] != null) { foreach (var a in arcs) if (a.live) a.Kill(); for (int i = 0; i < finishPool.Length; i++) finishPool[i].live = false; }

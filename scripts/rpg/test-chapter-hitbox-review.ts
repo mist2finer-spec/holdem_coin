@@ -9,7 +9,7 @@ const point=(r:number,a:number)=>body(r*Math.cos(a*Math.PI/180),r*Math.sin(a*Mat
 const idle={x:0,y:0,auto:false};
 function host(mode?:HitboxReviewMode):IaiHost {
  const h:any={...hero,direction:{x:1,y:0},serial:0};let serial=0;
- return {hero:h,mobs:[],elapsed:0,heroRadius:20,planar:true,hitboxReview:mode,tempo:0,
+ return {hero:h,mobs:[],elapsed:0,heroRadius:20,planar:true,hitShape:mode,tempo:0,
   face(){},advance(dx,dy=0){h.x+=dx;h.y+=dy;},clear:m=>!m.blocked,skillReady:()=>false,command:()=>false,
   nextAttackId:()=>++serial,strike(m,damage){m.hp-=damage;}};
 }
@@ -50,22 +50,20 @@ test('A matches baseline contacts; sectors hit both flanks immediately, never tw
 test('manual and AUTO agree at the extended first-hit distance; a change during windup is latched to the next row',()=>{
  function tryTarget(mode:HitboxReviewMode){
   const h=host(mode);const m={...body(205),hp:1000,id:1};h.mobs=[m];
-  const auto=iaiCanReach(h,PINK_IAI,m);iaiPress(h,PINK_IAI,1);const r=h.hero.motion.review.reach[1];
+  const auto=iaiCanReach(h,PINK_IAI,m);iaiPress(h,PINK_IAI,1);const r=h.hero.motion.shape.reach[1];
   for(let i=0;i<60;i++){h.elapsed+=.01;iaiStep(h,PINK_IAI,.01,idle);}
   return [auto,m.hp,r];
  }
  assert.deepEqual(tryTarget('line'),[false,1000,137.2]);assert.deepEqual(tryTarget('sector'),[false,1000,137.2]);
  assert.deepEqual(tryTarget('long-sector'),[true,940,137.2*1.2]);
- const h=host('sector');iaiPress(h,PINK_IAI,1);h.hitboxReview='long-sector';assert.equal(h.hero.motion.review.mode,'sector');
+ const h=host('sector');iaiPress(h,PINK_IAI,1);h.hitShape='long-sector';assert.equal(h.hero.motion.shape.mode,'sector');
  h.elapsed=PINK_IAI.rows.iai1.cancelAt!+.001;iaiPress(h,PINK_IAI,1);iaiStep(h,PINK_IAI,.02,idle);
- assert.equal(h.hero.motion.row,'iai2');assert.equal(h.hero.motion.review.reach[1],114.3*1.2);
+ assert.equal(h.hero.motion.row,'iai2');assert.equal(h.hero.motion.shape.reach[1],114.3*1.2);
 });
-test('only the chapter review accepts valid comparison selections',()=>{
+test('the chapter run has no review switch any more (A-D comparison removed 2026-12-07)',()=>{
  const g=new ChapterRunEngine(111,27);
- const switchTo=(hitboxReview:string)=>g.command({...idle,hitboxReview} as any);
- assert.equal(switchTo('sector'),false);assert.equal('hitboxReview' in g.view(),false);
- g.field.hitboxReview='line';assert.equal(switchTo('invalid'),false);assert.equal(switchTo('sector'),true);
- assert.equal(g.view().hitboxReview,'sector');
+ assert.equal(g.command({...idle,hitboxReview:'sector'} as any),false);assert.equal('hitboxReview' in g.view(),false);
+ assert.equal('hitboxReview' in g.field,false);
 });
 
 // The field shape 'wide' and the drawn body radius (hitRadius).
@@ -87,13 +85,13 @@ test('wide fills each row fan out to PINK_IAI.wide: far end, both sweep edges, o
   assert.equal(at({...body(80),bodyHeight:205}),20,'bodies without hitRadius (boss arena, mount) keep the old point');
  }
 });
-test('the chapter field cuts with the wide fan by default; the review selection still replaces it',()=>{
+test('the chapter field cuts with the wide fan; the host shape is latched per row',()=>{
  const g=new ChapterRunEngine(111,27);assert.equal(g.field.hitShape,'wide');assert.equal('hitboxReview' in g.view(),false);
  const h=host();h.hitShape='wide';const m={...body(PINK_IAI.wide.iai1.reach-5),hp:1000,id:1};h.mobs=[m];
  assert.equal(iaiCanReach(h,PINK_IAI,m),true);iaiPress(h,PINK_IAI,1);
  for(let i=0;i<60;i++){h.elapsed+=.01;iaiStep(h,PINK_IAI,.01,idle);}assert.equal(m.hp,940);
- const r=host('line');r.hitShape='wide';iaiPress(r,PINK_IAI,1);assert.equal(r.hero.motion.shape.mode,'line');
- assert.equal(r.hero.motion.review.mode,'line');assert.equal(r.hero.motion.shape.reach[1],PINK_IAI.rows.iai1.contact.reach[1]);
+ const r=host('line');iaiPress(r,PINK_IAI,1);assert.equal(r.hero.motion.shape.mode,'line');
+ assert.equal(r.hero.motion.review,undefined);assert.equal(r.hero.motion.shape.reach[1],PINK_IAI.rows.iai1.contact.reach[1]);
 });
 test('chapter mobs carry a hitRadius at least their walking radius; the hillock is cut at its drawn size',async()=>{
  const {spawnRegionPacks,CHAPTER_SPECIES,CHAPTER_HIT_RADIUS}=await import('../../src/lib/chapter/region-packs');
