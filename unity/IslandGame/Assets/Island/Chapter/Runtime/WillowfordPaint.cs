@@ -108,6 +108,7 @@ namespace IslandGame
                 {
                     clone = new Material(baseMaterial) { name = baseMaterial.name + " · 짙은 그늘" };
                     clone.SetFloat("_Deep", 1);
+                    WillowfordDeepPalette.Apply(clone);
                     deepMaterials.Add(baseMaterial, clone);
                     owned.Add(clone);
                 }

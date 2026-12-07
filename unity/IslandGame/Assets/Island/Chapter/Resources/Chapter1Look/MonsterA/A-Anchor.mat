@@ -42,9 +42,11 @@ Material:
     - _Cull: 2
     - _Cutoff: -1
     - _Outline: 0
+    - _OutlineInk: 0
+    - _OutlinePx: 0
     - _OutlineWorld: 0
     - _ShadowReceive: 1
     m_Colors:
-    - _Tint: {r: 1, g: 1, b: 1, a: 1}
+    - _Tint: {r: 1.1015625, g: 1.0373832, b: 1.1136364, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

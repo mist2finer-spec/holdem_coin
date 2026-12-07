@@ -32,16 +32,21 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SSS:
-        m_Texture: {fileID: 2800000, guid: 3837c5774de696b45b73ab13436745bd, type: 2}
+        m_Texture: {fileID: 2800000, guid: 822b1456e88ca6b4488147bc12f90818, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _Cel: 1
+    - _CelDomeUV: 0
     - _Cull: 0
     - _Cutoff: -1
     - _Outline: 0
+    - _OutlineInk: 0
+    - _OutlinePx: 0
+    - _OutlineWorld: 0
+    - _ShadowReceive: 1
     m_Colors:
-    - _Tint: {r: 0.8094681, g: 0.65762764, b: 0.57487094, a: 1}
+    - _Tint: {r: 0.8398232, g: 0.69650215, b: 0.5812584, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
