@@ -28,7 +28,7 @@ namespace IslandGame
         public static bool RedirectAtLaunch(MonoBehaviour client)
         {
             bool inEntry = client && client.gameObject.scene.name == EntrySceneName;
-            var decision = TutorialFlowRules.DecideLaunch(Completed, inEntry, redirected, TutorialLaunchContext.IsAutomationLaunch());
+            var decision = TutorialFlowRules.DecideLaunch(Completed, inEntry, redirected);
             if (decision != TutorialFlowRules.LaunchDecision.LoadTutorial)
             {
                 return false;

@@ -3,6 +3,7 @@ import argparse, hashlib, json, shutil, subprocess
 from pathlib import Path
 from export_poker_profiles import export_profiles
 ROOT=Path(__file__).resolve().parents[2]
+LIVE_SPECIES={'1003'}
 
 def source_commit():
  try:return subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True,stderr=subprocess.DEVNULL).strip()
@@ -40,9 +41,9 @@ def prepare(checkout=True,project_path=None,skip_catalog=False):
   if not supplied.is_file():raise RuntimeError('No prepared RpgCatalog; run without --skip-catalog from a source checkout.')
   shutil.copyfile(supplied,catalog)
  rows.append({'source':'@current-web-catalog','destination':'RpgCatalog.json','sha256':hashlib.sha256(catalog.read_bytes()).hexdigest()})
- monsters={k:{**data['assets'][v['asset']]} for k,v in data['monsters'].items() if v['asset'] in data['assets']}
- unresolved={k:v['asset'] for k,v in data['monsters'].items() if v['asset'] not in data['assets']}
- index={'schema':3,'sourceCommit':source_commit(),'heroes':heroes,'monsters':monsters,'unresolvedMonsterAssets':unresolved,'catalog':'RpgCatalog','spineRuntime':'4.2','serverAuthority':'existing Node RPG services'}
+ # 2026-12-07 cleanup 4: only the species Unity still draws from this index (the 3D slime of the tutorial/mount kernel) stay.
+ monsters={k:{**data['assets'][v['asset']]} for k,v in data['monsters'].items() if k in LIVE_SPECIES and v['asset'] in data['assets']}
+ index={'schema':3,'sourceCommit':source_commit(),'heroes':heroes,'monsters':monsters,'catalog':'RpgCatalog','spineRuntime':'4.2','serverAuthority':'existing Node RPG services'}
  (destination/'AssetIndex.json').write_text(json.dumps(index,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  (destination/'asset-export.json').write_text(json.dumps(rows,indent=2)+'\n',encoding='utf-8')
  export_profiles(project)

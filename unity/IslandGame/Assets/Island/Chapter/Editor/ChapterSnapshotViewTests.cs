@@ -13,7 +13,7 @@ namespace IslandGame.Tests {
   sealed class Kernel : System.IDisposable {
    readonly Engine e=new Engine();public JObject Map;
    public Kernel(int forkSeed=-1,JObject build=null,string startRegion=null){
-    var source=Resources.Load<TextAsset>("TrainingCombatKernel.js");Assert.IsNotNull(source);e.Execute(source.text);
+    var source=Resources.Load<TextAsset>("ChapterCombatKernel.js");Assert.IsNotNull(source);e.Execute(source.text);
     var boot=RpgSession.ChapterBoot(111,forkSeed,build??new JObject{{"skills",new JArray()}},startRegion);
     First=Parse(Call("stageInitialize",boot.ToString(Formatting.None)));}
    public JObject First;

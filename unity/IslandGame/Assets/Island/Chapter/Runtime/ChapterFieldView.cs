@@ -61,7 +61,7 @@ namespace IslandGame {
    if(lightsTurned)return;lightsTurned=true;var turn=Quaternion.Euler(0,ChapterCameraShots.LightYawDelta(Map.Tile),0);
    foreach(var light in root.GetComponentsInChildren<Light>())if(light.type==LightType.Directional)light.transform.rotation=turn*light.transform.rotation;
   }
-  public bool TileReady(string tile,Vector3 hero)=>Tile.IsReady(tile,hero,MountZoneStream.Current?MountZoneStream.Current.LoadedCount:0);
+  public bool TileReady(string tile,Vector3 hero)=>Tile.IsReady(tile,hero,0);
   // Built on first use (the pack ids come from the run snapshot); kept until the world is cleared.
   public ChapterDebugLines EnsureDebugLines(JObject state){
    if(DebugLines!=null)return DebugLines;

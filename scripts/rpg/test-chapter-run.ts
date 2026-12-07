@@ -273,10 +273,11 @@ test('1b: loading waits for readyTile, the snapshot carries the chapter keys and
  assert.deepEqual(map.gates,[]);assert.deepEqual(map.regionGates.map((r:any)=>[r.region,r.kind,r.marker]),[['ridge','fork','F'],['a1','region','J'],['a2','region','J'],['a3','region','J'],['joinA','tile','X']]);
 });
 
-// The training kernel bundle (in memory, same esbuild options as scripts/build-unity-training-kernel.cjs; nothing is written).
+// The chapter kernel bundle (in memory, same esbuild options as scripts/build-unity-training-kernel.cjs; nothing is written).
+// Since the 2026-12-07 cleanup 4 the chapter run has its own bundle (ChapterCombatKernel); the mount/boss boots stay in TrainingCombatKernel.
 const esbuild=createRequire(process.cwd()+'/mini-services/poker-server/package.json')('esbuild');
-const bundle=esbuild.buildSync({entryPoints:['src/lib/training-client-kernel.ts'],bundle:true,write:false,platform:'browser',format:'iife',target:'es2020',minify:true}).outputFiles[0].text;
-test('1b: training kernel mode:"chapter" runs the same engine (snapshot = engine view), map once, other modes still boot',()=>{
+const bundle=esbuild.buildSync({entryPoints:['src/lib/chapter-client-kernel.ts'],bundle:true,write:false,platform:'browser',format:'iife',target:'es2020',minify:true}).outputFiles[0].text;
+test('1b: chapter kernel mode:"chapter" runs the same engine (snapshot = engine view), map once, other modes are boot errors',()=>{
  // AUTO with skills, as the Unity boot (the trial hero's HP is set for that run, HERO_VITALS.chapterHP): the same practice skills
  // on both sides (kernel profile = the engine fields below).
  const ids=['spark','frostshot','lightningball','arcdischarge','',''],skills=ids.map(a=>({activeId:a,enabled:!!a,supportIds:[]}));
@@ -288,7 +289,7 @@ test('1b: training kernel mode:"chapter" runs the same engine (snapshot = engine
  assert(g.status==='dead'||g.route.tile==='B');assert.equal(maps,g.route.tile==='B'?1:0);
  for(const fork of [SEED[1],SEED[2],SEED[3]]){const h=new ChapterRunEngine(111,fork);h.traversal=SOURCE_TRAVERSAL;h.setKitTempo(1);h.autoSkills=true;h.skillIds=ids;h.skillEnabled=ids.map(a=>!!a);h.skillSupportCounts=ids.map(()=>0);
   for(let t=0;t<20000&&h.route.tile==='A';t++)tick(h,AUTO);assert.equal(h.route.tile,'B','boot AUTO drive, fork seed '+fork+', HP left '+h.hero.hp);}
- for(const mode of ['mount','boss'])assert.equal(JSON.parse(c.stageInitialize(JSON.stringify({mode,seed:111}))).localProtocol,'island-training-local-v1');
+ for(const mode of ['mount','boss'])assert.throws(()=>c.stageInitialize(JSON.stringify({mode,seed:111})),/Unknown local chapter mode/);
  assert.throws(()=>c.stageInitialize('{"mode":"unknown"}'));
 });
 

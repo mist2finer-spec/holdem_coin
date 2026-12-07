@@ -57,7 +57,7 @@ namespace IslandGame {
    if(BossHeroLegacy){boot["bossHero"]="legacy";if(mode=="boss")return boot;}boot["heroKit"]=id;return boot;}
   // Run options for both boot builders, called after WithHeroKit (U0). AUTO also casts the skill slots, left first (K1), in mount and boss modes.
   // The kit tempo stage always comes from the kernel default (the HUD tempo panel and its dev key are gone, 2026-12-07 cleanup).
-  // Forks stay off until U1 (same build as the MountZoneStream nextZone change).
+  // Forks stay off (the 1-10 zone route and its MountZone scenes are gone, 2026-12-07 cleanup 4).
   public static bool DevControls=>Debug.isDebugBuild||Application.isEditor;
   // Boss beams test (2026-11-22): a development build may start the kit boss at a lower HP (pref island.dev.bossStartHP, e.g. 520 of
   // 2000 = just above the 25 % last-stand ring). No pref = no key = the kernel default. Kit boots only (legacy ignores it in the kernel).

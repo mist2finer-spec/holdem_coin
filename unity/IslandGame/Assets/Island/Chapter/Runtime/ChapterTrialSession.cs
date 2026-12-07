@@ -12,7 +12,7 @@ namespace IslandGame {
   public void OpenChapterTrial(int forkSeed=-1,string startRegion=null){
    if(!Battle3DAssets.DevControls)return;
    Close();ReferencePreview=true;mountSundayPreview=false;Auto=true;Paused=false;Active=true;
-   localTraining=localMode=true;localSource=Resources.Load<TextAsset>("TrainingCombatKernel.js").text;
+   localTraining=localMode=true;localSource=Resources.Load<TextAsset>("ChapterCombatKernel.js").text;
    runId=ChapterTrialId;var build=PracticeLoadout();
    var boot=ChapterBoot(111,forkSeed,build,startRegion);
    localCombat=new StageCombatWorker(localSource,boot.ToString(Newtonsoft.Json.Formatting.None),20);

@@ -5,16 +5,18 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {HERO_VITALS,potionHealAmount} from '../../src/lib/rpg-hero-vitals';
 import {UNITY_BOSS_RULES} from '../../src/lib/rpg-unity-boss-engine';
 import {BOSS_BEAM_RULES,beamTickDamage} from '../../src/lib/rpg-boss-beam';
-import '../../src/lib/training-client-kernel';
-const G=globalThis as any;
+import {chapterKernel} from '../../src/lib/chapter-client-kernel';
+import '../../src/lib/training-client-kernel'; // owns the globals (mount/boss boots); the chapter boots use chapterKernel (cleanup 4 bundle split)
+const G=globalThis as any,C=chapterKernel;
 const loadout:[string,string[]][]=[['spark',['echo','elemental','reach','quick']],['frostshot',[]],['lightningball',[]],['arcdischarge',[]]];
 const skills=Array.from({length:6},(_,i)=>i<loadout.length?{activeId:loadout[i][0],enabled:true,supportIds:loadout[i][1],trigger:null}:{activeId:'',enabled:false,supportIds:[],trigger:null});
 // AUTO to the end; lowest HP share and the end state.
 function run(boot:any,input:any,limit=4000){
- let s=JSON.parse(G.stageInitialize(JSON.stringify(boot)));const max=s.hero.maxHP;let low=s.hero.hp;
+ const K=boot.mode==='chapter'?C:G;
+ let s=JSON.parse(K.stageInitialize(JSON.stringify(boot)));const max=s.hero.maxHP;let low=s.hero.hp;
  for(let i=0;i<limit&&s.status==='playing'&&s.terminal!=='shelter';i++){
   const controls=s.chapterRun?{...input,readyTile:s.tile}:input;
-  s=JSON.parse(G.stageAdvance(JSON.stringify({steps:5,input:controls,commands:[],snapshot:true})));low=Math.min(low,s.hero.hp);}
+  s=JSON.parse(K.stageAdvance(JSON.stringify({steps:5,input:controls,commands:[],snapshot:true})));low=Math.min(low,s.hero.hp);}
  return {max,low:low/max,status:s.status,terminal:s.terminal,elapsed:s.elapsed};
 }
 test('1. one table: chapter 500, practice and the boss engine 10,000; potion = 30 % of max; boss hits keep their share of HP',()=>{
@@ -36,14 +38,14 @@ test('3. zone-10 boss practice, Unity boot, AUTO: the boss falls, the hero lives
  console.log(JSON.stringify({zone10:{lowest:+r.low.toFixed(3),seconds:+r.elapsed.toFixed(1)}}));
 });
 test('4. chapter: the hero can die (status dead ends the run) and a health potion heals 30 % of max',()=>{
- let s=JSON.parse(G.stageInitialize(JSON.stringify({mode:'chapter',seed:111,traversalProfile:'source-run-v2',build:{skills}})));
+ let s=JSON.parse(C.stageInitialize(JSON.stringify({mode:'chapter',seed:111,traversalProfile:'source-run-v2',build:{skills}})));
  // AUTO walks into the first pack, then the hero stands still with AUTO off: the slimes (35 a hit) bring the 500 HP hero down.
  const near=(v:any)=>v.mobs.some((m:any)=>!m.dormant&&m.hp>0&&Math.hypot(m.x-v.hero.x,m.y-v.hero.y)<120);
- for(let i=0;i<5000&&!near(s);i++)s=JSON.parse(G.stageAdvance(JSON.stringify({steps:1,input:{x:0,y:0,auto:true,readyTile:'A'},commands:[],snapshot:true})));
+ for(let i=0;i<5000&&!near(s);i++)s=JSON.parse(C.stageAdvance(JSON.stringify({steps:1,input:{x:0,y:0,auto:true,readyTile:'A'},commands:[],snapshot:true})));
  assert.ok(near(s),'reached the first pack');const idle={x:0,y:0,auto:false,readyTile:'A'};let potion=false;
  for(let i=0;i<20000&&s.status==='playing';i++){
   const commands=!potion&&s.hero.hp<=HERO_VITALS.chapterHP-200?[{potion:'health'}]:[];
-  const before=s.hero.hp;s=JSON.parse(G.stageAdvance(JSON.stringify({steps:1,input:idle,commands,snapshot:true})));
+  const before=s.hero.hp;s=JSON.parse(C.stageAdvance(JSON.stringify({steps:1,input:idle,commands,snapshot:true})));
   if(commands.length){potion=true;assert.ok(s.hero.hp>=before+potionHealAmount(HERO_VITALS.chapterHP)-35,`potion ${before} -> ${s.hero.hp}`);}
  }
  assert.ok(potion,'the potion was drunk');assert.equal(s.status,'dead');assert.equal(s.hero.hp,0);

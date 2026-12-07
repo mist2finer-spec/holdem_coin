@@ -46,7 +46,7 @@ namespace IslandGame {
    // The local hero kit asset (Resources path string only) wins when present and complete; otherwise the original hero.
    var models=Battle3DAssets.LoadForBattle();if(models&&models.hero&&models.slime){threeD=gameObject.AddComponent<Battle3DView>();threeD.assets=models;threeD.legacyAssets=models.IsKit?Battle3DAssets.LoadDefault():null;widthLock=cameraObject.AddComponent<CameraHorizontalWidthLock>();widthLock.enabled=false;CameraRig=pivotObject.AddComponent<BattleCameraController>();CameraRig.externallyDriven=true;CameraRig.maxBossDistance=40;CameraRig.Bind(view);}
   }
-  public void Clear(){combatBuffer.Reset();PresentationState=null;if(MountZoneStream.Current)MountZoneStream.Current.BossLoading=false;mountRoom=-1;OverridePresentationView=false;heroProjection.Reset();bossMovement.Reset();cameraPoseReady=false;if(CameraRig){CameraRig.SetViewMode(ViewMode.Side25D);CameraRig.ResetPose();}rollPresentation.Reset();walkFilter.Reset();if(threeD)threeD.Clear();if(world)Destroy(world);clock=new NativeCombatClock();lastSnapshot=null;lastVisual=0;foreach(var item in owned)if(item&&item!=Output)Destroy(item);owned.RemoveAll(item=>item!=Output);sessionId=null;}
+  public void Clear(){combatBuffer.Reset();PresentationState=null;mountRoom=-1;OverridePresentationView=false;heroProjection.Reset();cameraPoseReady=false;if(CameraRig){CameraRig.SetViewMode(ViewMode.Side25D);CameraRig.ResetPose();}rollPresentation.Reset();walkFilter.Reset();if(threeD)threeD.Clear();if(world)Destroy(world);clock=new NativeCombatClock();lastSnapshot=null;lastVisual=0;foreach(var item in owned)if(item&&item!=Output)Destroy(item);owned.RemoveAll(item=>item!=Output);sessionId=null;}
   void NewWorld(){
    var map=session.Map;
    // A tile change reconstructs the world. Keep the shot the player selected for this chapter run.
@@ -66,7 +66,6 @@ namespace IslandGame {
    float t=threeD.Draw(id,action,x,elevation,facing,serial,age,duration,hitAt,kind,frameAdvance,VisualTime);if(id=="hero"){HeroTrackTime=t;HeroGroundError=threeD.HeroGroundError;HeroBodyHeight=threeD.HeroHeight;HeroWorldX=x;HeroAction=action;}
   }
   readonly NativeHeroProjection heroProjection=new NativeHeroProjection();
-  readonly BossMovementPresentation bossMovement=new BossMovementPresentation();
   readonly NativeBattleText labels=new NativeBattleText();
   string HeroSerialText(JObject hero)=>labels.HeroSerial(hero);string MobIdText(JToken id)=>labels.MobId(id);string SpeciesText(int species)=>labels.Species(species);string ModeText(string id,string mode,JToken until)=>labels.Mode(id,mode,until);
   void LateUpdate(){
@@ -76,7 +75,7 @@ namespace IslandGame {
    // Keep boss poses advancing across the measured serial response interval. The bound
    // prevents unlimited animation extrapolation during a disconnect; pause resets the clock.
    double leadLimit=.15;
-   double visual=clock.Sample(now,leadLimit);if((bool?)raw["unityBossMode"]==true){state=combatBuffer.Sample(raw,now,playing,session.UsesLocalTraining?.04f:.16f);visual=combatBuffer.Time;elapsed=NativeCombatPresentation.N(state["elapsed"]);}PresentationState=state;if(MountZoneStream.Current)MountZoneStream.Current.BossLoading=(string)raw["phase"]=="boss-loading";frameAdvance=Mathf.Clamp((float)(visual-lastVisual),0,.05f);lastVisual=visual;AuthorityTime=elapsed;VisualTime=(float)visual;
+   double visual=clock.Sample(now,leadLimit);if((bool?)raw["unityBossMode"]==true){state=combatBuffer.Sample(raw,now,playing,session.UsesLocalTraining?.04f:.16f);visual=combatBuffer.Time;elapsed=NativeCombatPresentation.N(state["elapsed"]);}PresentationState=state;frameAdvance=Mathf.Clamp((float)(visual-lastVisual),0,.05f);lastVisual=visual;AuthorityTime=elapsed;VisualTime=(float)visual;
    float previewMove=session.Paused?0:session.Move,previewDepth=session.Paused?0:session.MoveY;
    if((bool?)state["unityBossMode"]==true&&session.Auto&&new Vector2(previewMove,previewDepth).magnitude<.1f&&(bool?)state["auto"]==true&&(string)state["hero"]?["action"]=="run1"){previewMove=NativeCombatPresentation.N(state["hero"]?["direction"]?["x"],1);previewDepth=NativeCombatPresentation.N(state["hero"]?["direction"]?["y"]);}
    var hero=heroProjection.Project(state,session.Map,VisualTime,previewMove,session.Auto,previewDepth);
@@ -88,7 +87,7 @@ namespace IslandGame {
    string weapon=state["progress"]?.Value<string>("weaponType")??"axe",path=index["heroes"]?[weapon]?.Value<string>()??"characters/hong/native-axe/hong";
    var motion=hero["motion"] as JObject;float start=(float?)motion?["start"]??elapsed,duration=(float?)motion?["duration"]??0;
    if(Uses3D){
-    if((bool?)state["mountSunday"]==true||(bool?)state["zoneTenArena"]==true){int room=(bool?)state["zoneTenArena"]==true?9:(int)state["room"];if(!TutorialStageMap.IsActive(session.Map))MountZoneStream.Ensure().Bind(view,threeD.HeroTarget,room);if(room==9)MountZoneStream.Current.PresentArena(state,session.Map);if(mountRoom!=room){mountRoom=room;cameraPoseReady=false;CameraRig.ResetPose();}view.farClipPlane=650;}
+    if((bool?)state["mountSunday"]==true||(bool?)state["zoneTenArena"]==true){int room=(bool?)state["zoneTenArena"]==true?9:(int)state["room"];if(mountRoom!=room){mountRoom=room;cameraPoseReady=false;CameraRig.ResetPose();}view.farClipPlane=650;}
     float depth=NativeCombatPresentation.N(hero["y"])-NativeCombatPresentation.N(session.Map?["laneY"],192);
     bool unity=(bool?)state["unityBossMode"]==true;
     if(unity)e=NativeCombatPresentation.UnityGroundHeight(session.Map,x,depth/100);

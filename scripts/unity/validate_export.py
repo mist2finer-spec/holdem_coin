@@ -20,7 +20,7 @@ def validate(project):
  assert all(n==1 for n in catalog['starter']['gemCollection']['active'].values())
  assert catalog['crafting']['linkChance']==.35
  print('UNITY_EXPORT_PASSED',len(rows),'asset hashes, 35 active / 30 support / 780 nodes, empty starter slots')
- print('Unresolved original monster graphics:',len(index['unresolvedMonsterAssets']))
+ assert set(index['monsters'])=={'1003'},'AssetIndex keeps the live species only (cleanup 4)'
  return len(rows)
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--project-path',default=str(ROOT/'unity/IslandGame'));a=p.parse_args();validate(a.project_path)

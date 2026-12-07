@@ -9,7 +9,7 @@ namespace IslandGame
     [CreateAssetMenu(menuName = "Island/Tutorial stage look")]
     public sealed class TutorialStageLook : ScriptableObject
     {
-        [Header("Sky and fog (zone 1 values by default, MountZoneEnvironment.Bind)")]
+        [Header("Sky and fog (zone 1 values by default; Tutorial/Sky keeps the zone-1 sky)")]
         public Material skybox;
         public bool fog = true;
         public float fogStart = 70;

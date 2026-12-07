@@ -4,7 +4,7 @@ namespace IslandGame
 {
     // Builds the local kernel boot for a tutorial stage. The stage geometry (start, end, walk half width) comes from
     // the scene's stage anchors; the hero kit and run options use the same helpers as the practice boot
-    // (ReferenceTrainingSession.ReferenceBoot), so the tutorial hero is the current game hero.
+    // (Battle3DAssets.WithHeroKit / WithRunOptions), so the tutorial hero is the current game hero.
     public static class TutorialStageBoot
     {
         public const string TraversalProfile = "source-run-v2";

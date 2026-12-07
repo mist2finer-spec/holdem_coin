@@ -14,35 +14,28 @@ namespace IslandGame.Tests
         [Test]
         public void FirstLaunchInIslandLoadsTheTutorial()
         {
-            var decision = TutorialFlowRules.DecideLaunch(false, true, false, false);
+            var decision = TutorialFlowRules.DecideLaunch(false, true, false);
             Assert.AreEqual(TutorialFlowRules.LaunchDecision.LoadTutorial, decision);
         }
 
         [Test]
         public void CompletedTutorialStartsInIslandAsBefore()
         {
-            var decision = TutorialFlowRules.DecideLaunch(true, true, false, false);
+            var decision = TutorialFlowRules.DecideLaunch(true, true, false);
             Assert.AreEqual(TutorialFlowRules.LaunchDecision.StayInScene, decision);
         }
 
         [Test]
         public void TheTutorialSceneItselfNeverRedirects()
         {
-            var decision = TutorialFlowRules.DecideLaunch(false, false, false, false);
+            var decision = TutorialFlowRules.DecideLaunch(false, false, false);
             Assert.AreEqual(TutorialFlowRules.LaunchDecision.StayInScene, decision);
         }
 
         [Test]
         public void RedirectsOnlyOncePerProcess()
         {
-            var decision = TutorialFlowRules.DecideLaunch(false, true, true, false);
-            Assert.AreEqual(TutorialFlowRules.LaunchDecision.StayInScene, decision);
-        }
-
-        [Test]
-        public void AutomationLaunchKeepsTheGameScene()
-        {
-            var decision = TutorialFlowRules.DecideLaunch(false, true, false, true);
+            var decision = TutorialFlowRules.DecideLaunch(false, true, true);
             Assert.AreEqual(TutorialFlowRules.LaunchDecision.StayInScene, decision);
         }
 

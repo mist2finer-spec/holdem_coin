@@ -11,7 +11,7 @@ import {DashCooldown,dashInput,dashMotionTo,planDashPlanar} from '../rpg-hero-da
 import {type TraversalProfile,jumpDuration,jumpHeight,actionDistance,beginJump,sampleJump,landJump,JUMP_LANDING_SECONDS} from '../rpg-traversal-profile';
 import {settleLanding} from '../rpg-traversal';
 import {PINK_IAI,type HeroKit,type IaiHost,type HitboxReviewMode,iaiCommand,iaiPress,iaiStep,iaiCanReach,iaiSkill} from '../rpg-hero-kit-iai';
-import {MOUNT_RULES} from '../rpg-mount-sunday-engine';
+import {MOUNT_RULES} from '../rpg-mount-rules';
 import type {UnityInput} from '../rpg-unity-boss-engine';
 import type {CompiledChapter,Pt,RegionId} from './chapter-types';
 import type {ChapterRoute} from './chapter-route';

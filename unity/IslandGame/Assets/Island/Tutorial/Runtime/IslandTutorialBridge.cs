@@ -3,7 +3,7 @@ using Newtonsoft.Json.Linq;
 namespace IslandGame
 {
     // Connection only: lets a tutorial scene start the existing RPG page on a local tutorial boot,
-    // the same way StartReferenceTraining starts the practice page (ReferenceTrainingSession.cs).
+    // the same way StartChapterTrial starts the chapter page (ReferenceTrainingSession.cs).
     public sealed partial class IslandApp
     {
         public void StartTutorial(JObject boot)

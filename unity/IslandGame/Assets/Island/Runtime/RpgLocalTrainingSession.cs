@@ -8,7 +8,7 @@ namespace IslandGame {
   Battle3DView trainingView;
   public bool UsesLocalTraining=>localTraining;
   // Mount/boss training boot (kept for the boot tests; the server-started training that used it was removed in cleanup 2).
-  // Same hero kit helper as the practice boot (ReferenceTrainingSession.ReferenceBoot).
+  // Same hero kit helper as the tutorial boot (TutorialStageBoot).
   public static JObject TrainingBoot(bool mount,JToken build)=>Battle3DAssets.WithRunOptions(Battle3DAssets.WithHeroKit(new JObject{{"mode",mount?"mount":"boss"},{"seed",111},{"traversalProfile","source-run-v2"},{"build",build?.DeepClone()}}));
   // O1: snapshots are parsed every frame a new one arrives; nothing reads JSON line info (IJsonLineInfo/LineNumber/LinePosition), so skip storing it.
   static readonly Newtonsoft.Json.Linq.JsonLoadSettings SnapshotLoad=new Newtonsoft.Json.Linq.JsonLoadSettings{LineInfoHandling=Newtonsoft.Json.Linq.LineInfoHandling.Ignore};
@@ -27,11 +27,8 @@ namespace IslandGame {
    bool paused=Paused||systemPaused;
    var input=new JObject{{"x",paused?0:Move},{"y",paused||!PlanarMovement?0:MoveY},{"auto",Auto&&!paused},{"paused",paused}};
    if(mountSundayPreview){
-    input["readyZone"]=MountZoneStream.Current?MountZoneStream.Current.ReadyZone:-1;
-    if((string)State?["routeStage"]=="boss"){
-     if(!trainingView)trainingView=FindFirstObjectByType<Battle3DView>();
-     input["readyBoss"]=trainingView&&trainingView.BossEnvironmentReady;
-    }
+    // The tutorial stage is the only mount run left (cleanup 4): no MountZone scene streams in, as before for the tutorial.
+    input["readyZone"]=-1;
    }
    ChapterHints(input);
    // REV2-PORT-HOOK(SLOWMO): test-scene quarter speed would scale the seconds submitted here (kernel steps stay 20 ms).

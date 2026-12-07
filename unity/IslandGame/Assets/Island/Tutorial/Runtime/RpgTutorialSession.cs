@@ -4,7 +4,7 @@ using UnityEngine;
 namespace IslandGame
 {
     // Connection only: runs the bundled training kernel (TrainingCombatKernel.js) on a tutorial boot
-    // (TutorialStageBoot), like OpenReferenceTraining but with no loadout, no AUTO and no server request.
+    // (TutorialStageBoot), like OpenChapterTrial but with no loadout, no AUTO and no server request.
     public sealed partial class RpgSession
     {
         public void OpenTutorial(JObject boot)

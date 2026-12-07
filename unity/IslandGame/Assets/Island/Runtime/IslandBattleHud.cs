@@ -103,11 +103,13 @@ namespace IslandGame {
    // Menu popup (manifest MENU_OPEN): a screen blocker closes it, the toggle stays on top.
    menuBlocker=Rect("MenuBlocker",top);Stretch(menuBlocker);var shade=Fill(menuBlocker,new Color(0,0,0,.28f));shade.raycastTarget=true;
    var blockerButton=menuBlocker.gameObject.AddComponent<UnityEngine.UI.Button>();blockerButton.targetGraphic=shade;blockerButton.transition=UnityEngine.UI.Selectable.Transition.None;blockerButton.navigation=new UnityEngine.UI.Navigation{mode=UnityEngine.UI.Navigation.Mode.None};blockerButton.onClick.AddListener(()=>SetMenu(false));
-   menuPopup=Place(Rect("MenuPopup",top),false,360,216,680,592);var popupArt=Slot(menuPopup,"menu_popup_panel",IslandHudArt.Kind.Plate,new Color(.05f,.075f,.1f,.95f));popupArt.raycastTarget=true;
+   menuPopup=Place(Rect("MenuPopup",top),false,360,216,680,256);var popupArt=Slot(menuPopup,"menu_popup_panel",IslandHudArt.Kind.Plate,new Color(.05f,.075f,.1f,.95f));popupArt.raycastTarget=true;
    var menuTitle=Label(menuPopup,"MenuTitle","메뉴",30,TextAlignmentOptions.MidlineLeft);Box((RectTransform)menuTitle.transform,32,24,300,52);menuTitle.color=Ink;
    ertelToggle=Button(menuPopup,"MenuErtel","전기 에르텔 장착",()=>{app.GetComponent<RpgAudio>()?.Click();ToggleErtel();},new Color(.22f,.12f,.38f));ertelToggleText=TextOf(ertelToggle);ertelToggleText.fontSize=26;Box((RectTransform)ertelToggle.transform,340,22,312,58);ertelToggle.gameObject.SetActive(false);
-   var panels=new[]{"growth","equipment","tavern","dungeon","summon","bag"};var names=new[]{"성장","소지품","주점","던전","소환","가방"};
-   for(int i=0;i<6;i++){string panel=panels[i];var item=Rect("Menu"+panel,menuPopup);Box(item,28+(i%2)*324,100+(i/2)*148,292,128);var g=Slot(item,"menu_item_button",IslandHudArt.Kind.Plate,new Color(.09f,.13f,.17f,.96f));g.raycastTarget=true;
+   // 2026-12-07 cleanup 4: only 주점 opens something. 성장·소지품·던전·소환·가방 only said "use the normal hunt", which is gone, so they are not built
+   // (the popup is one row high now).
+   var panels=new[]{"tavern"};var names=new[]{"주점"};
+   for(int i=0;i<panels.Length;i++){string panel=panels[i];var item=Rect("Menu"+panel,menuPopup);Box(item,28+(i%2)*324,100+(i/2)*148,292,128);var g=Slot(item,"menu_item_button",IslandHudArt.Kind.Plate,new Color(.09f,.13f,.17f,.96f));g.raycastTarget=true;
     var b=item.gameObject.AddComponent<UnityEngine.UI.Button>();b.targetGraphic=g;b.navigation=new UnityEngine.UI.Navigation{mode=UnityEngine.UI.Navigation.Mode.None};b.onClick.AddListener(()=>{app.GetComponent<RpgAudio>()?.Click();SetMenu(false);stick.ResetInput();app.HudMenu(panel);});
     var t=Label(item,"Menu"+panel+"Text",names[i],38,TextAlignmentOptions.Center);Stretch((RectTransform)t.transform);t.color=Ink;}
    menuButton=RoundButton(top,"MenuToggle","btn_round_small",PanelBody,()=>{app.GetComponent<RpgAudio>()?.Click();SetMenu(!menuOpen);});Place((RectTransform)menuButton.transform,false,924,64,120,120);

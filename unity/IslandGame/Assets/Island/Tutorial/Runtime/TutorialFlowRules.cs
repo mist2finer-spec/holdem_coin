@@ -15,11 +15,10 @@ namespace IslandGame
         }
 
         // Only the first scene of the game (Island) redirects, only once per process, never after the tutorial was
-        // completed, and never on a development automation launch (Android intent extras of the validation probes).
-        public static LaunchDecision DecideLaunch(bool tutorialCompleted, bool inEntryScene, bool alreadyRedirected,
-            bool automationLaunch)
+        // completed. (The probe-launch exception left with the last device probe, 2026-12-07 cleanup 4.)
+        public static LaunchDecision DecideLaunch(bool tutorialCompleted, bool inEntryScene, bool alreadyRedirected)
         {
-            if (tutorialCompleted || !inEntryScene || alreadyRedirected || automationLaunch)
+            if (tutorialCompleted || !inEntryScene || alreadyRedirected)
             {
                 return LaunchDecision.StayInScene;
             }

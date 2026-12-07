@@ -15,7 +15,8 @@ import {DashCooldown,dashInput,dashMotion,planDash} from './rpg-hero-dash';
 import {type Segment,type ForkId,type BranchId,BRANCH_IDS,forkAfter,forkById,nextSegment,sceneOf,forkRandom,forkSeedState,branchPoints} from './rpg-mount-forks';
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 const LANE=5000;
-export const MOUNT_RULES=Object.freeze({speed:600,slimeSpeed:115,slimeRadius:12.5,heroRadius:20,totalPerZone:30,activeCap:12,spawnInterval:3.4,packSize:6,slimeHP:90,damage:60});
+import {MOUNT_RULES} from './rpg-mount-rules';
+export {MOUNT_RULES};
 export class MountSundayEngine {
  private elemental=new ElementalCombat();
  private bossEncounter:UnityBossEngine|null=null;private bossReady=false;

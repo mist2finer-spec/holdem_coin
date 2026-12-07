@@ -86,7 +86,7 @@ namespace IslandGame.Tests {
   }
 
   static ChapterMapView KernelMap(){
-   var source=Resources.Load<TextAsset>("TrainingCombatKernel.js");Assert.IsNotNull(source);
+   var source=Resources.Load<TextAsset>("ChapterCombatKernel.js");Assert.IsNotNull(source);
    using(var e=new Engine()){
     e.Execute(source.text);var boot=RpgSession.ChapterBoot(111,-1,new JObject{{"skills",new JArray()}}).ToString(Formatting.None);
     var first=JObject.Parse(e.Invoke(e.GetValue("stageInitialize"),JsValue.Undefined,new JsValue[]{boot}).ToString());

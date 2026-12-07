@@ -28,7 +28,7 @@ namespace IslandGame.Tests {
   static List<Frame> Clock(){
    if(clock!=null)return clock;
    var source=Resources.Load<TextAsset>("TrainingCombatKernel.js");Assert.IsNotNull(source,"Resources/TrainingCombatKernel.js");
-   var boot=RpgSession.ReferenceBoot(0,false,PracticeBuild());boot.Remove("kitTempo"); // the default tempo, whatever the dev pref says
+   var boot=RpgSession.TrainingBoot(true,PracticeBuild());boot.Remove("kitTempo"); // mount path, zone 1 (the practice boot left in cleanup 4)
    var e=new Engine();e.Execute(source.text);var init=e.GetValue("stageInitialize");var adv=e.GetValue("stageAdvance");
    var snaps=new List<JObject>();var inputs=new List<(float x,bool auto)>();
    var first=JObject.Parse(Call(e,init,boot.ToString(Formatting.None)));map=first["map"] as JObject;first.Remove("map");snaps.Add(first);inputs.Add((0,false));
@@ -38,7 +38,7 @@ namespace IslandGame.Tests {
     var input=new JObject{{"x",x},{"y",0},{"auto",auto},{"paused",false},{"readyZone",readyZone}};var commands=new JArray();if(attack)commands.Add(new JObject{{"attack",true}});
     var s=Call(e,adv,new JObject{{"steps",1},{"input",input},{"commands",commands},{"snapshot",t%2==0||attack}}.ToString(Formatting.None));
     if(s.Length==0)continue;var snap=JObject.Parse(s);if(snap["map"] is JObject m){map=m;snap.Remove("map");}
-    snaps.Add(snap);inputs.Add((x,auto));readyZone=((int?)snap["room"]??0)+1; // next zone loaded, as MountZoneStream reports once it streamed in
+    snaps.Add(snap);inputs.Add((x,auto));readyZone=((int?)snap["room"]??0)+1; // next zone loaded (as the old MountZoneStream reported)
    }
    e.Dispose();
    var frames=new List<Frame>();double now=(double?)snaps[0]["elapsed"]??0,end=(double?)snaps[snaps.Count-1]["elapsed"]??0;int idx=0;

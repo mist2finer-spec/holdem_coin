@@ -66,10 +66,10 @@ namespace IslandGame {
   public void HudCycleView(){if(battle)battle.SetPresentationView(null);}
   public void HudAuto(){if(HudCanInput)rpg.Auto=!rpg.Auto;}
   // The growth / equipment / dungeon / summon / bag panels left with the old server hunt (cleanup 2, 2026-12-07); only lobby and tavern open.
-  public void HudMenu(string panel){if(panel=="lobby"){Lobby();return;}if(panel=="tavern"){rpg.Close();battle.Clear();Poker("poker6");return;}if(panel!=""){notice="연습용 에르텔 · 장비 관리는 일반 사냥에서 이용하세요.";return;}SetPanel("");}
+  public void HudMenu(string panel){if(panel=="lobby"){Lobby();return;}if(panel=="tavern"){rpg.Close();battle.Clear();Poker("poker6");return;}SetPanel("");}
   public void HudRetry(){
    bool preview=rpg.ReferencePreview;SetPanel("");notice="";
-   if(preview)StartReferenceTraining(rpg.ReferenceStartZone);
+   if(preview)RestartChapterTrial(); // the chapter trial (the 1-10 zone practice is gone, cleanup 4)
   }
   public JObject HudGem(string id){EnsureCatalog();return Gem(id);}
  }

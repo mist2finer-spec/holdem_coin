@@ -1,0 +1,28 @@
+{
+  "protocol": "island-training-local-v1",
+  "sha256": "a001738f066c6788d1a04348f131871cf9d9869bb621c30372729240cc60e219",
+  "bytes": 235918,
+  "sourceFiles": [
+    "src/lib/chapter-client-kernel.ts",
+    "src/lib/chapter/chapter-data.ts",
+    "src/lib/chapter/chapter-rewards.ts",
+    "src/lib/chapter/chapter-route.ts",
+    "src/lib/chapter/chapter-run-engine.ts",
+    "src/lib/chapter/data/chapter1.json",
+    "src/lib/chapter/region-field-engine.ts",
+    "src/lib/chapter/region-packs.ts",
+    "src/lib/chapter/region-walk.ts",
+    "src/lib/generated/unity-nature-map.json",
+    "src/lib/kernel-client-host.ts",
+    "src/lib/rpg-action-cancel.ts",
+    "src/lib/rpg-elemental-combat.ts",
+    "src/lib/rpg-hero-dash.ts",
+    "src/lib/rpg-hero-kit-iai.ts",
+    "src/lib/rpg-hero-vitals.ts",
+    "src/lib/rpg-mount-forks.ts",
+    "src/lib/rpg-mount-rules.ts",
+    "src/lib/rpg-reference-skills.ts",
+    "src/lib/rpg-traversal-profile.ts",
+    "src/lib/rpg-traversal.ts"
+  ]
+}

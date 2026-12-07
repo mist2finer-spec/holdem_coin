@@ -29,11 +29,12 @@ namespace IslandGame.Editor {
   const string Pending="Island.Rev2PortBuild.Pending";
   const string AppId="com.mist2finer.islandgame.dev";
   const BuildOptions Options=BuildOptions.Development|BuildOptions.DetailedBuildReport;
-  // Build scene order: Island first (it redirects a first launch to the tutorial), then the tutorial, then the mount zones.
-  static readonly string[] Expected=new[]{
+  // Build scene order: Island first (it redirects a first launch to the tutorial), then the tutorial.
+  // The MountZone01..10 scenes left with the 1-10 zone practice (2026-12-07 cleanup 4).
+  static readonly string[] Expected={
    "Assets/Island/Scenes/Island.unity",
    "Assets/Island/Tutorial/TutorialSchool.unity",
-  }.Concat(Enumerable.Range(1,10).Select(i=>$"Assets/Island/MountRuntime/Scenes/MountZone{i:00}.unity")).ToArray();
+  };
   [InitializeOnLoadMethod]static void Resume(){if(SessionState.GetBool(Pending,false)){EditorApplication.update-=AwaitReady;EditorApplication.update+=AwaitReady;}}
   public static string Queue(){if(EditorApplication.isPlaying||BuildPipeline.isBuildingPlayer)throw new InvalidOperationException("Stop play before building");SessionState.SetBool(Pending,true);Resume();return "Queued "+Apk+" code="+VersionCode;}
   // taskDir relative to the workspace root, apk file name under builds/, expected kernel sha256, version code, version name.
@@ -45,15 +46,18 @@ namespace IslandGame.Editor {
   // Pre-build checks. Returns what was checked; throws on the first failure. Also callable alone (no build).
   public static string Preflight(){
    var scenes=EditorBuildSettings.scenes.Where(s=>s.enabled).Select(s=>s.path).ToArray();
-   if(!scenes.SequenceEqual(Expected))throw new Exception("Expected Island + TutorialSchool + MountZone01..10, got: "+string.Join(",",scenes));
+   if(!scenes.SequenceEqual(Expected))throw new Exception("Expected Island + TutorialSchool, got: "+string.Join(",",scenes));
    if(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android)!=AppId)throw new Exception("Unexpected application identifier");
    if((Options&BuildOptions.Development)==0)throw new Exception("Not a Development build");
    var kit=Battle3DAssets.LoadKit();if(!kit||kit.kit!="pink-iai")throw new Exception("Kit asset Resources/"+Battle3DAssets.KitResource+" missing or incomplete");
    var kernel=Sha(Project("Assets/Island/Resources/TrainingCombatKernel.js.txt"));if(kernel!=KernelSha)throw new Exception("Kernel bundle sha256 "+kernel);
+   // The chapter run has its own bundle since cleanup 4: it must match the manifest build-unity-training-kernel.cjs wrote with it.
+   var chapterKernel=Sha(Project("Assets/Island/Resources/ChapterCombatKernel.js.txt"));var chapterManifest=JsonConvert.DeserializeObject<Newtonsoft.Json.Linq.JObject>(File.ReadAllText(Project("BuildMetadata/ChapterCombatKernel.manifest.json")));
+   if(chapterKernel!=(string)chapterManifest["sha256"])throw new Exception("Chapter kernel bundle sha256 "+chapterKernel+" is not the manifest's");
    var pixelText=File.ReadAllText(Project("Assets/Island/Resources/PixelArtSettings.asset"));var pixel=Resources.Load<PixelArtSettings>("PixelArtSettings");
    if(!Regex.IsMatch(pixelText,@"^\s*enabled:\s*0\s*$",RegexOptions.Multiline)||!pixel||pixel.enabled)throw new Exception("PixelArtSettings.enabled is not 0");
    var gate=LocalOnlyAssetGate.Evaluate(scenes,true,PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android).Split(';'),"preflight");if(gate.result!="PASS")throw new Exception("Gate: "+string.Join("; ",gate.reasons));
-   return JsonConvert.SerializeObject(new{scenes=scenes.Length,appId=AppId,development=true,kit=kit.kit,kitClips=new[]{kit.idle,kit.run,kit.iai1,kit.iai2,kit.iai3,kit.iaiRecover,kit.skill}.Count(c=>c),kernelSha=kernel,pixelEnabled=pixel.enabled,gate=gate.result,gateLocalOnly=gate.localOnlyCount});
+   return JsonConvert.SerializeObject(new{scenes=scenes.Length,appId=AppId,development=true,kit=kit.kit,kitClips=new[]{kit.idle,kit.run,kit.iai1,kit.iai2,kit.iai3,kit.iaiRecover,kit.skill}.Count(c=>c),kernelSha=kernel,chapterKernelSha=chapterKernel,pixelEnabled=pixel.enabled,gate=gate.result,gateLocalOnly=gate.localOnlyCount});
   }
 
   static void Build(){string version=PlayerSettings.bundleVersion;int code=PlayerSettings.Android.bundleVersionCode;

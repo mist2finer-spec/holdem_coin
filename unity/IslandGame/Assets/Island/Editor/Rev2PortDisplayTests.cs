@@ -19,24 +19,22 @@ namespace IslandGame.Tests {
    Assert.IsNotNull(original,"Resources/Battle3DAssets");
    Assert.AreSame(original,chosen);Assert.IsFalse(chosen.IsKit);
    Assert.IsNull(Battle3DAssets.HeroKitBootId());
-   var practice=RpgSession.ReferenceBoot(0,false,Build());var server=RpgSession.TrainingBoot(true,Build());
-   Assert.IsNull(practice["heroKit"],practice.ToString());Assert.IsNull(server["heroKit"],server.ToString());
-   Assert.AreEqual("mount",(string)practice["mode"]);Assert.AreEqual(0,(int)practice["previewZone"]);Assert.AreEqual("source-run-v2",(string)server["traversalProfile"]);
+   var server=RpgSession.TrainingBoot(true,Build());
+   Assert.IsNull(server["heroKit"],server.ToString());
+   Assert.AreEqual("mount",(string)server["mode"]);Assert.AreEqual("source-run-v2",(string)server["traversalProfile"]);
   }
 
   [Test] public void Present_kit_asset_is_chosen_and_the_mount_and_boss_boots_carry_heroKit(){
    var kit=Battle3DAssets.LoadKit();
    if(!kit)Assert.Ignore("local kit asset not present in this checkout (expected on machines without the local-only port)");
    Assert.AreSame(kit,Battle3DAssets.LoadForBattle());Assert.AreEqual("pink-iai",kit.kit);
-   Assert.AreEqual("pink-iai",(string)RpgSession.ReferenceBoot(0,false,Build())["heroKit"]);
    Assert.AreEqual("pink-iai",(string)RpgSession.TrainingBoot(true,Build())["heroKit"]);
    // boss-kit-hero-20261121 (user): the boss fight runs on the kit hero. Before, both boss boots stayed without the kit.
    var was=Battle3DAssets.BossHeroOverride;
    try{
     Battle3DAssets.BossHeroOverride="kit";
-    Assert.AreEqual("pink-iai",(string)RpgSession.ReferenceBoot(9,true,Build())["heroKit"],"boss practice boot takes the kit");
     Assert.AreEqual("pink-iai",(string)RpgSession.TrainingBoot(false,Build())["heroKit"],"boss training boot takes the kit");
-    Assert.IsNull(RpgSession.ReferenceBoot(9,true,Build())["bossHero"]);
+    Assert.IsNull(RpgSession.TrainingBoot(false,Build())["bossHero"]);
    }finally{Battle3DAssets.BossHeroOverride=was;}
   }
 
@@ -46,9 +44,9 @@ namespace IslandGame.Tests {
    var was=Battle3DAssets.BossHeroOverride;
    try{
     Battle3DAssets.BossHeroOverride="legacy";Assert.IsTrue(Battle3DAssets.BossHeroLegacy);
-    var bossPractice=RpgSession.ReferenceBoot(9,true,Build());var bossServer=RpgSession.TrainingBoot(false,Build());var mount=RpgSession.ReferenceBoot(9,false,Build());
-    Assert.IsNull(bossPractice["heroKit"]);Assert.IsNull(bossServer["heroKit"]);Assert.IsNull(bossPractice["kitTempo"]);
-    Assert.AreEqual("legacy",(string)bossPractice["bossHero"]);Assert.AreEqual("legacy",(string)bossServer["bossHero"]);
+    var bossServer=RpgSession.TrainingBoot(false,Build());var mount=RpgSession.TrainingBoot(true,Build());
+    Assert.IsNull(bossServer["heroKit"]);Assert.IsNull(bossServer["kitTempo"]);
+    Assert.AreEqual("legacy",(string)bossServer["bossHero"]);
     Assert.AreEqual("pink-iai",(string)mount["heroKit"],"zones 1-9 keep the kit");Assert.AreEqual("legacy",(string)mount["bossHero"],"the kernel keeps the zone-10 boss on the old hero");
    }finally{Battle3DAssets.BossHeroOverride=was;}
   }
@@ -104,7 +102,7 @@ namespace IslandGame.Tests {
 
   // U0-2: one run-option helper on both boot builders. AUTO skills on; forks wait for U1; no kitTempo key (the dev tempo choice is gone, kernel default).
   [Test] public void Run_options_turn_on_auto_skills_and_leave_the_tempo_to_the_kernel(){
-   foreach(var b in new[]{RpgSession.ReferenceBoot(0,false,Build()),RpgSession.ReferenceBoot(9,false,Build()),RpgSession.ReferenceBoot(9,true,Build()),RpgSession.TrainingBoot(true,Build()),RpgSession.TrainingBoot(false,Build())}){
+   foreach(var b in new[]{RpgSession.TrainingBoot(true,Build()),RpgSession.TrainingBoot(false,Build())}){
     Assert.AreEqual(true,(bool?)b["autoSkills"],b.ToString());Assert.IsNull(b["forks"],"forks wait for U1");Assert.IsNull(b["kitTempo"],"no key = kernel default");}
    Assert.IsNull(Battle3DAssets.WithRunOptions(new JObject{{"mode","mount"},{"heroKit","pink-iai"}})["kitTempo"],"no tempo key even with the kit");
   }
