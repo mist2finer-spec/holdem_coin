@@ -109,3 +109,6 @@ mini-services/poker-server/data/
 
 # Local-only REV2-linked art pipeline; publish the location/hash index instead.
 /workflows/comfyui/rev2_colab/
+
+# Local-only large town model (location/hash index: docs/local-assets/LOCAL_ASSETS_KO.md)
+/unity/IslandGame/Assets/Island/Chapter/Resources/Willowford/Willowford.glb
