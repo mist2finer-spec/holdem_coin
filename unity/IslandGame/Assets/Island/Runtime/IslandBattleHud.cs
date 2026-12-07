@@ -18,7 +18,7 @@ namespace IslandGame {
   RectTransform bossBar;UnityEngine.UI.Image bossFill;TextMeshProUGUI bossName;public bool BossBarVisible=>bossBar&&bossBar.gameObject.activeSelf;public float BossHealthFraction=>bossFill?bossFill.rectTransform.anchorMax.x:0;
   IslandApp app;RectTransform safe,frame,stage,hud,top,bottom,manualRoot,menuBlocker,menuPopup;CanvasGroup manual;
   GameObject root;Canvas canvas;[NonSerialized] TMP_FontAsset font;UnityEngine.UI.RawImage viewport;
-  RectTransform dungeonPanel;GameObject escapePopup;
+  GameObject escapePopup;
   readonly UnityEngine.UI.Button[] skillButtons=new UnityEngine.UI.Button[6];
   readonly UnityEngine.UI.Image[] icons=new UnityEngine.UI.Image[6],sweeps=new UnityEngine.UI.Image[6];
   readonly GameObject[] locks=new GameObject[6];
@@ -75,7 +75,7 @@ namespace IslandGame {
    BuildBottom();BuildTop();
    if(UseV5Layout){v5=new IslandHudV5(app,font,Dispatch,stage);v5.Build(transform);bottom.gameObject.SetActive(false);var oldStick=stick;stick=v5.StickControl;if(oldStick)Destroy(oldStick);stageHole.owner=v5;}
    chapterHud=new ChapterBattleHud(app,font,stage);chapterHud.Build();
-   // 3) Safe Area frame (old design units): escape popup over everything, dungeon panel.
+   // 3) Safe Area frame (old design units): escape popup over everything.
    safe=Rect("SafeArea",root.transform);Stretch(safe);frame=Rect("PortraitFrame",safe);
    escapePopup=Rect("LabyrinthEscape",frame).gameObject;Stretch((RectTransform)escapePopup.transform);Fill((RectTransform)escapePopup.transform,new Color(.01f,.025f,.035f,.78f)).raycastTarget=true;
    var escapePanel=Rect("EscapePanel",escapePopup.transform);escapePanel.anchorMin=escapePanel.anchorMax=escapePanel.pivot=Vector2.one*.5f;escapePanel.sizeDelta=new Vector2(322,224);Fill(escapePanel,new Color(.035f,.08f,.10f,.98f));PanelFrame(escapePanel,"EscapeFrame");
@@ -83,13 +83,7 @@ namespace IslandGame {
    var escapeInfo=Label(escapePanel,"EscapeInfo","보스를 물리치고 마을에 도착했습니다.\n미궁 탐험을 완료했습니다.",14,TextAlignmentOptions.Center);Box((RectTransform)escapeInfo.transform,16,78,290,54);
    var leave=Button(escapePanel,"EscapeLobby","마을로 돌아가기",()=>app.HudMenu("lobby"),new Color(.1f,.25f,.28f));Box((RectTransform)leave.transform,20,158,165,44);
    var again=Button(escapePanel,"EscapeRetry","다시 도전",()=>app.HudRetry(),new Color(.1f,.18f,.22f));Box((RectTransform)again.transform,195,158,107,44);escapePopup.SetActive(false);
-   dungeonPanel=Rect("DungeonPanel",safe);Fill(dungeonPanel,new Color(.035f,.07f,.09f));PanelFrame(dungeonPanel,"DungeonFrame");
-   var dungeonTitle=Label(dungeonPanel,"DungeonTitle","던전",24,TextAlignmentOptions.Center);Box((RectTransform)dungeonTitle.transform,18,60,354,50);
-   var dungeonInfo=Label(dungeonPanel,"DungeonInfo","촛불 미궁 / 독립 보스 시험\n보스 시험은 계정 성장·보상과 별개입니다.",13,TextAlignmentOptions.Center);Box((RectTransform)dungeonInfo.transform,18,130,354,75);
-   Button(dungeonPanel,"BossTrialEntry","보스 시험장 · 10보스",()=>{stick.ResetInput();app.OpenBossTrials();},Color.white);
-   Button(dungeonPanel,"DungeonContinue","회랑으로 돌아가기",()=>app.HudMenu(""),Color.white);
-   Button(dungeonPanel,"DungeonLobby","로비로",()=>app.HudMenu("lobby"),Color.white);
-   dungeonPanel.gameObject.SetActive(false);root.SetActive(false);
+   root.SetActive(false);
   }
   void BuildTop(){
    var zone=Place(Rect("ZonePlate",top),false,32,66,144,116);Slot(zone,"zone_counter_plate",IslandHudArt.Kind.Plate,PanelBody);
@@ -176,17 +170,16 @@ namespace IslandGame {
   void SetMenu(bool open){menuOpen=open;if(menuBlocker)menuBlocker.gameObject.SetActive(open);if(menuPopup)menuPopup.gameObject.SetActive(open);if(menuIcon)menuIcon.SetActive(!open);if(closeIcon)closeIcon.SetActive(open);if(open&&stick)stick.ResetInput();if(open&&v5!=null)v5.SetDropup(false);}
   void Dispatch(string id,Action action){if(!app.HudCanInput)return;app.GetComponent<RpgAudio>()?.Click();UiDispatches++;LastInput=id;action();}
   void Update(){
-   if(!app||!root)return;bool dungeon=app.HudDungeonOpen;bool show=app.HudPage&&(!app.HudPanelOpen||dungeon)&&!app.BossTrialsVisible;
+   if(!app||!root)return;bool show=app.HudPage&&!app.HudPanelOpen;
    if(root.activeSelf!=show){outputDirty=true;root.SetActive(show);if(!show){stick.ResetInput();SetMenu(false);}}
-   frame.gameObject.SetActive(!dungeon);stage.gameObject.SetActive(!dungeon);hud.gameObject.SetActive(!dungeon);dungeonPanel.gameObject.SetActive(dungeon);
-   if(v5!=null){if(show&&!dungeon&&!v5.Root.activeSelf){v5.ResetLocalCharges();outputDirty=true;}v5.SetVisible(show&&!dungeon);}
-   if(!show||dungeon){app.HudBattle.RestoreTexturePresentation();outputDirty=true;if(menuOpen)SetMenu(false);}
+   frame.gameObject.SetActive(true);stage.gameObject.SetActive(true);hud.gameObject.SetActive(true);
+   if(v5!=null){if(show&&!v5.Root.activeSelf){v5.ResetLocalCharges();outputDirty=true;}v5.SetVisible(show);}
+   if(!show){app.HudBattle.RestoreTexturePresentation();outputDirty=true;if(menuOpen)SetMenu(false);}
    if(!app.HudPage)return;app.HudSession.Paused=app.HudPanelOpen;
    if(!show)return;
-   if(dungeon){LayoutDungeon();return;}
    Layout();ConfigureBattleOutput();Refresh();if(v5!=null)v5.Tick(app.HudSession.State,app.HudBattle,app.HudSession.Map);
    chapterHud.Tick(app.HudSession.State,app.HudSession.Auto);
-   var heroNow=app.HudCampaign?app.HudSession.State:app.HudSession.State?["hero"] as JObject;float hp=(float)RpgContracts.Ratio(heroNow?["hp"],heroNow?["maxHP"]);
+   var heroNow=app.HudSession.State?["hero"] as JObject;float hp=(float)RpgContracts.Ratio(heroNow?["hp"],heroNow?["maxHP"]);
    hpDelayed=hp>=hpDelayed?hp:Mathf.MoveTowards(hpDelayed,hp,Time.unscaledDeltaTime*.5f);hpDelay.Set(hpDelayed);
    if(directionText)directionText.text=app.HudPlanarMovement?"360°":"‹ ›";
    if(!app.HudCanInput){stick.ResetInput();return;}
@@ -201,16 +194,9 @@ namespace IslandGame {
    for(int i=0;i<6;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))&&skillButtons[i].interactable){int slot=i;Dispatch("keyboard:skill"+slot,()=>app.HudSkill(slot));}
    float keyboard=(Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.LeftArrow)?-1:0)+(Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow)?1:0);float vertical=app.HudPlanarMovement?((Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.UpArrow)?1:0)-(Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.DownArrow)?1:0)):0;app.HudMove(stick.IsPressed?stick.Vector:Vector2.ClampMagnitude(new Vector2(keyboard,vertical),1));
   }
-  void LayoutDungeon(){
-   var screenSafe=Screen.safeArea;safe.anchorMin=new Vector2(screenSafe.x/Screen.width,screenSafe.y/Screen.height);safe.anchorMax=new Vector2(screenSafe.xMax/Screen.width,screenSafe.yMax/Screen.height);safe.offsetMin=safe.offsetMax=Vector2.zero;
-   var c=(RectTransform)canvas.transform;float units=1080f/390f,h=c.rect.height*screenSafe.height/Screen.height/units,w=c.rect.width*screenSafe.width/Screen.width/units;dungeonPanel.localScale=Vector3.one*units;
-   dungeonPanel.anchorMin=dungeonPanel.anchorMax=dungeonPanel.pivot=new Vector2(.5f,.5f);dungeonPanel.anchoredPosition=Vector2.zero;dungeonPanel.sizeDelta=new Vector2(w,h);
-   Box((RectTransform)dungeonPanel.Find("DungeonTitle"),18,60,w-36,50);Box((RectTransform)dungeonPanel.Find("DungeonInfo"),18,130,w-36,75);
-   Box((RectTransform)dungeonPanel.Find("BossTrialEntry"),24,230,w-48,64);Box((RectTransform)dungeonPanel.Find("DungeonContinue"),24,315,w-48,52);Box((RectTransform)dungeonPanel.Find("DungeonLobby"),24,385,w-48,48);
-  }
-  public void HideForBossTrials(){if(app)app.HudBattle.RestoreTexturePresentation();if(stick)stick.ResetInput();SetMenu(false);if(root)root.SetActive(false);if(v5!=null)v5.SetVisible(false);}
+
   void Refresh(){
-   var session=app.HudSession;var state=session.State;var hero=app.HudCampaign?state:state?["hero"] as JObject;var progress=state?["progress"] as JObject;var resources=state?["resources"] as JObject;bool active=app.HudCanInput;
+   var session=app.HudSession;var state=session.State;var hero=state?["hero"] as JObject;var progress=state?["progress"] as JObject;var resources=state?["resources"] as JObject;bool active=app.HudCanInput;
    JToken boss=null;foreach(var mob in state?["mobs"] as JArray??new JArray())if((bool?)mob["unityBoss"]==true){boss=mob;break;}bossBar.gameObject.SetActive(boss!=null&&(bool?)state?["bossVisible"]==true);bossFill.gameObject.SetActive(boss!=null&&NativeCombatPresentation.N(boss["hp"])>0);if(boss!=null)bossFill.rectTransform.anchorMax=new Vector2(Mathf.Clamp01(NativeCombatPresentation.N(boss["hp"])/Mathf.Max(1,NativeCombatPresentation.N(boss["maxHP"]))),1);
    bool escaped=(bool?)state?["mountCampaign"]==true&&(int?)state?["routeZone"]==9&&(string)state?["status"]=="won";
    escapePopup.SetActive(escaped);
@@ -218,15 +204,15 @@ namespace IslandGame {
    // Interaction remains current every frame; only visual text/icon work is throttled.
    for(int i=0;i<6;i++)skillButtons[i].interactable=active&&RpgContracts.CanCast(state,i);
    autoButton.interactable=active;attackButton.interactable=active;
-   jump.interactable=active&&(app.HudCampaign||(bool?)state?["jumpReady"]==true);slide.interactable=active&&(app.HudCampaign||(bool?)state?["slideReady"]==true);roll.interactable=active&&(app.HudCampaign||(bool?)state?["dodgeReady"]==true);
+   jump.interactable=active&&(bool?)state?["jumpReady"]==true;slide.interactable=active&&(bool?)state?["slideReady"]==true;roll.interactable=active&&(bool?)state?["dodgeReady"]==true;
    PotionState(hpPotion,hpPotionText,"health",hero?["hp"],hero?["maxHP"]);PotionState(manaPotion,manaPotionText,"mana",resources?["mana"],resources?["maxMana"]);
    if(v5!=null)v5.RefreshInput(state,active);
-   bool endedNow=state!=null&&(!session.Active||app.HudCampaign&&(bool?)state["dead"]==true);
+   bool endedNow=state!=null&&!session.Active;
    if(Time.unscaledTime<nextRefresh&&active==lastActive&&endedNow==lastEnded&&session.Auto==autoShown)return;
    nextRefresh=Time.unscaledTime+1f/(budget?budget.Policy.HudHz:20);lastActive=active;lastEnded=endedNow;
    viewport.texture=app.HudBattle.Output;viewport.enabled=!app.HudBattle.DirectPresentationActive;
    bool mount=(bool?)state?["mountSunday"]==true;
-   title.text=(string)state?["roomKind"]=="boss"?"10구역 · 초원 수호자의 마당":mount?"마을길 · "+(string)state?["zoneName"]:app.HudCampaign?"성장 사냥":"촛불 미궁 · Lv."+Value(state?["dungeonLevel"],1);
+   title.text=(string)state?["roomKind"]=="boss"?"10구역 · 초원 수호자의 마당":mount?"마을길 · "+(string)state?["zoneName"]:"촛불 미궁 · Lv."+Value(state?["dungeonLevel"],1);
    bool viewAvailable=(bool?)state?["unityBossMode"]==true;gold.gameObject.SetActive(!viewAvailable); // the gold slot stays empty in boss mode (the old "쿼터뷰" view label is gone, user 2026-12-07)
    gold.text=RpgContracts.Amount(progress?["gold"])+" G";chamber.text=(mount||(bool?)state?["mountCampaign"]==true?"ZONE\n":"CHAMBER\n")+(Value(state?["routeZone"],Value(state?["room"]))+1).ToString("00")+" / "+Value(state?["totalRooms"],10);
    objective.text=(string)state?["phase"]=="village-exit"?((bool?)state["villageExitOpen"]==true?"출구 개방 · 마을로 이동":"보스 처치 · 출구의 바위가 내려갑니다"):(bool?)state?["zoneTenArena"]==true?((bool?)state?["bossIntroActive"]==true?"진입로 끝 · 초원 전장에 진입 중":"바위 경계 안에서 초원 수호자 처치"):mount?((string)state?["phase"]=="exit"||(string)state?["phase"]=="waiting-next"?"마을 방향 출구로 이동":"이 구역 "+Value(state?["zoneKills"])+" / 30 처치"):(string)state?["phase"]=="exit-ready"?"출구 개방 · 점프 / 슬라이드로 이동":"전투 화면을 눌러 기본 공격";
@@ -254,7 +240,7 @@ namespace IslandGame {
    if(autoSkin!=(session.Auto?1:0)){autoSkin=session.Auto?1:0;autoState.color=session.Auto?new Color(1,.82f,.4f):new Color(.62f,.66f,.68f);
     if(autoArt)autoArt.SetColors(session.Auto?new Color(.24f,.14f,.36f,.94f):new Color(.06f,.09f,.12f,.9f),session.Auto?new Color(1,.8f,.4f):Gold);}
    notice.text=app.HudNotice;if(v5!=null)v5.RefreshVisuals(state,session);
-   bool ended=state!=null&&(!session.Active||app.HudCampaign&&(bool?)state["dead"]==true);
+   bool ended=state!=null&&!session.Active;
    overlay.SetActive(!escaped&&!chapterHud.OwnsEnd(state)&&(state==null||ended));
    overlayText.text=state==null?(session.Active?"전투와 장비를 불러오는 중…":"연결 중단 · 다시 입장하세요"):(string)state["status"]=="won"?"미궁 탈출 성공":(string)state["status"]=="dead"?"전투 불능":"연결이 종료되었습니다";retry.gameObject.SetActive(!session.Active);
    FitPills();DrawDamage(state);

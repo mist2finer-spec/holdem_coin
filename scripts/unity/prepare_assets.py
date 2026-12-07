@@ -13,19 +13,14 @@ def prepare(checkout=True,project_path=None,skip_catalog=False):
  if not (project/'Assets').is_dir() or not (project/'Packages/manifest.json').is_file():raise RuntimeError('Project root must contain Assets and Packages/manifest.json: '+str(project))
  data=json.loads((ROOT/'src/components/rpg/data/labyrinth-runtime.json').read_text(encoding='utf-8'))
  heroes={'axe':'characters/hong/native-axe/hong','sword':'characters/hong/native-sword/hong','dual':'characters/hong/native-dual/hong','spear':'characters/hong/native-spear/hong','unarmed':'characters/hong/native-axe/hong'}
- roots={'public/poker','public/rpg/maps/candle-dungeon','public/audio/poker'}
- for h in heroes.values():roots.add('public/rpg/'+str(Path(h).parent))
- for a in data['assets'].values():roots.add('public/rpg/'+str(Path(a['skeleton']).parent))
+ # 2026-12-07 cleanup 2: the 2D Spine hero/monsters and the candle-dungeon corridor are no longer copied (3D only). AssetIndex still lists them.
+ roots={'public/poker','public/audio/poker'}
  try:tracked=subprocess.check_output(['git','ls-files','-z','public'],cwd=ROOT,stderr=subprocess.DEVNULL).decode().split('\0')
  except (OSError,subprocess.CalledProcessError):tracked=[p.relative_to(ROOT).as_posix() for p in (ROOT/'public').rglob('*') if p.is_file()]
  selected=[p for p in tracked if p and (any(p.startswith(r+'/') for r in roots) or (Path(p).parent==Path('public/rpg') and Path(p).name.startswith('SkillIcon_'))) and Path(p).suffix.lower() in {'.png','.jpg','.webp','.json','.atlas','.mp3','.wav','.ogg'} and '/textures/' not in p and not p.endswith('scene.json')]
  selected=[p for p in selected if not(p.endswith('.png') and p[:-4]+'.webp' in selected)]
- required=[f'public/rpg/{h}.{ext}' for h in set(heroes.values()) for ext in ['json','atlas','png']]
- for a in data['assets'].values():required.extend(f"public/rpg/{a['skeleton']}.{e}" for e in ['json','atlas'])
  if checkout and any(not (ROOT/p).exists() for p in selected):subprocess.run(['git','sparse-checkout','add',*sorted(roots)],cwd=ROOT,check=True)
  destination=project/'Assets/Island/Resources';target=destination/'WebAssets';target.mkdir(parents=True,exist_ok=True)
- missing=[p for p in required if not (ROOT/p).exists()]
- if missing:raise RuntimeError('Missing original assets: '+str(missing[:10]))
  rows=[]
  for name in sorted(selected):
   src=ROOT/name

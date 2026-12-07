@@ -19,7 +19,6 @@ namespace IslandGame
             }
 
             mountSundayPreview = true;
-            unityBossPreview = true;
             Auto = false;
             Paused = false;
             Active = true;
@@ -28,7 +27,6 @@ namespace IslandGame
             localSource = source.text;
             string stage = (string)boot?["tutorial"]?["id"] ?? "stage";
             runId = "tutorial-" + stage;
-            id = runId;
             var skills = new JArray();
             localMetadata = new JObject
             {

@@ -16,7 +16,7 @@ namespace IslandGame {
     Application.runInBackground=true;
    }
   }
-  PollingSocket socket;RpgSession rpg;NativeBattle battle;JObject table,account,tournament;string page="lobby",notice="",playerName="Player",custom="";IslandAudio sound;RpgAudio rpgAudio;string lastDeal="";bool online,campaign;double multiplier=2;float nextStatus;
+  PollingSocket socket;RpgSession rpg;NativeBattle battle;JObject table,account,tournament;string page="lobby",notice="",playerName="Player",custom="";IslandAudio sound;RpgAudio rpgAudio;string lastDeal="";bool online;double multiplier=2;float nextStatus;
   readonly Dictionary<string,Texture2D> textures=new Dictionary<string,Texture2D>();
   static readonly Vector2[] six={new Vector2(.5f,.83f),new Vector2(.88f,.61f),new Vector2(.88f,.36f),new Vector2(.5f,.12f),new Vector2(.12f,.36f),new Vector2(.12f,.61f)};
   static readonly Vector2[] eight={new Vector2(.5f,.84f),new Vector2(.89f,.66f),new Vector2(.89f,.46f),new Vector2(.89f,.28f),new Vector2(.5f,.1f),new Vector2(.11f,.28f),new Vector2(.11f,.46f),new Vector2(.11f,.66f)};
@@ -46,9 +46,7 @@ namespace IslandGame {
   void Text(string text,float x,float y,float w,float h=25){GUI.Label(new Rect(x,y,w,h),text);}
   public int LegacyGuiRenderPasses{get;private set;}
   void OnGUI(){
-   if(BossTrialsVisible)return;
    if(PokerVisible&&pokerHud)return;
-   if(HudGrowthOpen&&growthView)return;
    if(battleHud&&battleHud.Visible)return;
    if(BattleHudEnabled&&HudPage&&!HudPanelOpen)return;
    LegacyGuiRenderPasses++;
@@ -57,7 +55,7 @@ namespace IslandGame {
    if(!rpgSkin){rpgSkin=Instantiate(skin);rpgSkin.hideFlags=HideFlags.DontSave;}GUI.skin=rpgSkin;
    try {EnsureCatalog();if(rpgFont)GUI.skin.font=rpgFont;float scale=Math.Min(Screen.width/390f,Screen.height/844f),left=(Screen.width-390*scale)/2;GUI.matrix=Matrix4x4.TRS(new Vector3(left,0),Quaternion.identity,new Vector3(scale,scale,1));GUI.skin.label.fontSize=13;GUI.skin.button.fontSize=12;GUI.skin.textField.fontSize=14;
    GUI.Box(new Rect(0,0,390,844),"");Text("ISLAND · UNITY",12,8,220);Text(online?"ONLINE":"CONNECTING",270,8,115);
-   if(page=="lobby")DrawLobby();else if(page.StartsWith("poker"))DrawPoker();else if(page=="settings")DrawSettings();else if(page=="growth")DrawCurrentGrowth();else DrawRpg();
+   if(page=="lobby")DrawLobby();else if(page.StartsWith("poker"))DrawPoker();else if(page=="settings")DrawSettings();else DrawRpg();
    Text(notice,12,790,365,48);
      }finally{GUI.skin=skin;skin.font=originalFont;GUI.matrix=originalMatrix;skin.label.fontSize=labelSize;skin.button.fontSize=buttonSize;skin.textField.fontSize=fieldSize;}
   }
@@ -118,10 +116,6 @@ namespace IslandGame {
    Text((string)p["name"]+" · "+(string)p["handCategory"],10,y+row*38,165);Cards(holes,155,y+row*38,25,h);Cards(board,212,y+row*38,25,c);row++;
   }}
 
-  string mountTestOrigin;string CurrentRpgOrigin=>rpg.mountSundayPreview&&!string.IsNullOrEmpty(mountTestOrigin)?mountTestOrigin:server;
-  public void StartMountTest(string origin){mountTestOrigin=origin;StartRpg(false);}
-  void StartRpg(bool growth){socket.Close();notice="";campaign=growth;page="rpg";rpgPanel="";battle.enabled=true;rpg.mountSundayPreview=!growth;rpg.Open(!growth?CurrentRpgOrigin:server,growth);}
-  void DrawRpg(){DrawCurrentRpg();}
   void DrawSettings(){Text("Online HTTPS origin",20,100,350);server=GUI.TextField(new Rect(20,135,350,40),server);Text("Dedicated solo backend origin",20,200,350);soloServer=GUI.TextField(new Rect(20,235,350,40),soloServer);
    Button("Save / reconnect",60,320,270,55,()=>{Uri url;Uri solo;if(!Uri.TryCreate(server,UriKind.Absolute,out url)||!Uri.TryCreate(soloServer,UriKind.Absolute,out solo)||!(url.Scheme=="http"||url.Scheme=="https")||!(solo.Scheme=="http"||solo.Scheme=="https")){notice="Invalid HTTP(S) origin";return;}PlayerPrefs.SetString("island-server",server);PlayerPrefs.SetString("island-solo-server",soloServer);PlayerPrefs.Save();Lobby();});
   }

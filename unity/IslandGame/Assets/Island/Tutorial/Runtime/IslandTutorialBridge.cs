@@ -10,7 +10,6 @@ namespace IslandGame
         {
             socket.Close();
             notice = "";
-            campaign = false;
             page = "rpg";
             rpgPanel = "";
             battle.Clear();

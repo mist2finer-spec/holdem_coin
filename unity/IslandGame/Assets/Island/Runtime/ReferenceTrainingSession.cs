@@ -7,9 +7,9 @@ namespace IslandGame {
   // Explicit, ephemeral training loadout. No account request, inventory write or reward.
   public void OpenReferenceTraining(int zone=3,bool quarter=false){
    if(!Debug.isDebugBuild&&!Application.isEditor)return;
-   Close();ReferencePreview=true;ReferenceStartZone=zone;mountSundayPreview=!quarter;unityBossPreview=true;Auto=true;Paused=false;Active=true;
+   Close();ReferencePreview=true;ReferenceStartZone=zone;mountSundayPreview=!quarter;Auto=true;Paused=false;Active=true;
    localTraining=localMode=true;localSource=Resources.Load<TextAsset>("TrainingCombatKernel.js").text;
-   runId=id="reference-practice";var build=PracticeLoadout();
+   runId="reference-practice";var build=PracticeLoadout();
    localCombat=new StageCombatWorker(localSource,ReferenceBoot(zone,quarter,build).ToString(Newtonsoft.Json.Formatting.None),20);
   }
   // The practice loadout (reference practice and the chapter trial): sets localMetadata and returns the build.
@@ -40,7 +40,7 @@ namespace IslandGame {
  public sealed partial class IslandApp {
   public void StartReferenceTraining(int zone=3,bool quarter=false){
    if(!Debug.isDebugBuild&&!Application.isEditor)return;
-   socket.Close();notice="무보상 연습 · 1 번개 / 2 물방울 / 3 번개 구체 / 4 아크 방전 · 메뉴에서 전기 에르텔";campaign=false;page="rpg";rpgPanel="";battle.Clear();battle.enabled=true;rpg.OpenReferenceTraining(zone,quarter);
+   socket.Close();notice="무보상 연습 · 1 번개 / 2 물방울 / 3 번개 구체 / 4 아크 방전 · 메뉴에서 전기 에르텔";page="rpg";rpgPanel="";battle.Clear();battle.enabled=true;rpg.OpenReferenceTraining(zone,quarter);
   }
   // Chapter 1 practice run. The explicit seed lets the editor replay the same route.
   // startRegion: null = the field entry (lobby "시작"), RpgSession.StartBoss / StartTown (lobby "보스" / "마을"). "다시 시작" keeps it.
@@ -48,7 +48,7 @@ namespace IslandGame {
   public void RestartChapterTrial()=>StartChapterTrial(-1,"line",chapterStart);
   public void StartChapterTrial(int forkSeed=-1,string reviewMode="line",string startRegion=null){if(!Battle3DAssets.DevControls)return;socket.Close();
    notice=localChapterPreview?"":ChapterStartNotice(startRegion);chapterStart=startRegion;
-   campaign=false;page="rpg";rpgPanel="";battle.Clear();battle.enabled=true;
+   page="rpg";rpgPanel="";battle.Clear();battle.enabled=true;
    bool review=localChapterPreview&&chapterHitboxReview;
    if(forkSeed<0)forkSeed=review?27:UnityEngine.Random.Range(1,int.MaxValue);
    rpg.OpenChapterTrial(forkSeed,review?reviewMode:null,review?null:startRegion);ChapterTrialHud.Attach(gameObject,rpg,battle);}
