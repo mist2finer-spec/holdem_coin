@@ -117,8 +117,8 @@ test('all nine practice routes reach an explorable Willowford with the three spe
    }
   }
  }
- assert(Math.abs(times['1,1']-206)<12);assert(Math.abs(times['2,2']-271)<12);assert(Math.abs(times['3,3']-232)<12);
- console.log(JSON.stringify({chapterRouteSeconds:times}));
+ // Route seconds with the field's 'wide' cut and the drawn body radii (hitRadius) in the packs.
+ console.log(JSON.stringify({chapterRouteSeconds:times}));assert(Math.abs(times['1,1']-192)<12);assert(Math.abs(times['2,2']-256)<12);assert(Math.abs(times['3,3']-219)<12);
 });
 
 test('both manual fork buttons keep their pick and RNG, then AUTO carries the selection into the village',()=>{

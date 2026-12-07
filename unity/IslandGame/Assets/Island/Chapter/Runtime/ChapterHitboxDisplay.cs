@@ -3,7 +3,8 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace IslandGame {
-    // The kernel owns every hit. This display reads the locked geometry of the current swing.
+    // The kernel owns every hit. This display reads the locked geometry of the current swing: motion.review while the development
+    // review runs, else motion.shape (the field's own cut) when the debug lines are on.
     public sealed class ChapterHitboxDisplay : System.IDisposable {
         const int Segments = 36;
         readonly Mesh mesh;
@@ -34,11 +35,12 @@ namespace IslandGame {
         public void Draw(JObject state, float laneY, bool debug) {
             var hero = state?["hero"] as JObject;
             var m = hero?["motion"] as JObject;
-            var spec = m?["review"] as JObject;
+            var review = m?["review"] as JObject;
+            var spec = review ?? m?["shape"] as JObject;
             if (spec == null) { Hide(); return; }
 
             string mode = (string)spec["mode"];
-            bool line = mode == "line";
+            bool line = mode == ChapterHitboxModes.Line;
             near = (float)spec["reach"][0] * .01f;
             far = (float)spec["reach"][1] * .01f;
             width = (float)spec["width"] * .01f;
@@ -50,11 +52,11 @@ namespace IslandGame {
             float to = (float)window["to"] * (float)m["duration"];
             bool live = age >= from && age <= to;
             // Keep the last edge briefly visible on devices whose next snapshot skips over the active window.
-            bool slash = !line && age >= from && age <= to + .10f;
+            // Only a review mode that hides the game slash (IaiBladeVfx) draws this edge.
+            bool slash = review != null && ChapterHitboxModes.HidesGameSlash(mode) && age >= from && age <= to + .10f;
             bool showArea = debug && age <= to + .20f;
             int hits = (m["hitIds"] as JArray)?.Count ?? 0;
-            string letter = line ? "A" : mode == "sector" ? "B" : "C";
-            LastSwing = $"{letter} · {(int)m["comboStep"]}타  {far * 100:0.#} cm  ·  {hits}명 적중";
+            LastSwing = $"{ChapterHitboxModes.Letter(mode)} · {(int)m["comboStep"]}타  {far * 100:0.#} cm  ·  {hits}명 적중";
             if (!showArea && !slash) { Hide(); return; }
 
             origin = new Vector3((float)hero["x"], (float)hero["elevation"], (float)hero["y"] - laneY) * .01f;

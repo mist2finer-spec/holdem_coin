@@ -33,7 +33,9 @@ export class RegionFieldEngine {
  mobs:FieldMob[]=[];fx:any[]=[];
  resources={mana:1000,maxMana:1000,potions:{health:3,mana:3},potionCooldowns:{health:0,mana:0}};
  skillSupportCounts=Array<number>(6).fill(0);skillIds=Array<string>(6).fill('');skillEnabled=Array<boolean>(6).fill(false);cooldowns=Array<number>(6).fill(0);cooldownTotals=Array<number>(6).fill(4);
- heroKit:HeroKit=PINK_IAI;hitboxReview?:HitboxReviewMode;kitTempo?:number;autoSkills=false;ertel:Ertel=null;traversal?:TraversalProfile;
+ heroKit:HeroKit=PINK_IAI;hitboxReview?:HitboxReviewMode;
+ // The hero's cut in the field: the filled 'wide' fan; hitboxReview (development review) replaces it.
+ hitShape:HitboxReviewMode='wide';kitTempo?:number;autoSkills=false;ertel:Ertel=null;traversal?:TraversalProfile;
  // AUTO walk metrics (tests): ticks AUTO walked toward the path and ticks it moved less than 30% of a run step there.
  autoWalkTicks=0;walkStuckTicks=0;
  private elemental=new ElementalCombat();private dashCooldown=new DashCooldown();
@@ -71,7 +73,7 @@ export class RegionFieldEngine {
  private kitHost():IaiHost{const h=this.hero;return {hero:h,mobs:this.activeMobs(),elapsed:this.elapsed,planar:true,heroRadius:this.heroRadius,nextAttackId:()=>++this.attackSerial,
   face:(x,y)=>this.face(x,y),advance:(dx,dy=0)=>this.moveHero(dx,dy),strike:(m,d,p,at)=>this.hit(m,d,p,at),
   clear:m=>this.sees(m),command:i=>this.command(i),
-  skillReady:s=>this.castSpec(s)!==null,...(this.autoSkills?{autoSkill:()=>this.autoSkillSlot()}:{}),tempo:this.kitTempo,hitboxReview:this.hitboxReview};}
+  skillReady:s=>this.castSpec(s)!==null,...(this.autoSkills?{autoSkill:()=>this.autoSkillSlot()}:{}),tempo:this.kitTempo,hitboxReview:this.hitboxReview,hitShape:this.hitShape};}
  private castSpec(s:number){if(!Number.isInteger(s)||s<0||s>5||!this.skillEnabled[s]||this.cooldowns[s]>0||this.resources.mana<50)return null;const spec=iaiSkill(this.heroKit,referenceSkill(this.skillIds[s]));return this.resources.mana>=spec.mana?spec:null;}
  // The hero's sight line to a body (sword gate, skill aim): no obstacle between them (rpg-elemental-combat elementLineClear).
  private sees=(m:{x:number;y:number;elevation:number})=>elementLineClear({...this.hero,elevation:this.hero.elevation+30},{...m,elevation:m.elevation+30},this.tile.obstacles);

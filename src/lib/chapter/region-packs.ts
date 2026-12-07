@@ -15,6 +15,12 @@ export const CHAPTER_MOBS=Object.freeze({
 } as Record<MobKind,{hp:number;bodyHeight:number}>);
 
 export const CHAPTER_SPECIES={slime:1003,sandSpitter:1101,drowned:1102,hillock:1199} as const;
+// Ground radius (cm) of each species as drawn: the hero's cut reaches the body it sees. The walking body
+// (radius: spacing, blocking, pack checks) stays the data's; a species drawn larger than it is cut at this radius instead.
+// Measured on the idle pose at the ChapterCreature display scale (maintenance/hitbox-widen-20261205/silhouette.txt): ground
+// distance of the drawn vertices from the body centre, between the 90th and 98th percentile (outlying tail / anchor tips left out).
+// Sand spitter 0.49-0.58 m, drowned 0.28-0.34 m, hillock 0.82-0.95 m below 1.3 m (the band a cut reaches). Slime: the data's.
+export const CHAPTER_HIT_RADIUS:Record<number,number>={1003:14.5,1101:50,1102:34,1199:90};
 export const HILLOCK_DEATH_SECONDS=3.8;
 // Authored clips run at 60 frames/s. Extra time belongs to anticipation only.
 function swing(frames:number,contactFrame:number,anticipation:number,reach:number,damage:number){
@@ -33,7 +39,7 @@ export const FIELD_ATTACKS={
 export const DOUBLE_PINCH=swing(85,47,0,FIELD_ATTACKS.claw.reach,FIELD_ATTACKS.claw.damage);
 export type FieldAttack=keyof typeof FIELD_ATTACKS;
 export type FieldMob={id:number;species:number;room:number;pack:string;kind:MobKind;level:number;x:number;y:number;elevation:number;hp:number;maxHP:number;
- radius:number;bodyHeight:number;state:string;facing:number;nextAttack:number;dormant:boolean;until?:number;frozenUntil?:number;killElement?:string;
+ radius:number;hitRadius:number;bodyHeight:number;state:string;facing:number;nextAttack:number;dormant:boolean;until?:number;frozenUntil?:number;killElement?:string;
  drawStart?:number;heading?:number;attackClip?:number;clipHit?:number;warningRadius?:number;warningHalfAngle?:number;
  attack?:FieldAttack;attackCount?:number;attackStart?:number;hitAt?:number;aimX?:number;aimY?:number};
 
@@ -47,6 +53,7 @@ export function spawnRegionPacks(chapter:CompiledChapter,region:RegionId,room:nu
    const base=chapter.regions[region].baseMobHP??CHAPTER_MOBS.small.hp;
    const hp=boss?base:base*s.hp/CHAPTER_MOBS.small.hp;
    out.push({id:nextId(),species,room,pack:p.id,kind:m.kind,level:p.mobLevel,x:q.x,y:q.y,elevation:ground(q.x,q.y),hp,maxHP:hp,radius:boss?58:chapter.mobRadius[m.kind],
+    hitRadius:Math.max(boss?58:chapter.mobRadius[m.kind],CHAPTER_HIT_RADIUS[species]??0),
     bodyHeight:boss?205:species===CHAPTER_SPECIES.drowned?125:s.bodyHeight,
     state:'idle',facing:Math.sign(p.center.x-q.x)||-1,nextAttack:0,dormant:true});}}
  return out;

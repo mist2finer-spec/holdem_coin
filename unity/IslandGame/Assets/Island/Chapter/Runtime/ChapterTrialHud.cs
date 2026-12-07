@@ -15,7 +15,7 @@ namespace IslandGame {
   public string ReviewMode => (string)State?["hitboxReview"];
   public string LastSwing => hitboxDisplay?.LastSwing ?? "";
   public void SelectHitbox(string mode){
-   if(ReviewMode==null||(mode!="line"&&mode!="sector"&&mode!="long-sector"))return;
+   if(ReviewMode==null||!ChapterHitboxModes.IsValid(mode))return;
    session.Command("tick",new JObject{{"hitboxReview",mode}});
   }
   public void ToggleHitbox(){HitboxVisible=!HitboxVisible;}
@@ -24,9 +24,11 @@ namespace IslandGame {
    GetComponent<IslandApp>().StartChapterTrial(27,mode);
   }
   void LateUpdate(){
-   if(!Active||ReviewMode==null){hitboxDisplay?.Hide();return;}
+   // Outside the review the field's own cut is drawn with the debug lines ("선" / F9).
+   bool review=ReviewMode!=null;
+   if(!Active||!review&&!DebugLinesOn){hitboxDisplay?.Hide();return;}
    if(hitboxDisplay==null)hitboxDisplay=new ChapterHitboxDisplay(transform);
-   hitboxDisplay.Draw(State,NativeCombatPresentation.N(session.Map?["laneY"],5000),HitboxVisible);
+   hitboxDisplay.Draw(State,NativeCombatPresentation.N(session.Map?["laneY"],5000),review?HitboxVisible:DebugLinesOn);
   }
   void OnDestroy(){hitboxDisplay?.Dispose();}
   public bool DebugLinesOn{get;private set;}
@@ -62,7 +64,7 @@ namespace IslandGame {
    if(GUI.Button(new Rect(w-58*s,184*s,50*s,30*s),ChapterCameraShots.Label(Shot),button))CycleShot();
    if(Field!=null&&(Field.Ground!=null||Field.Edits!=null)&&GUI.Button(new Rect(w-58*s,218*s,50*s,30*s),RoadOn?"길 끔":"길",button))SetRoad(!RoadOn);
   }
-  const float ReviewWidth=209;
+  const float ReviewWidth=242;
   static Vector2 ReviewOrigin(float s){
    var safe=Screen.safeArea;
    return new Vector2(safe.xMax-(ReviewWidth+4)*s,Screen.height-safe.y-(IslandHudV5.PanelH-3)*s);
@@ -78,11 +80,12 @@ namespace IslandGame {
    var p=ReviewOrigin(s);
    var mode=ReviewMode;
    Rect Slot(float x,float width)=>new Rect(p.x+x*s,p.y,width*s,30*s);
-   ModeButton(Slot(0,45),s,"A 회전선","line",mode);
-   ModeButton(Slot(47,45),s,"B 부채꼴","sector",mode);
-   ModeButton(Slot(94,35),s,"C +20%","long-sector",mode);
-   if(GUI.Button(Slot(131,36),HitboxVisible?"표시 켬":"표시 끔",reviewButton))ToggleHitbox();
-   if(GUI.Button(Slot(169,40),"처음부터",reviewButton))RestartReview();
+   ModeButton(Slot(0,42),s,"A 회전선",ChapterHitboxModes.Line,mode);
+   ModeButton(Slot(44,42),s,"B 부채꼴",ChapterHitboxModes.Sector,mode);
+   ModeButton(Slot(88,36),s,"C +20%",ChapterHitboxModes.LongSector,mode);
+   ModeButton(Slot(126,36),s,"D 넓게",ChapterHitboxModes.Wide,mode);
+   if(GUI.Button(Slot(164,36),HitboxVisible?"표시 켬":"표시 끔",reviewButton))ToggleHitbox();
+   if(GUI.Button(Slot(202,40),"처음부터",reviewButton))RestartReview();
    if(LastSwing.Length>0)GUI.Box(new Rect(p.x,p.y+32*s,143*s,21*s),LastSwing,summaryStyle);
   }
   void ModeButton(Rect rect,float s,string label,string mode,string selected){

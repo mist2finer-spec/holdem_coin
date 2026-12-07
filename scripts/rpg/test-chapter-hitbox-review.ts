@@ -67,3 +67,38 @@ test('only the chapter review accepts valid comparison selections',()=>{
  g.field.hitboxReview='line';assert.equal(switchTo('invalid'),false);assert.equal(switchTo('sector'),true);
  assert.equal(g.view().hitboxReview,'sector');
 });
+
+// The field shape 'wide' and the drawn body radius (hitRadius).
+test('wide fills each row fan out to PINK_IAI.wide: far end, both sweep edges, outside angle, hitRadius',()=>{
+ for(const [name,r] of Object.entries(PINK_IAI.rows)){
+  const w=(PINK_IAI.wide as any)[name],h=host();h.hitShape='wide';h.hero.motion={kit:PINK_IAI.id,kind:'recover',next:name,start:0,grace:1};iaiPress(h,PINK_IAI,1);
+  const c=h.hero.motion.shape;assert.equal(c.mode,'wide');assert.equal(h.hero.motion.review,undefined);
+  assert.equal(c.reach[1],w.reach);assert.deepEqual(c.sweep,w.sweep);assert.equal(c.width,r.contact.width);
+  assert.ok(w.reach>=r.contact.reach[1]*1.2,name+' wider than review C');
+  const hit=(t:any)=>!!iaiContact(c,0,hero,t,-40,true),far=w.reach+c.width;
+  for(const a of [0,...w.sweep]){
+   assert.ok(hit(point(far-.01,a)),name+' far end at '+a);assert.ok(!hit(point(far+.01,a)),name+' past far end at '+a);
+  }
+  const edge=Math.max(...w.sweep),out=edge+(edge>=90?20:25);if(out<180)assert.ok(!hit(point(far*.5,out)),name+' outside the fan');
+  const big={...body(far+70),hitRadius:70.01};assert.ok(hit(big));assert.ok(!hit({...big,hitRadius:69.99}));
+  assert.ok(!hit(body(far+70,0,20)),'radius alone does not reach');
+  const at=(t:any)=>iaiContact(c,0,hero,t,-40,true)!.point.y;
+  assert.equal(at({...body(80),bodyHeight:205,hitRadius:90}),205*.45);assert.equal(at({...body(80),bodyHeight:53,hitRadius:50}),20);
+  assert.equal(at({...body(80),bodyHeight:205}),20,'bodies without hitRadius (boss arena, mount) keep the old point');
+ }
+});
+test('the chapter field cuts with the wide fan by default; the review selection still replaces it',()=>{
+ const g=new ChapterRunEngine(111,27);assert.equal(g.field.hitShape,'wide');assert.equal('hitboxReview' in g.view(),false);
+ const h=host();h.hitShape='wide';const m={...body(PINK_IAI.wide.iai1.reach-5),hp:1000,id:1};h.mobs=[m];
+ assert.equal(iaiCanReach(h,PINK_IAI,m),true);iaiPress(h,PINK_IAI,1);
+ for(let i=0;i<60;i++){h.elapsed+=.01;iaiStep(h,PINK_IAI,.01,idle);}assert.equal(m.hp,940);
+ const r=host('line');r.hitShape='wide';iaiPress(r,PINK_IAI,1);assert.equal(r.hero.motion.shape.mode,'line');
+ assert.equal(r.hero.motion.review.mode,'line');assert.equal(r.hero.motion.shape.reach[1],PINK_IAI.rows.iai1.contact.reach[1]);
+});
+test('chapter mobs carry a hitRadius at least their walking radius; the hillock is cut at its drawn size',async()=>{
+ const {spawnRegionPacks,CHAPTER_SPECIES,CHAPTER_HIT_RADIUS}=await import('../../src/lib/chapter/region-packs');
+ const g=new ChapterRunEngine(111,27),c=g.field.chapter;let n=0;
+ for(const region of Object.keys(c.regions)){for(const m of spawnRegionPacks(c,region as any,0,()=>++n,()=>0)){
+  assert.ok(m.hitRadius>=m.radius);assert.equal(m.hitRadius,Math.max(m.radius,CHAPTER_HIT_RADIUS[m.species]));
+  if(m.species===CHAPTER_SPECIES.hillock)assert.ok(m.hitRadius>m.radius,'hillock drawn wider than its walking body');}}
+});
