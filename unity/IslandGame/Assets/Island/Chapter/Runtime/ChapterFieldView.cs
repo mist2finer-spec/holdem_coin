@@ -51,7 +51,7 @@ namespace IslandGame {
    foreach(Transform child in scenery.transform)Boundary.AddRoot(child);
    scenery.VisualChunkCreated+=Boundary.AddRoot;scenery.VisualChunkRemoving+=Boundary.RemoveRoot;
   }
-  // The review "길" toggle (F7): the painted road, the prop edits and the boundary props together.
+  // The road toggle (on by default; no screen button since 2026-12-07): the painted road, the prop edits and the boundary props together.
   public bool RoadShown=>Ground!=null?Ground.Shown:Edits!=null&&Edits.Shown;
   public void SetRoad(bool on){Ground?.SetShown(on);Edits?.SetShown(on);Boundary?.SetShown(on);}
   public void SetShot(ChapterShot shot){Shot=shot;if(rig)ChapterCamera.Configure(rig,Map.Tile,shot);DebugLines?.FaceCamera(Rotation);}

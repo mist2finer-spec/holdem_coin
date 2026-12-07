@@ -22,7 +22,7 @@ namespace IslandGame {
 
  // Applies the edits to the tile scenery: props on the roads hidden, a few props moved (new pivot and yaw, same height above the
  // ground), low ground decor on the dirt hidden. Same Hide / Restore pattern as the road's grass (ChapterGroundDressing): Restore puts
- // back every touched prop, so the "길" review toggle (F7) shows before / after on the same frame. Streamed chunks are added as they
+ // back every touched prop, so the road toggle (SetRoad) shows before / after on the same frame. Streamed chunks are added as they
  // load (NatureAuthoredEnvironment.VisualChunkCreated) and dropped as they unload. Never writes an asset.
  public sealed class ChapterSceneryEdits {
   // Pivot match (m): the edit data keeps two decimals of the tile pivot.

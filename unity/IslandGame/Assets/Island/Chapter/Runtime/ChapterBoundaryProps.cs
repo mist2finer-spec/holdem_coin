@@ -8,7 +8,7 @@ namespace IslandGame {
  // Each placement streams with the scenery chunk whose centre is nearest its pivot: when that chunk loads (VisualChunkCreated) the
  // placements are instantiated under one container in it and processed like the chunk's own props (layer 30, SourceEnvironmentProps,
  // BattleOccluder); they go away with the chunk. Pivot on the drawn ground, yaw (deg) about Y, uniform scale of the template.
- // Display only: the 32 blocking ones are kernel tile props (circles). Shown with the road (F7). Never writes an asset.
+ // Display only: the 32 blocking ones are kernel tile props (circles). Shown with the road (SetRoad, on by default). Never writes an asset.
  public sealed class ChapterBoundaryProps {
   public const string ContainerName="Chapter boundary";public const int SceneryLayer=30;
   readonly List<ChapterSceneryEditData.Placement> placements;readonly Func<string,GameObject> template;readonly Func<Transform,Vector3?> chunkCenter;

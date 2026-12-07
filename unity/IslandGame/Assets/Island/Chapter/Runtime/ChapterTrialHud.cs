@@ -3,11 +3,11 @@ using UnityEngine;
 
 namespace IslandGame {
  // Chapter trial development buttons (1c, development builds only). 1d: the region / objective box and the fork buttons moved to the
- // real chapter HUD (ChapterBattleHud in IslandBattleHud); what stays here is review tooling:
- // - "선" button / F9: the chapter debug lines,
- // - 1e review: camera shot button / F8 (가까이 / 기본 / 멀리) and road button / F7 (the tile road and the prop edits on / off, same frame before / after).
+ // real chapter HUD (ChapterBattleHud in IslandBattleHud); what stays here is review tooling: the attack hitbox review buttons.
+ // 2026-12-07: the "선 / 기본(shot) / 길" buttons and their keys F9 / F8 / F7 left the screen (user decision). The field keeps its
+ // defaults (road, prop edits and boundary props shown, default shot, debug lines off); SetDebugLines / SetShot / CycleShot / SetRoad
+ // stay as code entry points.
  public sealed class ChapterTrialHud : MonoBehaviour {
-  public const KeyCode DebugKey=KeyCode.F9,ShotKey=KeyCode.F8,RoadKey=KeyCode.F7;
   RpgSession session;NativeBattle battle;Battle3DView view;
   GUIStyle button,reviewButton,summaryStyle;Font font;
   ChapterHitboxDisplay hitboxDisplay;
@@ -24,7 +24,7 @@ namespace IslandGame {
    GetComponent<IslandApp>().StartChapterTrial(27,mode);
   }
   void LateUpdate(){
-   // Outside the review the field's own cut is drawn with the debug lines ("선" / F9).
+   // Outside the review the field's own cut is drawn with the debug lines (SetDebugLines, off by default).
    bool review=ReviewMode!=null;
    if(!Active||!review&&!DebugLinesOn){hitboxDisplay?.Hide();return;}
    if(hitboxDisplay==null)hitboxDisplay=new ChapterHitboxDisplay(transform);
@@ -39,9 +39,7 @@ namespace IslandGame {
   bool Active=>Battle3DAssets.DevControls&&session!=null&&session.Active&&ChapterSnapshotView.IsChapter(State);
   void Update(){
    if(!Active)return;
-   if(Input.GetKeyDown(DebugKey))SetDebugLines(!DebugLinesOn);
    if(DebugLinesOn)ApplyDebugLines();
-   if(Input.GetKeyDown(ShotKey))CycleShot();if(Input.GetKeyDown(RoadKey))SetRoad(!RoadOn);
   }
   public void SetDebugLines(bool on){DebugLinesOn=on;ApplyDebugLines();}
   void ApplyDebugLines(){
@@ -58,11 +56,8 @@ namespace IslandGame {
   public void SendFork(int choice){if(session!=null&&ChapterSnapshotView.ForkWaiting(State))session.Command("tick",new JObject{{"fork",choice}});}
   void OnGUI(){
    // The fork picture buttons of ChapterBattleHud take this corner while a fork waits: the review buttons step aside.
-   if(!Active||ChapterHudRules.ShowForkButtons(State,session.Auto))return;Styles();float s=Mathf.Min(Screen.width/390f,Screen.height/844f),w=Screen.width;
-   if(ReviewMode!=null)DrawHitboxControls(s);
-   if(GUI.Button(new Rect(w-58*s,150*s,50*s,30*s),DebugLinesOn?"선 끔":"선",button))SetDebugLines(!DebugLinesOn);
-   if(GUI.Button(new Rect(w-58*s,184*s,50*s,30*s),ChapterCameraShots.Label(Shot),button))CycleShot();
-   if(Field!=null&&(Field.Ground!=null||Field.Edits!=null)&&GUI.Button(new Rect(w-58*s,218*s,50*s,30*s),RoadOn?"길 끔":"길",button))SetRoad(!RoadOn);
+   if(!Active||ReviewMode==null||ChapterHudRules.ShowForkButtons(State,session.Auto))return;Styles();
+   DrawHitboxControls(Mathf.Min(Screen.width/390f,Screen.height/844f));
   }
   const float ReviewWidth=242;
   static Vector2 ReviewOrigin(float s){
@@ -71,10 +66,10 @@ namespace IslandGame {
   }
   public bool CoversReviewControl(Vector2 screen){
    if(!Active||ReviewMode==null||ChapterHudRules.ShowForkButtons(State,session.Auto))return false;
-   float s=Mathf.Min(Screen.width/390f,Screen.height/844f),w=Screen.width;
+   float s=Mathf.Min(Screen.width/390f,Screen.height/844f);
    var p=new Vector2(screen.x,Screen.height-screen.y);
    var origin=ReviewOrigin(s);var controls=new Rect(origin.x,origin.y,ReviewWidth*s,30*s);
-   return controls.Contains(p)||new Rect(w-58*s,150*s,50*s,98*s).Contains(p);
+   return controls.Contains(p);
   }
   void DrawHitboxControls(float s){
    var p=ReviewOrigin(s);

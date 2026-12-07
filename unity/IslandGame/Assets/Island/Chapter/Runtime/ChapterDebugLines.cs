@@ -4,7 +4,7 @@ using UnityEngine;
 namespace IslandGame {
  // Development lines over a chapter tile (TECH_PLAN 7-3, 1c): region corridors (centre line, both edges, clearings), pack centres
  // (activation ring), the fork point, region joins and the tile exit, with marker labels; plan 2: walk-margin edges and obstacles. Built once from the tile map, drawn on the
- // battle layer over the scenery (no depth test). Off by default; the chapter trial HUD (F9) toggles it. Display only.
+ // battle layer over the scenery (no depth test). Off by default; ChapterTrialHud.SetDebugLines toggles it (no screen button since 2026-12-07). Display only.
  public sealed class ChapterDebugLines {
   public const int Layer=30;
   // Lift above the drawn ground (m) and the ground sampling step along a line (m).
