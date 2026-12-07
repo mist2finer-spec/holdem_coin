@@ -102,17 +102,11 @@ namespace IslandGame.Tests {
    }finally{Object.DestroyImmediate(go);}
   }
 
-  // U0-2: one run-option helper on both boot builders. AUTO skills on; forks wait for U1; kitTempo only when a dev choice exists and the kit is in the boot.
-  [Test] public void Run_options_turn_on_auto_skills_and_carry_the_dev_tempo_only_when_chosen(){
-   bool had=PlayerPrefs.HasKey(Battle3DAssets.DevKitTempoKey);int was=PlayerPrefs.GetInt(Battle3DAssets.DevKitTempoKey,-1);
-   try{
-    Battle3DAssets.DevKitTempo=-1;
-    foreach(var b in new[]{RpgSession.ReferenceBoot(0,false,Build()),RpgSession.ReferenceBoot(9,false,Build()),RpgSession.ReferenceBoot(9,true,Build()),RpgSession.TrainingBoot(true,Build()),RpgSession.TrainingBoot(false,Build())}){
-     Assert.AreEqual(true,(bool?)b["autoSkills"],b.ToString());Assert.IsNull(b["forks"],"forks wait for U1");Assert.IsNull(b["kitTempo"],"no choice = no key = kernel default");}
-    Battle3DAssets.DevKitTempo=2;Assert.AreEqual(2,(int)Battle3DAssets.WithRunOptions(new JObject{{"mode","mount"},{"heroKit","pink-iai"}})["kitTempo"]);
-    Assert.IsNull(Battle3DAssets.WithRunOptions(new JObject{{"mode","boss"}})["kitTempo"],"no kit in the boot, no tempo key");
-    Battle3DAssets.DevKitTempo=0;Assert.AreEqual(0,(int)Battle3DAssets.WithRunOptions(new JObject{{"mode","mount"},{"heroKit","pink-iai"}})["kitTempo"],"stage 0 is a choice too");
-   }finally{Battle3DAssets.DevKitTempo=had?was:-1;}
+  // U0-2: one run-option helper on both boot builders. AUTO skills on; forks wait for U1; no kitTempo key (the dev tempo choice is gone, kernel default).
+  [Test] public void Run_options_turn_on_auto_skills_and_leave_the_tempo_to_the_kernel(){
+   foreach(var b in new[]{RpgSession.ReferenceBoot(0,false,Build()),RpgSession.ReferenceBoot(9,false,Build()),RpgSession.ReferenceBoot(9,true,Build()),RpgSession.TrainingBoot(true,Build()),RpgSession.TrainingBoot(false,Build())}){
+    Assert.AreEqual(true,(bool?)b["autoSkills"],b.ToString());Assert.IsNull(b["forks"],"forks wait for U1");Assert.IsNull(b["kitTempo"],"no key = kernel default");}
+   Assert.IsNull(Battle3DAssets.WithRunOptions(new JObject{{"mode","mount"},{"heroKit","pink-iai"}})["kitTempo"],"no tempo key even with the kit");
   }
 
   // U0-3 (K6): stage-1 maps from the kernel (rpg-hero-kit-iai.ts rowClipMap / recoverClipMap), values printed by run-structure-20261119/qa_U0/work/maps.mts.

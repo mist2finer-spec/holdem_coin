@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace IslandGame
 {
-    // Tells a development automation launch apart from a player launch. The validation probes (MountDeviceProbe,
-    // ZoneTenArenaProbe, ...) start a debug build with their own Android intent extra and expect the game scene, so a
-    // debug build launched with one of those keys (TutorialProbeLaunch) skips the tutorial redirect.
+    // Tells a development automation launch apart from a player launch. A validation probe starts a debug build with
+    // its own Android intent extra and expects the game scene, so a debug build launched with one of those keys
+    // (TutorialProbeLaunch) skips the tutorial redirect. No probe is left after the 2026-12-07 cleanup (empty key list).
     // Release builds always follow the flag.
     public static class TutorialLaunchContext
     {

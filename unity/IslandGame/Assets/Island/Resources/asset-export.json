@@ -1115,124 +1115,9 @@
     "sha256": "6bd575361c0cfd07f8faad15b36ca1b085476a3666822fb490b10bcc0b972da2"
   },
   {
-    "source": "public/rpg/weapons/axe.png",
-    "destination": "WebAssets/rpg/weapons/axe.png",
-    "sha256": "7cce753e445b8ab50cb8f3636df789dd8df27f08afc02b5f767f926717803c1a"
-  },
-  {
-    "source": "public/rpg/weapons/dual.png",
-    "destination": "WebAssets/rpg/weapons/dual.png",
-    "sha256": "1d45edda009056d915813510089d4fa2adbf93b6364ad6b1fdf03bb7743f2cd1"
-  },
-  {
-    "source": "public/rpg/weapons/source-icons.png",
-    "destination": "WebAssets/rpg/weapons/source-icons.png",
-    "sha256": "f8c8445f283e32862ee3bbfd8f4b95ab4701d05584c1d64d318b8cfce8a85caf"
-  },
-  {
-    "source": "public/rpg/weapons/spear.png",
-    "destination": "WebAssets/rpg/weapons/spear.png",
-    "sha256": "d0bc33e4aa62b61599d18bb6fbcc545070062579a792ba6305671e2646a50676"
-  },
-  {
-    "source": "public/rpg/weapons/sword.png",
-    "destination": "WebAssets/rpg/weapons/sword.png",
-    "sha256": "0aa710046d1e267e66d6e5c042ee058df613e80ed36f4089d7ef79a719d277f8"
-  },
-  {
     "source": "@current-web-catalog",
     "destination": "RpgCatalog.json",
     "sha256": "c80a244d53c1a259b52fb2a87ae720d5a38a7e5ccb76b7e76080e0bc3538b0cb"
-  },
-  {
-    "source": "public/ui/chips/Chip_01.png",
-    "destination": "WebAssets/ui/chips/Chip_01.png",
-    "sha256": "79d9037e711b7922b1ee43a617b9fa61daa1096dc10a4ac6b7b2388a366113b8"
-  },
-  {
-    "source": "public/ui/chips/Chip_01_a.png",
-    "destination": "WebAssets/ui/chips/Chip_01_a.png",
-    "sha256": "94c8f192480480dad43b5604fb7027e7454176a40cccf6b16d54bf0f1de23990"
-  },
-  {
-    "source": "public/ui/chips/Chip_01_b.png",
-    "destination": "WebAssets/ui/chips/Chip_01_b.png",
-    "sha256": "d7e3a097b2ffd23cd40e72b99f8db493ecbb0d4a2f3edd4d54ab033588966481"
-  },
-  {
-    "source": "public/ui/chips/Chip_02.png",
-    "destination": "WebAssets/ui/chips/Chip_02.png",
-    "sha256": "74e960614625dbf60ffeb101b18eb032ac7fb9af6c988de5c7ecd7853f850776"
-  },
-  {
-    "source": "public/ui/chips/Chip_03.png",
-    "destination": "WebAssets/ui/chips/Chip_03.png",
-    "sha256": "3d2f8f67aba3741745efb098dcbdaf051c52d81edaed34c32f03eb58be8c66e2"
-  },
-  {
-    "source": "public/ui/chips/Chip_04.png",
-    "destination": "WebAssets/ui/chips/Chip_04.png",
-    "sha256": "bce13ec5f957132ea152ababac040f2c442f65e8d63ff7fe90361368bce2beb1"
-  },
-  {
-    "source": "public/ui/chips/Chip_05.png",
-    "destination": "WebAssets/ui/chips/Chip_05.png",
-    "sha256": "c2bcaa6bde6c5550f09f9a04c422f2113b56f13512bf57f240fc4a5d6550aceb"
-  },
-  {
-    "source": "public/ui/chips/Chip_06.png",
-    "destination": "WebAssets/ui/chips/Chip_06.png",
-    "sha256": "5a37ed3e7b306f893a8f32aba146f4ff9930cfcc66594f9a1bb5f3a9ef632b01"
-  },
-  {
-    "source": "public/ui/chips/Chip_07.png",
-    "destination": "WebAssets/ui/chips/Chip_07.png",
-    "sha256": "825e37f7c4c175c3c20530e93838f90d44e3a981d63bb5980e548d3c04e0f4bf"
-  },
-  {
-    "source": "public/ui/chips/Chip_08.png",
-    "destination": "WebAssets/ui/chips/Chip_08.png",
-    "sha256": "22a5eb878597cc8e98347dab098dcb44d0b466b484f0adf63f6395fb8e9540e6"
-  },
-  {
-    "source": "public/ui/chips/Chip_09.png",
-    "destination": "WebAssets/ui/chips/Chip_09.png",
-    "sha256": "24dc702b642fe79db9aa31b3d4d43b0a3a105fad2f8fd01b7acc9654a0dd736b"
-  },
-  {
-    "source": "public/ui/chips/Chip_10.png",
-    "destination": "WebAssets/ui/chips/Chip_10.png",
-    "sha256": "9d71bcfda59968f2aa592bb80f5cf345d9ee4f52297005fbd386b42fb706e31b"
-  },
-  {
-    "source": "public/ui/chips/manifest.json",
-    "destination": "WebAssets/ui/chips/manifest.json",
-    "sha256": "c7540608916d4576f092426ca51a54a0d271a4a13057e6317c3ed329209fe7a9"
-  },
-  {
-    "source": "public/ui/currency/currency_bg.png",
-    "destination": "WebAssets/ui/currency/currency_bg.png",
-    "sha256": "5a2d366af76314ce4ccb1d500441d3c16e49309dd3d35976e87a34d1f99f6863"
-  },
-  {
-    "source": "public/ui/currency/currency_bg_x4.png",
-    "destination": "WebAssets/ui/currency/currency_bg_x4.png",
-    "sha256": "292d15dddc4fe61ea6eca7f78a337f1f7f11e3a5cb683e997ad8bfe2f6d14802"
-  },
-  {
-    "source": "public/ui/currency/plus_01.png",
-    "destination": "WebAssets/ui/currency/plus_01.png",
-    "sha256": "43faa9e45db8c88df903dca7af16dfe4dbf98a12219417bb17e6ad3a4116a424"
-  },
-  {
-    "source": "public/ui/leaderboard/gold_trim_horizontal.png",
-    "destination": "WebAssets/ui/leaderboard/gold_trim_horizontal.png",
-    "sha256": "ad038d19c11b0355fd2f1c7b6f17c80fa6a9cdaf16a0dfaf2bd3e9846d68a2a5"
-  },
-  {
-    "source": "public/ui/leaderboard/Leaderboard_1.png",
-    "destination": "WebAssets/ui/leaderboard/Leaderboard_1.png",
-    "sha256": "f8bc34ae6165ab897309bc5ee7074c876e54078404f3922e53639786533a4f4b"
   },
   {
     "source": "public/ui/leaderboard/Leaderboard_1_x4.png",
@@ -1240,49 +1125,14 @@
     "sha256": "a47720f36cb8403ad447d80012d2a2ba1211381e7ea9f1d2d702fd51672a0112"
   },
   {
-    "source": "public/ui/shop/accessories/acce_1.png",
-    "destination": "WebAssets/ui/shop/accessories/acce_1.png",
-    "sha256": "53f2d2f228364de94b424d9accc1fdac714a9a3e8e36ceb468a279bfce5d0233"
-  },
-  {
-    "source": "public/ui/shop/armor/armor_1.png",
-    "destination": "WebAssets/ui/shop/armor/armor_1.png",
-    "sha256": "cd2650feeb61e211a3d06cfc304312348a9c03040f37e7f0d2d937112b84e353"
-  },
-  {
-    "source": "public/ui/shop/avatars/avatar_1.png",
-    "destination": "WebAssets/ui/shop/avatars/avatar_1.png",
-    "sha256": "e338f3c5d81bebbd95b4bd2a6ec15e51fe160f698ae5699b0cc9e5ac30ce9ebd"
-  },
-  {
-    "source": "public/ui/shop/weapons/weapone_1.jpg",
-    "destination": "WebAssets/ui/shop/weapons/weapone_1.jpg",
-    "sha256": "6b503f239dbc6569ae64ef0c9f2539d0ad0c895956d48811567326146e9dded1"
-  },
-  {
-    "source": "public/ui/store/store_01.png",
-    "destination": "WebAssets/ui/store/store_01.png",
-    "sha256": "329867831a721cff5a2cfa9e51f12be2fa20acbf9a25d726270f305a56190813"
-  },
-  {
     "source": "public/ui-buttons/btn-blue.png",
     "destination": "WebAssets/ui-buttons/btn-blue.png",
     "sha256": "de81a1483cc652480317c80db7a8f5d95fa3497eea2c2bee8150269c2a6104fe"
   },
   {
-    "source": "public/ui-buttons/btn-purple.png",
-    "destination": "WebAssets/ui-buttons/btn-purple.png",
-    "sha256": "e9ba8a901320dca0f508f86cf84c10fe1e032214a3c938c112067352566fa4d3"
-  },
-  {
     "source": "public/ui-buttons/btn-red.png",
     "destination": "WebAssets/ui-buttons/btn-red.png",
     "sha256": "fa83b770ca137bd5b6be1158c8357858550f4ffc046689b8c0cd2ca9afb78b2c"
-  },
-  {
-    "source": "public/rpg/FrameCombatArtSkillFrame.png",
-    "destination": "WebAssets/rpg/FrameCombatArtSkillFrame.png",
-    "sha256": "e28012772b438fc92b8e7aae64bc53bfcbb1ced74bcc523c61aec6a363ece194"
   },
   {
     "source": "public/rpg/maps/candle-dungeon/scene.json",

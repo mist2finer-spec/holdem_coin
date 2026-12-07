@@ -13,7 +13,7 @@ def prepare(checkout=True,project_path=None,skip_catalog=False):
  if not (project/'Assets').is_dir() or not (project/'Packages/manifest.json').is_file():raise RuntimeError('Project root must contain Assets and Packages/manifest.json: '+str(project))
  data=json.loads((ROOT/'src/components/rpg/data/labyrinth-runtime.json').read_text(encoding='utf-8'))
  heroes={'axe':'characters/hong/native-axe/hong','sword':'characters/hong/native-sword/hong','dual':'characters/hong/native-dual/hong','spear':'characters/hong/native-spear/hong','unarmed':'characters/hong/native-axe/hong'}
- roots={'public/poker','public/rpg/maps/candle-dungeon','public/audio/poker','public/rpg/weapons'}
+ roots={'public/poker','public/rpg/maps/candle-dungeon','public/audio/poker'}
  for h in heroes.values():roots.add('public/rpg/'+str(Path(h).parent))
  for a in data['assets'].values():roots.add('public/rpg/'+str(Path(a['skeleton']).parent))
  try:tracked=subprocess.check_output(['git','ls-files','-z','public'],cwd=ROOT,stderr=subprocess.DEVNULL).decode().split('\0')

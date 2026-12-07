@@ -16,7 +16,7 @@ namespace IslandGame {
     Application.runInBackground=true;
    }
   }
-  PollingSocket socket;RpgSession rpg;NativeBattle battle;JObject table,account,tournament;string page="lobby",notice="",playerName="Player",custom="",growthAction="train-attack";IslandAudio sound;RpgAudio rpgAudio;string lastDeal="";bool online,campaign;double multiplier=2;float nextStatus;
+  PollingSocket socket;RpgSession rpg;NativeBattle battle;JObject table,account,tournament;string page="lobby",notice="",playerName="Player",custom="";IslandAudio sound;RpgAudio rpgAudio;string lastDeal="";bool online,campaign;double multiplier=2;float nextStatus;
   readonly Dictionary<string,Texture2D> textures=new Dictionary<string,Texture2D>();
   static readonly Vector2[] six={new Vector2(.5f,.83f),new Vector2(.88f,.61f),new Vector2(.88f,.36f),new Vector2(.5f,.12f),new Vector2(.12f,.36f),new Vector2(.12f,.61f)};
   static readonly Vector2[] eight={new Vector2(.5f,.84f),new Vector2(.89f,.66f),new Vector2(.89f,.46f),new Vector2(.89f,.28f),new Vector2(.5f,.1f),new Vector2(.11f,.28f),new Vector2(.11f,.46f),new Vector2(.11f,.66f)};
@@ -124,19 +124,6 @@ namespace IslandGame {
   void DrawRpg(){DrawCurrentRpg();}
   void DrawSettings(){Text("Online HTTPS origin",20,100,350);server=GUI.TextField(new Rect(20,135,350,40),server);Text("Dedicated solo backend origin",20,200,350);soloServer=GUI.TextField(new Rect(20,235,350,40),soloServer);
    Button("Save / reconnect",60,320,270,55,()=>{Uri url;Uri solo;if(!Uri.TryCreate(server,UriKind.Absolute,out url)||!Uri.TryCreate(soloServer,UriKind.Absolute,out solo)||!(url.Scheme=="http"||url.Scheme=="https")||!(solo.Scheme=="http"||solo.Scheme=="https")){notice="Invalid HTTP(S) origin";return;}PlayerPrefs.SetString("island-server",server);PlayerPrefs.SetString("island-solo-server",soloServer);PlayerPrefs.Save();Lobby();});
-  }
-  Vector2 growthScroll;
-  void DrawGrowth(){Button("Back to hunt",10,40,160,40,()=>page="rpg");var state=rpg.State;if(state==null)return;
-   GUI.Box(new Rect(10,95,370,660),"");growthScroll=GUI.BeginScrollView(new Rect(15,100,360,650),growthScroll,new Rect(0,0,335,1800));
-   float y=0;Text("Growth / equipment · server prices",5,y,320);y+=35;
-   foreach(var weapon in new[]{"unarmed","sword","axe","dual","spear"}){var type=weapon;
-    Text(type+" · Lv "+N(state["progress"]?["weaponLevels"],type),5,y,320);y+=25;
-    Button("Equip",5,y,120,35,()=>rpg.Command("equip-"+type));Button("Upgrade "+N(state["weaponCosts"],type),135,y,185,35,()=>rpg.Command("upgrade-"+type));y+=45;
-   }
-   foreach(var action in new[]{"armor","train-attack","train-health","buy-potion","potion","quest","mastery","will"}){var command=action;Button(command,5,y,315,35,()=>rpg.Command(command));y+=42;}
-   for(int i=0;i<6;i++){int skill=i;Button("Skill "+(i+1)+" upgrade",5,y,180,35,()=>rpg.Command("skill-train-"+skill));Button("Toggle",195,y,125,35,()=>rpg.Command("skill-toggle-"+skill));y+=42;}
-   growthAction=GUI.TextField(new Rect(5,y,210,35),growthAction);Button("Apply",220,y,100,35,()=>rpg.Command(growthAction));y+=45;
-   Text(state["development"]?.ToString(Newtonsoft.Json.Formatting.Indented)??"",5,y,320,500);GUI.EndScrollView();
   }
   void OnDisable(){
    if(previewBackground.HasValue){Application.runInBackground=previewBackground.Value;previewBackground=null;}

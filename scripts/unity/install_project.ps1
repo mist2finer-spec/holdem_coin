@@ -31,4 +31,4 @@ $arguments=@{ProjectPath=$target};if ($SpineSourceRoot) {$arguments.SpineSourceR
 if (-not $?) {throw 'Dependency repair failed; source backup is under IslandUpdateBackups.'}
 Write-Host ('Updated: '+$target)
 Write-Host ('Previous changed files: '+$backup)
-Write-Host 'Open this exact project in Unity Hub, then Island > Create integration scene and Play.'
+Write-Host 'Open this exact project in Unity Hub, then open Assets/Island/Scenes/Island.unity and Play.'

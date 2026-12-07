@@ -72,9 +72,8 @@ namespace IslandGame {
   // T1b perf line (IslandPerfLog, once per second): mean FrameTiming parts since the last call, and load = max(cpu, gpu) as Observe gets it.
   double winMain,winWait,winRender,winGpu,winLoad;int winCount;
   public bool Pinned{get=>Policy.Pinned;set{if(value!=Policy.Pinned)Policy.Pin(value);}}
-  // Q1 development button: A -> Old -> Pin -> A. Each switch starts again from level 0 (ApplyScenery follows next Update).
+  // Q1 budget rule (A / Old / Pin). Each switch starts again from level 0 (ApplyScenery follows next Update).
   public IslandBudgetRule Rule{get=>Policy.Rule;set{if(value!=Policy.Rule)Policy.SetRule(value);}}
-  public IslandBudgetRule CycleRule(){Rule=Rule==IslandBudgetRule.A?IslandBudgetRule.Old:Rule==IslandBudgetRule.Old?IslandBudgetRule.Pin:IslandBudgetRule.A;return Rule;}
   public bool TakeWindow(out double main,out double wait,out double render,out double gpu,out double load){
    int n=winCount;main=n>0?winMain/n:0;wait=n>0?winWait/n:0;render=n>0?winRender/n:0;gpu=n>0?winGpu/n:0;load=n>0?winLoad/n:0;
    winMain=winWait=winRender=winGpu=winLoad=0;winCount=0;return n>0;

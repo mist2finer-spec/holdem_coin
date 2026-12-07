@@ -56,14 +56,9 @@ namespace IslandGame {
   public static JObject WithHeroKit(JObject boot){if(boot==null)return boot;var mode=(string)boot["mode"];if(mode!="mount"&&mode!="boss")return boot;var id=HeroKitBootId();if(string.IsNullOrEmpty(id))return boot;
    if(BossHeroLegacy){boot["bossHero"]="legacy";if(mode=="boss")return boot;}boot["heroKit"]=id;return boot;}
   // Run options for both boot builders, called after WithHeroKit (U0). AUTO also casts the skill slots, left first (K1), in mount and boss modes.
-  // A development build may carry the kit tempo stage chosen on the HUD (K6, 0/1/2); no choice = no key = the kernel default.
+  // The kit tempo stage always comes from the kernel default (the HUD tempo panel and its dev key are gone, 2026-12-07 cleanup).
   // Forks stay off until U1 (same build as the MountZoneStream nextZone change).
-  public const string DevKitTempoKey="island.dev.kitTempo";
   public static bool DevControls=>Debug.isDebugBuild||Application.isEditor;
-  public static int DevKitTempo{
-   get=>DevControls&&PlayerPrefs.HasKey(DevKitTempoKey)?PlayerPrefs.GetInt(DevKitTempoKey):-1;
-   set{if(value<0)PlayerPrefs.DeleteKey(DevKitTempoKey);else PlayerPrefs.SetInt(DevKitTempoKey,value);PlayerPrefs.Save();}
-  }
   // Boss beams test (2026-11-22): a development build may start the kit boss at a lower HP (pref island.dev.bossStartHP, e.g. 520 of
   // 2000 = just above the 25 % last-stand ring). No pref = no key = the kernel default. Kit boots only (legacy ignores it in the kernel).
   public const string DevBossStartHPKey="island.dev.bossStartHP";
@@ -71,7 +66,7 @@ namespace IslandGame {
    get=>DevControls&&PlayerPrefs.HasKey(DevBossStartHPKey)?PlayerPrefs.GetInt(DevBossStartHPKey):-1;
    set{if(value<=0)PlayerPrefs.DeleteKey(DevBossStartHPKey);else PlayerPrefs.SetInt(DevBossStartHPKey,value);PlayerPrefs.Save();}
   }
-  public static JObject WithRunOptions(JObject boot){if(boot==null)return boot;boot["autoSkills"]=true;int tempo=DevKitTempo;if(tempo>=0&&boot["heroKit"]!=null)boot["kitTempo"]=tempo;int hp=DevBossStartHP;if(hp>0&&boot["heroKit"]!=null)boot["bossStartHP"]=hp;return boot;}
+  public static JObject WithRunOptions(JObject boot){if(boot==null)return boot;boot["autoSkills"]=true;int hp=DevBossStartHP;if(hp>0&&boot["heroKit"]!=null)boot["bossStartHP"]=hp;return boot;}
 
   public bool Loops(AnimationClip c)=>c&&(c==idle||c==run||c==walk||c==jumpLoop||c==slide||c==runQuarter||c==walkSide);
   // The clip the view shows: runQuarter replaces run in the QuarterView (planar) when present; walkSide replaces walk in the side view.

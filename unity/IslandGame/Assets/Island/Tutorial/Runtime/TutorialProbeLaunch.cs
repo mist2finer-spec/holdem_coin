@@ -8,15 +8,9 @@ namespace IslandGame
     public static class TutorialProbeLaunch
     {
         // Keep in step with the start-guard extras of Assets/Island/Runtime/*Probe.cs (checked by an EditMode test).
-        public static readonly string[] ProbeExtraKeys =
-        {
-            "action_probe",
-            "arena_probe",
-            "elemental_probe",
-            "environment_probe",
-            "lightning_probe",
-            "mount_probe",
-        };
+        // Empty since the 2026-12-07 cleanup removed the 11-11 Android probes (mount_probe, arena_probe, ...): add a key
+        // here when a new probe reads one.
+        public static readonly string[] ProbeExtraKeys = new string[0];
 
         // readStringExtra returns the string extra for a key, or null when the intent does not carry it.
         public static bool IsProbeLaunch(Func<string, string> readStringExtra)

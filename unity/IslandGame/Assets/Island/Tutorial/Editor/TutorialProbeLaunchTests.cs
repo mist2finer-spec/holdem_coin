@@ -30,14 +30,11 @@ namespace IslandGame.Tests
         }
 
         [Test]
-        public void EachProbeKeyIsAProbeLaunch()
+        public void RemovedProbeKeysNoLongerCount()
         {
-            foreach (var key in TutorialProbeLaunch.ProbeExtraKeys)
-            {
-                Assert.IsTrue(Launch(("unity", ""), (key, "1")), key);
-            }
-
-            Assert.IsTrue(Launch(("environment_probe", "motion")));
+            // The 11-11 probes were removed in the 2026-12-07 cleanup; their extras are plain player launches now.
+            Assert.IsFalse(Launch(("unity", ""), ("mount_probe", "1")));
+            Assert.IsFalse(Launch(("environment_probe", "motion")));
         }
 
         [Test]
@@ -54,7 +51,6 @@ namespace IslandGame.Tests
                 }
             }
 
-            CollectionAssert.IsNotEmpty(fromSources);
             CollectionAssert.AreEquivalent(fromSources, TutorialProbeLaunch.ProbeExtraKeys);
         }
     }

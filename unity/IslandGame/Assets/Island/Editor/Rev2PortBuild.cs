@@ -9,7 +9,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 namespace IslandGame.Editor {
- // Rev2 Android port test build (Development only). Same shape as PixelArtBuild: Queue() -> wait for compile/play -> BuildPlayer.
+ // Rev2 Android port test build (Development only). Queue() -> wait for compile/play -> BuildPlayer.
  // The APK carries local-only material (LocalOnlyAssetGate allows it for Development builds only) and stays on this PC and its devices.
  public static class Rev2PortBuild {
   static string Root=>Path.GetFullPath(Path.Combine(Application.dataPath,"../../../../../"));

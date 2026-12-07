@@ -26,7 +26,7 @@ namespace IslandGame {
   readonly string[] iconIds=new string[6];
   readonly Dictionary<string,Sprite> sprites=new Dictionary<string,Sprite>();
   IslandHudArt hpOrb;Meter hpFill,hpDelay,mpFill,gauge;float hpDelayed=1;
-  TextMeshProUGUI title,gold,chamber,objective,hpText,manaText,levelText,modeText,autoText,autoState,notice,overlayText,viewText;
+  TextMeshProUGUI title,gold,chamber,objective,hpText,manaText,levelText,modeText,autoText,autoState,notice,overlayText;
   UnityEngine.UI.Button autoButton,attackButton,jump,slide,roll,hpPotion,manaPotion,retry,menuButton;
   GameObject menuIcon,closeIcon;
   TextMeshProUGUI hpPotionText,manaPotionText,directionText;IslandHudStick stick;RectTransform knob;
@@ -103,12 +103,9 @@ namespace IslandGame {
    var lobby=RoundButton(top,"Lobby","btn_round_small",PanelBody,()=>{stick.ResetInput();SetMenu(false);app.GetComponent<RpgAudio>()?.Click();app.HudMenu("lobby");});Place((RectTransform)lobby.transform,false,780,64,120,120);
    Icon((RectTransform)lobby.transform,"icon_back",IslandHudArt.Kind.IconBack,64);
    gold=Label(top,"Gold","",28,TextAlignmentOptions.MidlineRight);Place((RectTransform)gold.transform,false,660,196,384,44);Pill(gold);
-   viewText=Label(top,"ViewMode","",26,TextAlignmentOptions.MidlineRight);Place((RectTransform)viewText.transform,false,660,196,384,44);Pill(viewText);viewText.gameObject.SetActive(false);
    bossBar=Place(Rect("BossHealth",top),false,240,262,600,26);Fill(bossBar,new Color(.08f,.04f,.05f,.9f));bossFill=Fill(Rect("Fill",bossBar),new Color(.73f,.08f,.15f));Stretch(bossFill.rectTransform);bossFill.rectTransform.offsetMin=new Vector2(4,4);bossFill.rectTransform.offsetMax=new Vector2(-4,-4);
    bossName=Label(bossBar,"BossName","아스트로스",28,TextAlignmentOptions.Center);Box((RectTransform)bossName.transform,0,-46,600,44);Pill(bossName);bossBar.gameObject.SetActive(false);
    notice=Label(top,"Notice","",24,TextAlignmentOptions.Center);Place((RectTransform)notice.transform,false,60,304,960,40);notice.color=new Color(1,.65f,.5f);Pill(notice);
-   // The development tempo / quality panels are gone (user 2026-12-06): a tempo stage saved by the old panel must not stay applied unseen.
-   if(Battle3DAssets.DevKitTempo>=0)Battle3DAssets.DevKitTempo=-1;
    // Menu popup (manifest MENU_OPEN): a screen blocker closes it, the toggle stays on top.
    menuBlocker=Rect("MenuBlocker",top);Stretch(menuBlocker);var shade=Fill(menuBlocker,new Color(0,0,0,.28f));shade.raycastTarget=true;
    var blockerButton=menuBlocker.gameObject.AddComponent<UnityEngine.UI.Button>();blockerButton.targetGraphic=shade;blockerButton.transition=UnityEngine.UI.Selectable.Transition.None;blockerButton.navigation=new UnityEngine.UI.Navigation{mode=UnityEngine.UI.Navigation.Mode.None};blockerButton.onClick.AddListener(()=>SetMenu(false));
@@ -230,7 +227,7 @@ namespace IslandGame {
    viewport.texture=app.HudBattle.Output;viewport.enabled=!app.HudBattle.DirectPresentationActive;
    bool mount=(bool?)state?["mountSunday"]==true;
    title.text=(string)state?["roomKind"]=="boss"?"10구역 · 초원 수호자의 마당":mount?"마을길 · "+(string)state?["zoneName"]:app.HudCampaign?"성장 사냥":"촛불 미궁 · Lv."+Value(state?["dungeonLevel"],1);
-   bool viewAvailable=(bool?)state?["unityBossMode"]==true;viewText.gameObject.SetActive(false);gold.gameObject.SetActive(!viewAvailable); // view label ("쿼터뷰") hidden (user 2026-12-07); the slot stays empty in boss mode like before
+   bool viewAvailable=(bool?)state?["unityBossMode"]==true;gold.gameObject.SetActive(!viewAvailable); // the gold slot stays empty in boss mode (the old "쿼터뷰" view label is gone, user 2026-12-07)
    gold.text=RpgContracts.Amount(progress?["gold"])+" G";chamber.text=(mount||(bool?)state?["mountCampaign"]==true?"ZONE\n":"CHAMBER\n")+(Value(state?["routeZone"],Value(state?["room"]))+1).ToString("00")+" / "+Value(state?["totalRooms"],10);
    objective.text=(string)state?["phase"]=="village-exit"?((bool?)state["villageExitOpen"]==true?"출구 개방 · 마을로 이동":"보스 처치 · 출구의 바위가 내려갑니다"):(bool?)state?["zoneTenArena"]==true?((bool?)state?["bossIntroActive"]==true?"진입로 끝 · 초원 전장에 진입 중":"바위 경계 안에서 초원 수호자 처치"):mount?((string)state?["phase"]=="exit"||(string)state?["phase"]=="waiting-next"?"마을 방향 출구로 이동":"이 구역 "+Value(state?["zoneKills"])+" / 30 처치"):(string)state?["phase"]=="exit-ready"?"출구 개방 · 점프 / 슬라이드로 이동":"전투 화면을 눌러 기본 공격";
    if((string)state?["phase"]=="boss-loading")objective.text="초원 전장으로 이동 중";

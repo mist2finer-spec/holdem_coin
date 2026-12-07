@@ -18,13 +18,12 @@ namespace IslandGame {
    if(hitboxReview!=null){boot["hitboxReview"]=hitboxReview;boot["autoSkills"]=false;}
    localCombat=new StageCombatWorker(localSource,boot.ToString(Newtonsoft.Json.Formatting.None),20);
   }
-  // Kernel boot {mode:'chapter', seed, forkSeed?, startRegion?, traversalProfile, autoSkills, kitTempo?, build} (training-client-kernel chapterBoot).
+  // Kernel boot {mode:'chapter', seed, forkSeed?, startRegion?, traversalProfile, autoSkills, build} (training-client-kernel chapterBoot).
   // The chapter hero is always the Pink Glass kit, so no heroKit key.
   public static JObject ChapterBoot(int seed,int forkSeed,JObject build,string startRegion=null){
    var boot=new JObject{{"mode","chapter"},{"seed",seed},{"traversalProfile","source-run-v2"},{"autoSkills",true},{"build",build?.DeepClone()??new JObject()}};
    if(forkSeed>=0)boot["forkSeed"]=forkSeed;
    if(startRegion!=null)boot["startRegion"]=startRegion;
-   int tempo=Battle3DAssets.DevKitTempo;if(tempo>=0)boot["kitTempo"]=tempo;
    return boot;
   }
   // S1 perf (1c): totals of the local worker since the run started (average batch ms = total / batches; snapshot chars / produced).

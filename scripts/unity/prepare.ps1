@@ -73,5 +73,5 @@ if (-not $ProjectPath.TrimEnd($pathSeparators).Equals($sourceProject.TrimEnd($pa
 & $python.Source $exporter --project-path $ProjectPath
 if ($LASTEXITCODE -ne 0) { throw 'Asset export failed. Read the error above; preparation is incomplete.' }
 Write-Host "UNITY_FILES_PREPARED: $ProjectPath"
-Write-Host 'Open that exact folder in Unity Hub, wait for package resolution and compilation, then use Island > Create integration scene > Play.'
+Write-Host 'Open that exact folder in Unity Hub, wait for package resolution and compilation, then open Assets/Island/Scenes/Island.unity > Play.'
 Write-Host 'File preparation is complete; the Unity Editor compile and Play Mode check still need to run.'
