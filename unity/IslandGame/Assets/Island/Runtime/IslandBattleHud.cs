@@ -52,13 +52,6 @@ namespace IslandGame {
   public TMP_FontAsset RuntimeFont=>font;
   public int UiDispatches{get;private set;}
   public string LastInput{get;private set;}
-  // U0-4 development kit tempo buttons (K6 stage 0/1/2). The chosen stage is remembered for the next boot (Battle3DAssets.WithRunOptions).
-  readonly UnityEngine.UI.Button[] tempoButtons=new UnityEngine.UI.Button[3];TextMeshProUGUI tempoLabel;int tempoChosen=-1,tempoShown=-2;bool tempoVisible=true;
-  public int DevKitTempoChosen=>tempoChosen;
-  // T1b development quality readout (IslandFrameBudget level 0-3) and (Q1) the rule switch A -> old -> 0-pin. Shown whenever DevControls is on
-  // (any hero), under the tempo row. The pin is not saved: a new app starts on auto. Text changes only when the level or pin changes.
-  TextMeshProUGUI qualityLabel,qualityPinText;UnityEngine.UI.Button qualityPin;int qualityShown=-2;int qualityRuleShown=-1;
-  static readonly string[] QualityText={"품질 0","품질 1","품질 2","품질 3"},QualityRuleText={"자동 A","옛 규칙","0고정"};
   static readonly Color PanelBody=new Color(.055f,.085f,.115f,.86f),Gold=new Color(.79f,.65f,.38f),Ink=new Color(.95f,.91f,.78f);
   // A fill that is either a sprite slot (Image, horizontal fill) or the procedural bar.
   sealed class Meter{public UnityEngine.UI.Image image;public IslandHudArt art;
@@ -114,11 +107,8 @@ namespace IslandGame {
    bossBar=Place(Rect("BossHealth",top),false,240,262,600,26);Fill(bossBar,new Color(.08f,.04f,.05f,.9f));bossFill=Fill(Rect("Fill",bossBar),new Color(.73f,.08f,.15f));Stretch(bossFill.rectTransform);bossFill.rectTransform.offsetMin=new Vector2(4,4);bossFill.rectTransform.offsetMax=new Vector2(-4,-4);
    bossName=Label(bossBar,"BossName","아스트로스",28,TextAlignmentOptions.Center);Box((RectTransform)bossName.transform,0,-46,600,44);Pill(bossName);bossBar.gameObject.SetActive(false);
    notice=Label(top,"Notice","",24,TextAlignmentOptions.Center);Place((RectTransform)notice.transform,false,60,304,960,40);notice.color=new Color(1,.65f,.5f);Pill(notice);
-   // Editor and development builds only (same rule as the practice entry, IslandApp). Digits and Hangul only: device fonts do not draw symbol glyphs.
-   if(Battle3DAssets.DevControls&&!app.localChapterPreview){tempoChosen=Battle3DAssets.DevKitTempo;tempoLabel=Label(top,"DevTempoLabel","템포",28,TextAlignmentOptions.MidlineRight);tempoLabel.color=Color.white;tempoLabel.fontStyle=FontStyles.Bold;Place((RectTransform)tempoLabel.transform,false,24,368,140,60);Pill(tempoLabel);
-    for(int i=0;i<3;i++){int n=i;tempoButtons[i]=Button(top,"DevTempo"+i,i.ToString(),()=>Dispatch("tempo:"+n,()=>ChooseKitTempo(n)),new Color(.09f,.18f,.21f));Place((RectTransform)tempoButtons[i].transform,false,176+i*84,368,76,60);TextOf(tempoButtons[i]).fontSize=30;}
-    qualityLabel=Label(top,"DevQualityLabel","품질",28,TextAlignmentOptions.MidlineRight);qualityLabel.color=Color.white;qualityLabel.fontStyle=FontStyles.Bold;Place((RectTransform)qualityLabel.transform,false,24,436,140,60);Pill(qualityLabel);
-    qualityPin=Button(top,"DevQualityPin","자동 A",()=>Dispatch("quality-rule",CycleQualityRule),new Color(.09f,.18f,.21f));qualityPinText=TextOf(qualityPin);qualityPinText.fontSize=28;Place((RectTransform)qualityPin.transform,false,176,436,244,60);}
+   // The development tempo / quality panels are gone (user 2026-12-06): a tempo stage saved by the old panel must not stay applied unseen.
+   if(Battle3DAssets.DevKitTempo>=0)Battle3DAssets.DevKitTempo=-1;
    // Menu popup (manifest MENU_OPEN): a screen blocker closes it, the toggle stays on top.
    menuBlocker=Rect("MenuBlocker",top);Stretch(menuBlocker);var shade=Fill(menuBlocker,new Color(0,0,0,.28f));shade.raycastTarget=true;
    var blockerButton=menuBlocker.gameObject.AddComponent<UnityEngine.UI.Button>();blockerButton.targetGraphic=shade;blockerButton.transition=UnityEngine.UI.Selectable.Transition.None;blockerButton.navigation=new UnityEngine.UI.Navigation{mode=UnityEngine.UI.Navigation.Mode.None};blockerButton.onClick.AddListener(()=>SetMenu(false));
@@ -188,9 +178,6 @@ namespace IslandGame {
   int RollDirection(){if(stick&&stick.IsPressed&&Mathf.Abs(stick.Vector.x)>.2f)return stick.Vector.x<0?-1:1;return Value(app.HudSession.State?["hero"]?["facing"],1)<0?-1:1;}
   void SetMenu(bool open){menuOpen=open;if(menuBlocker)menuBlocker.gameObject.SetActive(open);if(menuPopup)menuPopup.gameObject.SetActive(open);if(menuIcon)menuIcon.SetActive(!open);if(closeIcon)closeIcon.SetActive(open);if(open&&stick)stick.ResetInput();if(open&&v5!=null)v5.SetDropup(false);}
   void Dispatch(string id,Action action){if(!app.HudCanInput)return;app.GetComponent<RpgAudio>()?.Click();UiDispatches++;LastInput=id;action();}
-  // The kernel applies the stage from the next row (the running row keeps its map). Kept for "다시 도전" and the next practice.
-  void ChooseKitTempo(int n){Battle3DAssets.DevKitTempo=n;tempoChosen=n;app.HudSession.Command("tick",new JObject{{"kitTempo",n}});}
-  void CycleQualityRule(){var b=IslandFrameBudget.Current;if(b)b.CycleRule();nextRefresh=0;}
   void Update(){
    if(!app||!root)return;bool dungeon=app.HudDungeonOpen;bool show=app.HudPage&&(!app.HudPanelOpen||dungeon)&&!app.BossTrialsVisible;
    if(root.activeSelf!=show){outputDirty=true;root.SetActive(show);if(!show){stick.ResetInput();SetMenu(false);}}
@@ -269,12 +256,6 @@ namespace IslandGame {
    autoShown=session.Auto;autoState.text=session.Auto?"ON":"OFF";autoButton.interactable=active;
    if(autoSkin!=(session.Auto?1:0)){autoSkin=session.Auto?1:0;autoState.color=session.Auto?new Color(1,.82f,.4f):new Color(.62f,.66f,.68f);
     if(autoArt)autoArt.SetColors(session.Auto?new Color(.24f,.14f,.36f,.94f):new Color(.06f,.09f,.12f,.9f),session.Auto?new Color(1,.8f,.4f):Gold);}
-   if(tempoLabel){bool kitHero=state?["heroKit"]!=null;if(kitHero!=tempoVisible){tempoVisible=kitHero;tempoLabel.gameObject.SetActive(kitHero);foreach(var b in tempoButtons)b.gameObject.SetActive(kitHero);}
-    foreach(var b in tempoButtons)b.interactable=active;
-    if(tempoShown!=tempoChosen){tempoShown=tempoChosen;tempoLabel.text=tempoChosen<0?"템포 기본":"템포";for(int i=0;i<3;i++){var img=(UnityEngine.UI.Image)tempoButtons[i].targetGraphic;Skin(img,i==tempoChosen?"ui-buttons/btn-purple":"ui-buttons/btn-blue",32,4);if(i==tempoChosen)img.color=new Color(1,.78f,.3f);}}}
-   if(qualityLabel){var fb=IslandFrameBudget.Current;int level=fb?fb.Policy.Level:-1,rule=fb?(int)fb.Rule:0;
-    if(level!=qualityShown||rule!=qualityRuleShown){qualityShown=level;qualityRuleShown=rule;qualityLabel.text=level<0?"품질 -":QualityText[level];qualityPinText.text=QualityRuleText[rule];
-     var img=(UnityEngine.UI.Image)qualityPin.targetGraphic;Skin(img,rule==0?"ui-buttons/btn-blue":"ui-buttons/btn-purple",32,4);if(rule==2)img.color=new Color(1,.78f,.3f);}}
    notice.text=app.HudNotice;if(v5!=null)v5.RefreshVisuals(state,session);
    bool ended=state!=null&&(!session.Active||app.HudCampaign&&(bool?)state["dead"]==true);
    overlay.SetActive(!escaped&&!chapterHud.OwnsEnd(state)&&(state==null||ended));

@@ -292,6 +292,27 @@ test('1b: training kernel mode:"chapter" runs the same engine (snapshot = engine
  assert.throws(()=>c.stageInitialize('{"mode":"unknown"}'));
 });
 
+test('lobby 보스 / 마을 (2026-12-06): startAt boss or hub begins a fresh run there; boot key startRegion; nothing else accepted',()=>{
+ const boss=practiceChapter(111);assert.equal(boss.startAt('boss'),true);
+ assert.equal(boss.route.region,'boss');assert.equal(boss.route.tile,'C');assert.equal(boss.map.chapterTile,'C');assert.equal(boss.phase,'loading');
+ assert.deepEqual(boss.route.visited,['boss']);assert.deepEqual(boss.route.settled,[]);
+ const start=boss.chapter.corridors.boss.points[0];assert.deepEqual([boss.hero.x,boss.hero.y],[start.x,start.y]);
+ assert(boss.field.mobs.length>0&&boss.field.mobs.every(m=>m.pack==='boss-B'),'only the boss pack is spawned');
+ assert.equal(boss.startAt('hub'),false,'once only');
+ tick(boss,{...AUTO,readyTile:'A'});assert.equal(boss.phase,'loading','waits for tile C');
+ for(let i=0;i<17000&&boss.status==='playing'&&boss.phase!=='hub';i++)tick(boss,{...AUTO,readyTile:boss.route.tile});
+ assert.equal(boss.status,'playing');assert.equal(boss.terminal,'shelter','AUTO beats the boss from a fresh start and walks into the village');
+ assert.equal(boss.map.tileSource,'willowford-v1');
+ const hub=practiceChapter(111);assert.equal(hub.startAt('hub'),true);assert.equal(hub.map.tileSource,'willowford-v1');
+ tick(hub,{...AUTO,readyTile:'hub'});assert.equal(hub.phase,'hub');assert.equal(hub.terminal,'shelter');assert.equal(hub.field.mobs.length,0);
+ const late=practiceChapter(111);tick(late,AUTO);for(const r of ['ridge','a1','nowhere',1,null])assert.equal(practiceChapter(111).startAt(r),false,String(r));
+ assert.equal(late.startAt('boss'),false,'not after the run started');
+ const c:any=vm.createContext({});vm.runInContext(bundle,c);
+ const first=JSON.parse(c.stageInitialize(JSON.stringify({mode:'chapter',seed:111,startRegion:'hub',build:{skills:[]}})));
+ assert.equal(first.tile,'hub');assert.equal(first.map.tileSource,'willowford-v1');
+ assert.throws(()=>c.stageInitialize(JSON.stringify({mode:'chapter',seed:111,startRegion:'a1'})));
+});
+
 test('1b-5b: a pack activates only after its `after` steps (P2 after P1, P3b after the event), inside its activation circle',async()=>{
  const {ChapterRoute}=await import('../../src/lib/chapter/chapter-route');const {spawnRegionPacks,stepRegionPacks}=await import('../../src/lib/chapter/region-packs');
  const c=chapterOne(),route=new ChapterRoute(c,1);let id=0;const mobs=spawnRegionPacks(c,'ridge',0,()=>++id,()=>0);

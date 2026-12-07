@@ -203,8 +203,8 @@ namespace IslandGame {
    float y=198+Mathf.Min(TicketRows,r.TicketRows.Count)*17+4;TopBox(ticketTotal.rectTransform,22,y,ResultW-44,19);
     TopBox(ticketOdds.rectTransform,22,y+20,ResultW-44,17);
   }
-  // "다시 시작" opens chapter 1 trial A again (same development entry as the lobby button).
-  public void Restart(){if(!app)return;app.GetComponent<RpgAudio>()?.Click();lastPickAuto=false;app.StartChapterTrial();}
+  // "다시 시작" restarts chapter 1 from where this run was entered (lobby 시작 = field, 보스 = boss region, 마을 = hub).
+  public void Restart(){if(!app)return;app.GetComponent<RpgAudio>()?.Click();lastPickAuto=false;app.RestartChapterTrial();}
   void Lobby(){if(!app)return;app.GetComponent<RpgAudio>()?.Click();app.HudMenu("lobby");}
 
   // ---- building blocks ----

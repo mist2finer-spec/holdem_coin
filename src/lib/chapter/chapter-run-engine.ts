@@ -37,6 +37,13 @@ export class ChapterRunEngine {
  setErtel(v:unknown){return this.field.setErtel(v);}
  // Unity hint: the tile scene is ready (readyTile: 'A'), as readyZone was for the 10-zone route.
  acceptClientHints(raw:unknown){if(!raw||typeof raw!=='object')return;const t=(raw as any).readyTile;if(typeof t==='string'&&t===this.route.tile)this.readyTile=t;}
+ // Lobby entries "보스" / "마을" (2026-12-06): a fresh run starts in the chapter's boss region or its hub instead of the entry.
+ // Only those two, and only before the first step. The regions skipped are neither visited nor settled (practice, nothing paid).
+ startAt(region:unknown):boolean{
+  const def=this.chapter.def;if((region!==def.boss&&region!==def.hub)||this.field.elapsed>0||this.route.region!==def.entry)return false;
+  this.route.region=region;this.route.visited=[region];this.field.enterTile(this.tileIndex);this.map=this.buildMap();
+  this.readyTile=null;this.phase='loading';return true;
+ }
 
  command(input:UnityInput):boolean{const i:any=input;
   if(i.hitboxReview!==undefined){

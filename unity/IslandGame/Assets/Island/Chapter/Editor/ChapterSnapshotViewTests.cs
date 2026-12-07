@@ -12,8 +12,10 @@ namespace IslandGame.Tests {
  public sealed class ChapterSnapshotViewTests {
   sealed class Kernel : System.IDisposable {
    readonly Engine e=new Engine();public JObject Map;
-   public Kernel(int forkSeed=-1,JObject build=null){var source=Resources.Load<TextAsset>("TrainingCombatKernel.js");Assert.IsNotNull(source);e.Execute(source.text);
-    var boot=RpgSession.ChapterBoot(111,forkSeed,build??new JObject{{"skills",new JArray()}});First=Parse(Call("stageInitialize",boot.ToString(Formatting.None)));}
+   public Kernel(int forkSeed=-1,JObject build=null,string startRegion=null){
+    var source=Resources.Load<TextAsset>("TrainingCombatKernel.js");Assert.IsNotNull(source);e.Execute(source.text);
+    var boot=RpgSession.ChapterBoot(111,forkSeed,build??new JObject{{"skills",new JArray()}},startRegion);
+    First=Parse(Call("stageInitialize",boot.ToString(Formatting.None)));}
    public JObject First;
    string Call(string f,string v)=>e.Invoke(e.GetValue(f),JsValue.Undefined,new JsValue[]{v}).ToString();
    JObject Parse(string json){if(string.IsNullOrEmpty(json))return null;var s=JObject.Parse(json);if(s["map"] is JObject m){Map=m;s.Remove("map");}return s;}
@@ -88,6 +90,21 @@ namespace IslandGame.Tests {
     Assert.AreEqual(2,ChapterSnapshotView.RouteTaken(s).Count);
     Assert.AreEqual(9,ChapterSnapshotView.RouteSettled(s).Count);
     Assert.Greater(ChapterSnapshotView.Kills(s),80);
+   }
+  }
+
+  // Lobby "보스" / "마을" (2026-12-06): the boot key startRegion puts a fresh run in the boss region (tile C) or the village hub.
+  [Test] public void Lobby_boss_and_town_entries_start_the_run_in_the_boss_region_and_the_village(){
+   Assert.IsNull(RpgSession.ChapterBoot(111,-1,null)["startRegion"],"시작 = the field entry");
+   using(var k=new Kernel(-1,PracticeSkills(),RpgSession.StartBoss)){
+    Assert.AreEqual("C",ChapterSnapshotView.Tile(k.First));Assert.AreEqual("boss",ChapterSnapshotView.RegionId(k.First));
+    Assert.AreEqual("C",(string)k.Map["chapterTile"]);
+   }
+   using(var k=new Kernel(-1,PracticeSkills(),RpgSession.StartTown)){
+    Assert.AreEqual(ChapterTileEnvironment.Willowford,(string)k.Map["tileSource"]);
+    var s=k.Step(Input(true,"hub"));
+    Assert.AreEqual("hub",ChapterSnapshotView.Phase(s));Assert.AreEqual("shelter",ChapterSnapshotView.Terminal(s));
+    Assert.AreEqual("playing",ChapterSnapshotView.Status(s));
    }
   }
 

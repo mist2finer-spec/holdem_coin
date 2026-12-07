@@ -67,11 +67,12 @@ namespace IslandGame {
    Text("플레이어 이름",135,132,225);playerName=GUI.TextField(new Rect(135,158,145,32),playerName,16);
    Button("저장",288,158,75,32,()=>{PlayerPrefs.SetString("island-name",playerName);PlayerPrefs.Save();if(online)socket.Emit("LOBBY_RENAME",new JObject{{"name",playerName}},a=>account=a as JObject);});
    Text("01  사냥을 시작하세요",20,230,350,30);
-   Button("마을길 사냥 입장",20,267,350,58,()=>StartRpg(false));
-   Button("성장 사냥 / 장비 관리",20,337,350,48,()=>StartRpg(true));
-   if(Debug.isDebugBuild||Application.isEditor){Button("1구역 연습",20,397,113,42,()=>StartReferenceTraining(0));Button("10구역 보스 연습",138,397,113,42,()=>StartReferenceTraining(9));Button("1장 바람이 누운 들",256,397,114,42,()=>StartChapterTrial());}
-   else Text("기본 액티브 6칸은 비어 있습니다.\n장비에 액티브 젬을 장착하면 스킬을 쓸 수 있습니다.",22,397,346,48);
-   Text("이동 A/D · 공격 Space · 점프 W/J · 스킬 1~6",22,452,346,28);
+   // 2026-12-06: three entries, all in the chapter 1 run (the old server hunt / zone practice stay in code, off this screen).
+   bool chapter=Battle3DAssets.DevControls;
+   Button("시작",20,267,350,58,()=>StartChapterTrial(),chapter);
+   Button("보스",20,337,171,48,()=>StartChapterTrial(-1,"line",RpgSession.StartBoss),chapter);
+   Button("마을",199,337,171,48,()=>StartChapterTrial(-1,"line",RpgSession.StartTown),chapter);
+   Text("1장 바람이 누운 들 · 들판 / 돌굽마당 / 별가림쉼터",22,397,346,28);
    Text("02  홀덤 테이블",20,499,350,30);
    Button("온라인 홀덤 · 6인",20,535,350,48,()=>Poker("poker6"));
    Button("토너먼트 · 8인",20,595,350,42,()=>Poker("pokerTournament"));
