@@ -16,7 +16,9 @@ import type {FieldPoint,FieldWalk} from './field-walk';
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 const PI2=Math.PI*2,DEG=Math.PI/180;
 // The heading difference b - a wrapped into (-PI, PI].
-export function angleDelta(a:number,b:number){let d=b-a;while(d>Math.PI)d-=PI2;while(d<=-Math.PI)d+=PI2;return d;}
+// Guard (TD review R2): a non-finite difference is 0, a very large one is reduced first (% is exact), so the loops end.
+export function angleDelta(a:number,b:number){let d=b-a;if(!Number.isFinite(d))return 0;if(d>4*Math.PI||d<-4*Math.PI)d%=PI2;
+ while(d>Math.PI)d-=PI2;while(d<=-Math.PI)d+=PI2;return d;}
 
 // Seeded random in [0, 1): mulberry32 (Math.imul and shifts only, the same bits in V8 and Jint).
 export function seededRandom(seed:number){let s=seed>>>0;
@@ -84,7 +86,8 @@ export class MobSteer {
  // One step where the engine picks every goal (K3: story shadows on a ring around the hero, a touch step in). No noticing,
  // waking or wandering: goal(a, out) writes the point and returns the pace (cm/s). > 0 = walk there (route, turn limit,
  // push, bodies block) and stand facing the target within `stop` cm of it; 0 = stand facing the target (push only);
- // < 0 = leave the agent alone this step (held by the engine). The same route-search budget as step().
+ // < 0 = leave the agent alone this step (held by the engine). The same route-search budget as step(): call one of the two
+ // once per field step. Pass only the agents that take part (the story pack leaves out shadows under the water or fading).
  stepGoals(dt:number,agents:SteerAgent[],target:SteerTarget|null,goal:(a:SteerAgent,out:FieldPoint)=>number,stop:number){
   this.searches=this.rules.searchesPerStep;const g=this.goal;
   for(const a of agents){if(a.hp<=0){a.moved=0;continue;}const x=a.x,y=a.y,pace=goal(a,g);

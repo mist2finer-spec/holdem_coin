@@ -1,0 +1,116 @@
+{
+ "id": "yujin-dream",
+ "revision": 1,
+ "note": "K3 2026-12-09 (yujin tutorial tech plan 2-1, 3-2, 3-3, 4-2). rows_north_first: the top line is the north edge (row 29); cells [column, row], row 0 = south. Legend . grass, = dirt path, _ ford, C cave mouth (walk); ~ deep water, x far grass (sight only); o rock, # cliff (block).",
+ "cell_m": 2,
+ "origin_m": [-30,-30],
+ "rows_north_first": [
+  "xxxxxxxxxxxx######xxxxxxxxxxxx",
+  "xxxxxxxxxxxx######xxxxxxxxxxxx",
+  "xxxxxx########CC########xxxxxx",
+  "xxxxxx########CC########xxxxxx",
+  "xx.......o..........o.......xx",
+  "xx...o..................o...xx",
+  "xx..........................xx",
+  "xx..........................xx",
+  "xx..o.......o....o.......o..xx",
+  "xx.........oooooooo.........xx",
+  "xx..........................xx",
+  "xx....o................o....xx",
+  "xx..........................xx",
+  "xx..........................xx",
+  "~~~~~~~~~~~~~~___~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~___~~~~~~~~~~~~~",
+  "xx.............==...........xx",
+  "xx............==............xx",
+  "xx...........==.............xx",
+  "xx..........===.............xx",
+  "xx..o......===..........o...xx",
+  "xx........===...............xx",
+  "xx.......===................xx",
+  "xx......===.................xx",
+  "xx.....===............o.....xx",
+  "xx....===...................xx",
+  "xx....==....................xx",
+  "xx..........................xx",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+ ],
+ "heroRadius_m": 0.2,
+ "heroHP": 500,
+ "markers": {
+  "start": [6,3],
+  "riverCue": {
+   "cell": [15,12],
+   "radius_m": 6
+  },
+  "dashTeach": {
+   "cell": [15,22],
+   "radius_m": 2
+  },
+  "cave": {
+   "cell": [14,26]
+  }
+ },
+ "shadows": {
+  "species": 1102,
+  "spawn": [
+   [9,13],
+   [12,13],
+   [15,13],
+   [18,13],
+   [21,13]
+  ],
+  "radius_m": 0.3,
+  "hitRadius_m": 0.34,
+  "bodyHeight_m": 1.25,
+  "hp": 40,
+  "speed_mps": 1.6,
+  "turnRate_deg": 120,
+  "rise": {
+   "stagger_s": 0.3,
+   "emerge_s": 1.2,
+   "minGap_m": 2
+  },
+  "orbit_m": [1.6,2.2],
+  "orbitSpeed_mps": 0.5,
+  "touchEvery_s": [1.5,2.5],
+  "touchGap_m": 0.1,
+  "touchGiveUp_s": 3,
+  "touchSlow_s": 0.5,
+  "leash_m": 8,
+  "fleeGap_m": 10,
+  "fleeHold_s": 1.5,
+  "endure_s": 5,
+  "endureNear_m": 2,
+  "endureStay_m": 1,
+  "fade_s": 0.8,
+  "death_s": 0.6
+ },
+ "after": {
+  "wait_s": 3,
+  "moved_m": 4
+ },
+ "skyfall": {
+  "every_s": [0.6,1],
+  "perWave": [1,3],
+  "warn_s": 1.1,
+  "radius_m": 1.5,
+  "damagePct": 12,
+  "floorHP": 1,
+  "maxLive": 6,
+  "spread_m": [1.5,6],
+  "caveClear_m": 4,
+  "teach": {
+   "radius_m": 1.4,
+   "warn_s": 0.25
+  }
+ },
+ "items": {
+  "strange-note": {
+   "stats": {
+    "attackSpeedPct": 5
+   }
+  }
+ }
+}

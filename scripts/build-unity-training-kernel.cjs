@@ -5,6 +5,7 @@ const repo=path.resolve(__dirname,'..'),requireMini=require('module').createRequ
 const BUNDLES=[
  {entry:'src/lib/training-client-kernel.ts',name:'TrainingCombatKernel'},
  {entry:'src/lib/chapter-client-kernel.ts',name:'ChapterCombatKernel'},
+ {entry:'src/lib/story-client-kernel.ts',name:'StoryCombatKernel'},// the story fields (yujin dream, maintenance/tutorial-yujin-20261209 K3)
 ];
 // Node/Jint parity (2026-12-07, maintenance/jint-parity-20261207): Jint computes hypot/sin/cos/atan2/asin/acos with the host libm and
 // differs from V8 by 1 ulp, which flips chapter runs. The bundles call kernel-math.ts instead (bit-for-bit V8 ports built from

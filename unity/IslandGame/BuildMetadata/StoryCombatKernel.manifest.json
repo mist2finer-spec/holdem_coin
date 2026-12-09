@@ -1,0 +1,27 @@
+{
+  "protocol": "island-training-local-v1",
+  "sha256": "1f398a9f56dfb3729e414ff85206db363fc10f84ae35226d3ce5aa6d0a9d52f5",
+  "bytes": 62340,
+  "sourceFiles": [
+    "src/lib/chapter/region-packs.ts",
+    "src/lib/field/cell-walk.ts",
+    "src/lib/field/mob-steer.ts",
+    "src/lib/field/planar-hero.ts",
+    "src/lib/kernel-client-host.ts",
+    "src/lib/kernel-math.ts",
+    "src/lib/rpg-action-cancel.ts",
+    "src/lib/rpg-elemental-combat.ts",
+    "src/lib/rpg-hero-dash.ts",
+    "src/lib/rpg-hero-kit-iai.ts",
+    "src/lib/rpg-mount-rules.ts",
+    "src/lib/rpg-reference-skills.ts",
+    "src/lib/rpg-traversal-profile.ts",
+    "src/lib/rpg-traversal.ts",
+    "src/lib/story-client-kernel.ts",
+    "src/lib/story/data/yujin-dream.json",
+    "src/lib/story/dream-field-engine.ts",
+    "src/lib/story/shadow-pack.ts",
+    "src/lib/story/skyfall.ts",
+    "src/lib/story/story-data.ts"
+  ]
+}
