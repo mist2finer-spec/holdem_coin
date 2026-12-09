@@ -5,3 +5,7 @@ docs/unity/diorama-preview-20261107/** -text whitespace=-blank-at-eol,-blank-at-
 
 # Preserve device and test log bytes, including tool-generated whitespace.
 docs/unity/mount-stream-20261108/*.txt -text whitespace=-blank-at-eol,-blank-at-eof
+
+# Generated Unity kernel bundles and manifests: build-unity-training-kernel.cjs --check compares bytes.
+unity/IslandGame/Assets/Island/Resources/*CombatKernel.js.txt text eol=lf
+unity/IslandGame/BuildMetadata/*CombatKernel.manifest.json text eol=lf

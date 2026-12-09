@@ -90,7 +90,8 @@ function willowfordFooting(r:number,u:number){
  const edge=Math.max(smooth(21,37,Math.abs(r)),smooth(40,55,u),smooth(35,48,-u));
  const ground=valley+edge*(1.4+.88*Math.sin(.16*r+.11*u)+.65*Math.cos(.19*u-.08*r));
  if(Math.abs(r)>2.22||Math.abs(u+23.5)>4.46)return ground;
- return Math.max(ground,.065+.12*Math.max(0,1-((u+23.5)/4.45)**2));
+ const bridge=(u+23.5)/4.45;// squared as a product, not **: the Unity bundles allow only correctly rounded operations (kernel-math.ts)
+ return Math.max(ground,.065+.12*Math.max(0,1-bridge*bridge));
 }
 export function tileGround(t:CompiledTile,x:number,y:number){
  if(t.source==='willowford-v1')return 100*willowfordFooting((CHAPTER_LANE_Y-y)/100,x/100);

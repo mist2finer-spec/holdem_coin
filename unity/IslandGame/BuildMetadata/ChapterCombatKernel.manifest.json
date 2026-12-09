@@ -1,7 +1,7 @@
 {
   "protocol": "island-training-local-v1",
-  "sha256": "a001738f066c6788d1a04348f131871cf9d9869bb621c30372729240cc60e219",
-  "bytes": 235918,
+  "sha256": "77c9757216f2cdadd260ce4c3f200e96d9e9dc7d4ee918e35f540bf1035eee2d",
+  "bytes": 240006,
   "sourceFiles": [
     "src/lib/chapter-client-kernel.ts",
     "src/lib/chapter/chapter-data.ts",
@@ -14,6 +14,7 @@
     "src/lib/chapter/region-walk.ts",
     "src/lib/generated/unity-nature-map.json",
     "src/lib/kernel-client-host.ts",
+    "src/lib/kernel-math.ts",
     "src/lib/rpg-action-cancel.ts",
     "src/lib/rpg-elemental-combat.ts",
     "src/lib/rpg-hero-dash.ts",

@@ -1,7 +1,7 @@
 {
   "protocol": "island-training-local-v1",
-  "sha256": "e8c096b103591d1799e81aff2bfa03b0b895ac7e51b482fe55de479c5d673bbf",
-  "bytes": 614419,
+  "sha256": "c10d0f571aaf35f5f317e780f79a8d4eaff987a9b0438e19b1b3c37d4e7a8c51",
+  "bytes": 618376,
   "sourceFiles": [
     "src/lib/generated/mount-sunday-zones.json",
     "src/lib/generated/unity-boss-contact.json",
@@ -9,6 +9,7 @@
     "src/lib/generated/unity-nature-map.json",
     "src/lib/generated/zone-ten-arena.json",
     "src/lib/kernel-client-host.ts",
+    "src/lib/kernel-math.ts",
     "src/lib/rpg-action-cancel.ts",
     "src/lib/rpg-boss-beam.ts",
     "src/lib/rpg-boss-contact.ts",

@@ -15,6 +15,8 @@ export function worldPoint(p:V3,boss:{x:number;y:number;elevation:number;directi
 export function hookContact(phase:number,hand:number,boss:Parameters<typeof worldPoint>[1],hero:{x:number;y:number;elevation:number;airHeight:number;action:string},scale=1){
  const shape=sampleArm(phase,hand),k=(p:V3):V3=>scale===1?p:{x:p.x*scale,y:p.y*scale,z:p.z*scale},a=worldPoint(k(shape.elbow),boss),b=worldPoint(k(shape.hand),boss),radius=profile.heroRadius,base=hero.elevation+hero.airHeight,height=hero.action.startsWith('sliding')?65:profile.heroHeight;
  const lo={x:hero.x,y:base+radius,z:hero.y},hi={x:hero.x,y:base+height-radius,z:hero.y};
- const fist=segmentDistanceSq(b,b,lo,hi)<=(radius+profile.handRadii[hand]*scale)**2,arm=segmentDistanceSq(a,b,lo,hi)<=(radius+profile.armRadius*scale)**2;
+ // Squares as products, not **: the Unity bundles allow only correctly rounded operations (kernel-math.ts).
+ const fistReach=radius+profile.handRadii[hand]*scale,armReach=radius+profile.armRadius*scale;
+ const fist=segmentDistanceSq(b,b,lo,hi)<=fistReach*fistReach,arm=segmentDistanceSq(a,b,lo,hi)<=armReach*armReach;
  return fist||arm?{point:b,part:fist?'hand':'forearm'}:null;
 }

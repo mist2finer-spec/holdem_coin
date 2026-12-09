@@ -7,5 +7,6 @@ export function weaponContact(action:string,phase:number,hero:Parameters<typeof 
  const shape=sampleWeapon(action,phase,hero.lowTarget),actor={...hero,elevation:hero.elevation+hero.airHeight},a=worldPoint(shape.base,actor),b=worldPoint(shape.tip,actor),radius=target.radius,height=target.unityBoss?650:target.bodyHeight??62;
  if(hero.sideView){a.z=hero.y-shape.base.x;b.z=hero.y-shape.tip.x;}
  const lo={x:target.x,y:target.elevation+radius,z:target.y},hi={x:target.x,y:target.elevation+Math.max(radius,height-radius),z:target.y};
- return segmentDistanceSq(a,b,lo,hi)<=(radius+profile.bladeRadius)**2?{point:b,part:'blade'}:null;
+ const reach=radius+profile.bladeRadius;// a product, not **: the Unity bundles allow only correctly rounded operations (kernel-math.ts)
+ return segmentDistanceSq(a,b,lo,hi)<=reach*reach?{point:b,part:'blade'}:null;
 }
