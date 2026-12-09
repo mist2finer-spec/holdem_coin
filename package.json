@@ -71,6 +71,7 @@
     "test:rpg:auto-skills": "node --import ./mini-services/poker-server/node_modules/tsx/dist/loader.mjs --test scripts/rpg/test-auto-skills.ts",
     "test:rpg:forks": "node --import ./mini-services/poker-server/node_modules/tsx/dist/loader.mjs --test scripts/rpg/test-mount-forks.ts",
     "test:rpg:chapter": "node --import ./mini-services/poker-server/node_modules/tsx/dist/loader.mjs --test scripts/rpg/test-chapter-data.ts scripts/rpg/test-chapter-run.ts",
+    "test:rpg:field": "node --import ./mini-services/poker-server/node_modules/tsx/dist/loader.mjs --test scripts/rpg/test-cell-walk.ts scripts/rpg/test-mob-steer.ts",
     "test:rpg:kernel-math": "node scripts/build-unity-training-kernel.cjs --check && node --import ./mini-services/poker-server/node_modules/tsx/dist/loader.mjs --test scripts/rpg/test-kernel-math.ts",
     "test:rpg:kit-tempo": "node --import ./mini-services/poker-server/node_modules/tsx/dist/loader.mjs --test scripts/rpg/test-kit-tempo.ts",
     "test:rpg:boss-kit": "node scripts/build-unity-training-kernel.cjs --check && node --import ./mini-services/poker-server/node_modules/tsx/dist/loader.mjs --test scripts/rpg/test-boss-kit.ts scripts/rpg/test-boss-beam.ts",
