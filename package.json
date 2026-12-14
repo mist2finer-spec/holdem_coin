@@ -1,0 +1,10 @@
+{
+  "name": "survival-relay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Passes small binary packets between the two players of one room. No rules, no storage.",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "8.21.3" }
+}
